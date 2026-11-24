@@ -1,6 +1,6 @@
 {
-  # This disk already contains the v1 Syncthing media tree. Its stable device
-  # identifier belongs in this host-specific hardware module, not a shared profile.
+  # The large data disk uses a stable hardware identifier so device enumeration
+  # cannot redirect services to the wrong disk.
   fileSystems."/srv/bulk" = {
     device = "/dev/disk/by-id/ata-ST20000NT001-3MB101_WYE0BDJX-part1";
     fsType = "xfs";
@@ -10,7 +10,7 @@
     ];
   };
 
-  # Preserve the media path already stored in application databases and clients.
+  # Present the bulk media directory at the common path used by media services.
   fileSystems."/home/buddia/Syncthing/media" = {
     device = "/srv/bulk/syncthing/media";
     fsType = "none";

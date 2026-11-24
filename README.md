@@ -98,11 +98,11 @@ The operating system and NixOS service modules remain on stable `26.05`, while a
 
 Open WebUI has one isolated package override that splits a malformed Nixpkgs wrapper argument into its three intended arguments. It changes no application source or runtime behavior and can be removed when the unstable package expression contains the correction.
 
-Application accounts remain in the applications' own databases, and existing accounts are retained when their v1 state directories are present. Public registration is disabled for Forgejo, Homebox, Invidious, Open WebUI, and Vaultwarden; File Browser does not provide public self-registration. A completely fresh installation must initialize its first application accounts before WAN exposure, using the application's administration command or a temporary registration setting as appropriate. This prevents an Internet visitor from claiming a fresh instance's initial administrator account. Vaultwarden receives its public domain declaratively and uses Caddy's trusted HTTPS for browser Web Crypto support.
+Application accounts remain in the applications' own databases. Public registration is disabled for Forgejo, Homebox, Invidious, Open WebUI, and Vaultwarden; File Browser does not provide public self-registration. A fresh installation must initialize its first application accounts before WAN exposure, using the application's administration command or a temporary registration setting as appropriate. This prevents an Internet visitor from claiming a fresh instance's initial administrator account. Vaultwarden receives its public domain declaratively and uses Caddy's trusted HTTPS for browser Web Crypto support.
 
 Radicale is the exception because it has no account-management interface. Its `buddia` account and password are declared through SOPS, and its rights restrict users to their own collections. SearXNG has no user accounts.
 
-`hosts/alan-main-server/storage.nix` mounts the existing bulk disk and presents its v1 media tree at `/home/buddia/Syncthing/media`. This preserves the library paths already stored by Audiobookshelf, Jellyfin, and Navidrome. File Browser serves the existing `/srv/bulk/syncthing/filebrowser` tree and will not start without the bulk mount. Service databases and other mutable application state remain under their native `/var/lib` locations.
+`hosts/alan-main-server/storage.nix` mounts the bulk disk and presents its media tree at `/home/buddia/Syncthing/media`. Audiobookshelf, Jellyfin, and Navidrome use that common media path. File Browser serves `/srv/bulk/syncthing/filebrowser` and will not start without the bulk mount. Service databases and other mutable application state remain under their native `/var/lib` locations.
 
 ### AI stack
 
@@ -126,7 +126,7 @@ The enabled model services are:
 | Wyoming Piper | Home Assistant text-to-speech | `10200` |
 | Wyoming Faster Whisper | Home Assistant speech-to-text | `10300` |
 
-The model services use Vulkan acceleration and run as the unprivileged `llm` system user. Model downloads and caches remain under `/var/lib/llm` so the existing v1 downloads can be reused; the Wyoming services keep their downloaded models in their systemd state directories. Services bind to the machine so WireGuard peers can use them, but the normal firewall does not expose them on physical network interfaces. Because `wg0` is intentionally trusted, every WireGuard peer can reach these ports.
+The model services use Vulkan acceleration and run as the unprivileged `llm` system user. Model downloads and caches remain under `/var/lib/llm`; the Wyoming services keep their downloaded models in their systemd state directories. Services bind to the machine so WireGuard peers can use them, but the normal firewall does not expose them on physical network interfaces. Because `wg0` is intentionally trusted, every WireGuard peer can reach these ports.
 
 LiteLLM, Piper, and faster-whisper use their native NixOS modules. The llama.cpp and whisper.cpp units remain custom because the server runs several independently configured model processes that do not fit a single-instance module.
 
@@ -136,7 +136,7 @@ OpenClaw also owns a dedicated headless Chromium profile for browser automation.
 
 Jarvis intentionally has unrestricted gateway-host command execution. Its requested policy and local approval file both use full execution without prompts. Because it runs as `buddia` and Buddia has passwordless sudo, Jarvis can effectively administer the entire AI server. This is an explicit trust decision, not an accidental default.
 
-The v1 custom model dashboard was not carried forward. Standard service inspection keeps the implementation smaller:
+There is no custom model dashboard. Standard service inspection keeps the implementation smaller:
 
 ```bash
 systemctl status ai-ornith ai-qwen-vision ai-embeddings ai-whisper litellm
@@ -153,7 +153,7 @@ The first service start downloads the configured models and can take substantial
 
 ### Home Assistant
 
-`services/home-assistant.nix` restores the home-automation core on `alan-home-server`. Nix owns the stable YAML configuration and package dependencies, while Home Assistant keeps device registries, history, dashboards, credentials, and UI-managed integrations under `/var/lib/hass`. Reusing that v1 state directory preserves existing devices and the long-lived token used by OpenClaw.
+`services/home-assistant.nix` provides the home-automation core on `alan-home-server`. Nix owns the stable YAML configuration and package dependencies, while Home Assistant keeps device registries, history, dashboards, credentials, and UI-managed integrations under `/var/lib/hass`. A fresh instance must issue the long-lived token stored for OpenClaw before that integration can connect.
 
 The module includes the dependencies for the standard dashboard, Bluetooth, ESPHome, local calendars and task lists, MCP, MQTT clients, Piper, system monitoring, Wake-on-LAN, Wyoming, and ZHA. Including an integration makes it available; integrations still requiring credentials or device selection are configured through Home Assistant's UI and retained in its runtime state.
 
@@ -165,7 +165,7 @@ http://alan-home-server:8123
 
 Avahi opens mDNS discovery so the server can find DHCP-assigned smart-home devices on its current LAN. The Home Assistant MCP endpoint lets Jarvis use the token already stored in the AI server's SOPS document. Wyoming connects Home Assistant to the speech services on `alan-ai-server`.
 
-The old anonymous MQTT broker was deliberately not restored. The MQTT integration is present, but a broker should be added later with declarative users and credentials instead of accepting anonymous read/write access to every topic.
+No MQTT broker is enabled. The MQTT integration is present, but any future broker should use declarative users and credentials instead of accepting anonymous read/write access to every topic.
 
 ### Bitcoin node
 
@@ -178,7 +178,7 @@ The old anonymous MQTT broker was deliberately not restored. The MQTT integratio
 - automatic generation of service credentials outside the Nix store
 - `buddia` as the nix-bitcoin operator
 
-The blockchain, indexes, generated credentials, and Tor identities are persistent state. Preserve the relevant `/var/lib` data, `/etc/nix-bitcoin-secrets`, and `/var/lib/tor` when reinstalling or moving the node.
+The blockchain, indexes, generated credentials, and Tor identities are persistent runtime state. A fresh node generates new credentials and Tor identities, then downloads and indexes the blockchain from the beginning.
 
 ### Sunshine
 
@@ -264,7 +264,7 @@ Nix declares the desired operating-system and application configuration, but som
 - Caddy keeps its automatically issued certificates and ACME account state under `/var/lib/caddy`; the domains and proxy routes remain declarative and the certificates can be reissued.
 - Applications and services keep user data, databases, caches, indexes, and downloaded content outside the Nix store.
 
-Treat this as persistent data, not configuration. Back it up or migrate it when it is irreplaceable. Do not solve runtime state by committing generated files or secrets to Git.
+Treat this as persistent data, not configuration. Back it up when it is irreplaceable. Do not solve runtime state by committing generated files or secrets to Git.
 
 ## Commands
 

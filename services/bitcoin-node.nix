@@ -23,8 +23,8 @@
     security.dbusHideProcessInformation = true;
     nodeinfo.enable = true;
 
-    # Publish private endpoints for each user-facing service. The generated Tor
-    # identity keys must be retained when migrating to preserve their addresses.
+    # Publish private endpoints for each user-facing service. Tor generates the
+    # corresponding private identities in persistent runtime state.
     onionServices = {
       bitcoind.enable = true;
       fulcrum.enable = true;

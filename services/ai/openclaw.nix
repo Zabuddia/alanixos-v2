@@ -11,7 +11,7 @@ let
   inventory = import ../../network/wireguard/inventory.nix;
   wireguardAddress = inventory.peers.alan-ai-server.address;
   stateDir = "/home/buddia/.openclaw";
-  # Reuse Jarvis's v1 workspace so existing memory remains available.
+  # Keep Jarvis's mutable workspace separate from its declarative instructions.
   workspaceDir = "${stateDir}/workspaces/jarvis";
   json = pkgs.formats.json { };
 
@@ -98,7 +98,7 @@ let
       };
     };
 
-    # Jarvis keeps its v1 identity, sessions, and durable workspace paths.
+    # Jarvis keeps mutable sessions and memory under its dedicated state path.
     agents = {
       defaults = {
         workspace = workspaceDir;
@@ -206,8 +206,8 @@ let
     commands.ownerAllowFrom = [ "telegram:7336229793" ];
     session.dmScope = "per-channel-peer";
 
-    # The connection becomes active when Home Assistant's MCP endpoint is
-    # restored on alan-home-server; keeping it here preserves one clear contract.
+    # The connection becomes active after Home Assistant has issued the token
+    # stored in this host's encrypted secrets file.
     mcp.servers.home-assistant = {
       enabled = true;
       url = "http://alan-home-server:8123/api/mcp/assist";

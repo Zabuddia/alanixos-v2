@@ -6,7 +6,7 @@
 }:
 
 let
-  # Keep the established path so existing v1 model downloads remain reusable.
+  # Keep model downloads in persistent service state outside the Nix store.
   stateDir = "/var/lib/llm";
   llamaPackage = pkgs-unstable.llama-cpp-vulkan;
   whisperPackage = pkgs.whisper-cpp-vulkan;

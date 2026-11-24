@@ -12,7 +12,7 @@ in
     settings = {
       HBOX_WEB_HOST = "127.0.0.1";
       HBOX_WEB_PORT = toString port;
-      # Preserve existing accounts but prevent arbitrary Internet registration.
+      # Accounts are application-managed, but Internet registration stays closed.
       HBOX_OPTIONS_ALLOW_REGISTRATION = "false";
     };
   };
