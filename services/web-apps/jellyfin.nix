@@ -70,5 +70,5 @@ in
     logFormat = null;
     extraConfig = "reverse_proxy 127.0.0.1:${toString port}";
   };
-  services.ddclient.domains = [ domain ];
+  services.cloudflare-ddns.domains = [ domain ];
 }

@@ -7,9 +7,6 @@
     # Selected desktop applications and hosted services use current upstream
     # releases from unstable while the operating system remains on stable.
     nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixos-unstable";
-    # OpenClaw stays on the last known-working package revision until the
-    # current unstable package's plugin-asset build is fixed upstream.
-    nixpkgs-openclaw.url = "github:NixOS/nixpkgs/9fbb54b33e91ee4ca368e35a78e0613c720600b3";
 
     # Declaratively manages Buddia's home-directory applications and settings.
     home-manager = {
@@ -34,7 +31,6 @@
     inputs@{
       home-manager,
       nixpkgs,
-      nixpkgs-openclaw,
       nixpkgs-unstable,
       sops-nix,
       ...
@@ -46,11 +42,11 @@
         let
           pkgs-unstable = import nixpkgs-unstable {
             inherit system;
-            config.allowUnfree = true;
-          };
-          openclawPkgs = import nixpkgs-openclaw {
-            inherit system;
-            config.permittedInsecurePackages = [ "openclaw-2026.6.33" ];
+            config = {
+              allowUnfree = true;
+              # OpenClaw is intentionally allowed for the trusted assistant host.
+              allowInsecurePredicate = pkg: nixpkgs.lib.getName pkg == "openclaw";
+            };
           };
         in
         nixpkgs.lib.nixosSystem {
@@ -60,9 +56,6 @@
             hostname = name;
             # pkgs-unstable is explicit so stable remains the default package set.
             inherit inputs pkgs-unstable;
-            # OpenClaw has an independent pin because its current unstable
-            # package does not build; other packages do not use this set.
-            openclawPackage = openclawPkgs.openclaw;
           };
           modules = [
             home-manager.nixosModules.home-manager
@@ -72,7 +65,7 @@
           ];
         };
     in
-    {
+    rec {
       # Adding a machine here creates the matching `nixosConfigurations.<name>` output.
       nixosConfigurations = builtins.mapAttrs mkHost {
         alan-ai-server = "x86_64-linux";
@@ -84,6 +77,12 @@
         alan-tv-pc = "x86_64-linux";
         randy-main-server = "x86_64-linux";
         randy-tv-pc = "x86_64-linux";
+      };
+
+      # Checks use the same evaluated hosts that nixos-install and nixos-rebuild use.
+      checks.x86_64-linux = import ./checks.nix {
+        inherit nixosConfigurations;
+        pkgs = nixpkgs.legacyPackages.x86_64-linux;
       };
 
       # `nix fmt` formats every supported Nix file in the repository.

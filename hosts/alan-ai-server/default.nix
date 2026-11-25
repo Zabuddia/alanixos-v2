@@ -8,6 +8,7 @@
     # Operating-system capabilities.
     ../../profiles/base.nix
     ../../profiles/desktop
+    ../../profiles/desktop/headless-vnc.nix
     ../../profiles/desktop/audio.nix
     ../../profiles/desktop/bluetooth.nix
     ../../profiles/desktop/gaming.nix

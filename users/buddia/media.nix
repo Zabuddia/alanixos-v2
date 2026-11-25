@@ -1,4 +1,4 @@
-{ pkgs, pkgs-unstable, ... }:
+{ pkgs, ... }:
 
 {
   home-manager.users.buddia.home.packages = [
@@ -8,6 +8,6 @@
     pkgs.lrcget # Finds and embeds synchronized song lyrics.
     pkgs.vlc # General-purpose audio and video player.
     pkgs.w_scan2 # Scans broadcast television channels for tuner software.
-    pkgs-unstable.yt-dlp # Downloads video or audio from supported websites.
+    pkgs.yt-dlp # Downloads video or audio from supported websites.
   ];
 }

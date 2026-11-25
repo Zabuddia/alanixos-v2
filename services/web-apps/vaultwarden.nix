@@ -1,4 +1,4 @@
-{ pkgs-unstable, ... }:
+{ pkgs, ... }:
 
 let
   domain = "vaultwarden.fifefin.com";
@@ -8,8 +8,8 @@ in
   # Vaultwarden is a lightweight Bitwarden-compatible password manager.
   services.vaultwarden = {
     enable = true;
-    package = pkgs-unstable.vaultwarden;
-    webVaultPackage = pkgs-unstable.vaultwarden.webvault;
+    package = pkgs.vaultwarden;
+    webVaultPackage = pkgs.vaultwarden.webvault;
     inherit domain;
     config = {
       ROCKET_ADDRESS = "127.0.0.1";
@@ -25,5 +25,5 @@ in
     logFormat = null; # Vault request paths should not be retained.
     extraConfig = "reverse_proxy 127.0.0.1:${toString port}";
   };
-  services.ddclient.domains = [ domain ];
+  services.cloudflare-ddns.domains = [ domain ];
 }

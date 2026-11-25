@@ -17,15 +17,41 @@ NixOS configurations for Alan's computers.
 
 | Host | Purpose | Configured functionality |
 | --- | --- | --- |
-| `alan-main-server` | Private-network hub and primary server | Public web applications, Caddy, WireGuard hub, Cloudflare DDNS, administration desktop |
-| `alan-ai-server` | AI, GPU, media, and gaming system | Local model APIs, OpenClaw, speech services, desktop, gaming, Tor, Sunshine |
+| `alan-main-server` | Private-network hub and primary server | Public web applications, Caddy, WireGuard hub, Cloudflare DDNS, headless VNC desktop |
+| `alan-ai-server` | AI, GPU, media, and gaming system | Local model APIs, OpenClaw, speech services, headless VNC desktop, gaming, Tor, Sunshine |
 | `alan-framework-laptop` | Primary portable computer | Desktop, development, documents, graphics, gaming, media, disc tools, printing, Tor, Sunshine, laptop power management |
 | `alan-home-server` | Home-automation server | Home Assistant, local-device discovery, administration desktop, laptop hardware management |
-| `alan-bitcoin-node` | Bitcoin infrastructure | Bitcoin Core, Fulcrum, Mempool, Tor and onion services |
-| `alan-backup-server` | Backup and disc-ingest server | Administration desktop and disc tools |
-| `alan-tv-pc` | Alan's living-room computer | Media, disc tools, gaming and Sunshine |
+| `alan-bitcoin-node` | Headless Bitcoin infrastructure | Bitcoin Core, Fulcrum, Mempool, Tor and onion services, console and SSH |
+| `alan-backup-server` | Backup and disc-ingest server | Administration desktop, bulk disk mount, and disc tools |
+| `alan-tv-pc` | Alan's living-room computer | Automatic desktop login, controller shortcuts, AirPlay, media, disc tools, gaming, and Sunshine |
 | `randy-main-server` | Randy's primary server | Administration desktop |
 | `randy-tv-pc` | Randy's living-room computer | Media, gaming and Sunshine |
+
+### Fresh installation
+
+1. Make a checkout of this repository available in the installer. Pick the host output for the target. To add a machine, add its host directory and flake output, assign a unique WireGuard address and keypair in the inventory, and create its encrypted secrets document using the intended age recipients. Keep the host age identity available through a secure channel and the SSH private key on your administration device.
+2. Boot the NixOS installer in UEFI mode. Identify the OS disk by model and serial before partitioning. Mount its new root at `/mnt` and its EFI system partition at `/mnt/boot`. Leave data disks out of partitioning and formatting.
+3. With only the installation filesystems mounted below `/mnt`, run `sudo nixos-generate-config --root /mnt`. Copy the generated hardware configuration into `hosts/<host>/hardware-configuration.nix` in your working copy and review the root and boot entries. Keep intentionally managed data mounts in their host modules.
+4. Transfer the matching age identity securely into the target root. With the identity available as `/secure/path/host-age-key.txt` in the installer, run:
+
+   ```bash
+   sudo install -D -o root -g root -m 0600 /secure/path/host-age-key.txt /mnt/var/lib/sops-nix/key.txt
+   ```
+
+5. Run the installer from the repository checkout, substituting your host name. The explicit `path:` reference includes a newly created host directory even before Git tracks it.
+
+   ```bash
+   sudo nixos-install --flake "path:$PWD#<host>"
+   ```
+
+6. Boot the new system and verify console login, SSH, network access, and any expected data mounts. Test SSH from your administration computer before relying on it for remote-only access. WireGuard peers require the hub to be online. Save the generated hardware configuration to your configuration repository so later rebuilds use it. Repeat per host with that machine's hardware configuration and age identity.
+
+SSH checks two identities during a connection:
+
+- Your **client key** proves that you can log in as `buddia`. The private half stays on the computer you connect from. The public half is listed in `users/buddia.nix`, which gives that key permission to log into every configured host.
+- The remote machine's **host key** proves which computer you reached. Each machine generates its own host key. Your SSH client remembers the public half in `~/.ssh/known_hosts`. After a clean install, check a changed host fingerprint on the target's local console before accepting it.
+
+For one administration laptop, one passphrase-protected client key can cover all your servers. If you administer from two devices, generate a key on each and authorize both public halves so you can revoke either device independently. To rotate a key, add the new public key alongside the old one, apply the config, and test a fresh connection with the new private key before removing the old public entry. The private key stays on the originating device. WireGuard and SOPS use separate keys.
 
 The host name is the final network identity. The repository does not create legacy or temporary aliases.
 
@@ -59,9 +85,13 @@ Host files should contain facts unique to that machine, such as its role, time z
 
 `profiles/base.nix` supplies common Nix, boot, locale, NetworkManager, firewall, SSH, and command-line administration settings.
 
-`profiles/desktop/default.nix` supplies the minimal graphical system: Sway, greetd, Thunar, removable-media support, fonts, and graphical privilege prompts. Audio, Bluetooth, gaming, controller support, and printing are separate capabilities so administration-only servers do not run hardware services they never use.
+`profiles/desktop/default.nix` supplies Sway, greetd, Thunar, removable-media support, fonts, Polkit authorization, and VNC over WireGuard. Audio, Bluetooth, gaming, controller support, and printing are separate capabilities. The regular OpenSSH agent handles SSH keys.
 
 Home Manager owns Buddia's shell, Git configuration, SSH agent, user applications, and Sway configuration. Applications with meaningful settings have individual files under `users/buddia/apps/`; simple package collections are grouped by purpose under `users/buddia/`.
+
+The Sway bar uses i3status to detect batteries at runtime. It shows battery status when a battery is present and hides that item when none is detected.
+
+All six Alan desktop hosts use the same Home Manager VSCodium module. It installs Nix IDE and Markdown All in One into the default profile.
 
 Users are immutable with `users.mutableUsers = false`. Buddia's password hash is decrypted before account creation, so account changes must be made through this repository.
 
@@ -88,21 +118,25 @@ Every application listens only on loopback. Its backend port is therefore unavai
 | SearXNG | Private metasearch | `https://searxng.fifefin.com` |
 | Vaultwarden | Bitwarden-compatible password manager | `https://vaultwarden.fifefin.com` |
 
-Each application module owns its domain, localhost port, Caddy route, and DDNS entry, so adding or removing an application requires changing only that application and the import list. `services/web-apps/reverse-proxy.nix` contains only the Caddy settings and firewall ports shared by every application. Per-request access logs are disabled because applications such as Jellyfin can place authentication tokens in request URLs; Caddy's operational service messages remain in the journal. The stable NixOS Caddy module manages the proxy because it is operating-system infrastructure; the applications themselves still use their explicitly selected unstable packages.
+Each application module owns its domain, localhost port, Caddy route, and DDNS entry, so adding or removing an application requires changing only that application and the import list. `services/web-apps/reverse-proxy.nix` contains the Caddy settings and firewall ports shared by every application. Per-request access logs are disabled because applications such as Jellyfin can place authentication tokens in request URLs. Caddy's operational service messages remain in the journal.
 
 Open WebUI uses LiteLLM on `alan-ai-server` and SearXNG on the same main server. Immich uses its NixOS-managed local PostgreSQL, Redis, and machine-learning services. Invidious uses its NixOS-managed local PostgreSQL database.
 
 Current Invidious releases require Invidious Companion for YouTube stream retrieval; it replaces the older `inv-sig-helper`. The pinned Nixpkgs revision does not package Companion, so `invidious-companion.nix` packages the official prebuilt release using an immutable GitHub asset ID and SHA-256 hash, then runs it as a hardened systemd service. It listens only on `127.0.0.1:8282`, is not exposed to clients, and stores its disposable player-script cache in `/var/lib/invidious-companion`. Its shared key and Invidious's session HMAC key are decrypted by SOPS at activation and never enter the Nix store. Updating Companion requires replacing the release asset IDs and hashes for both supported architectures in that file.
 
-The operating system and NixOS service modules remain on stable `26.05`, while all twelve application packages come explicitly from `nixpkgs-unstable`. This provides current upstream application releases without moving the entire operating system to an unstable NixOS branch.
+The operating system, NixOS modules, and Home Manager track the 26.05 release. Applications use stable packages where practical, with selected overrides from unstable.
 
 Open WebUI has one isolated package override that splits a malformed Nixpkgs wrapper argument into its three intended arguments. It changes no application source or runtime behavior and can be removed when the unstable package expression contains the correction.
 
 Application accounts remain in the applications' own databases. Public registration is disabled for Forgejo, Homebox, Invidious, Open WebUI, and Vaultwarden; File Browser does not provide public self-registration. A fresh installation must initialize its first application accounts before WAN exposure, using the application's administration command or a temporary registration setting as appropriate. This prevents an Internet visitor from claiming a fresh instance's initial administrator account. Vaultwarden receives its public domain declaratively and uses Caddy's trusted HTTPS for browser Web Crypto support.
 
+To initialize a fresh instance, keep the router's public HTTP and HTTPS forwarding closed or blocked until the administrator accounts are set up. Use each application's supported bootstrap procedure. For example, Open WebUI can create its initial administrator from runtime environment variables, and Forgejo provides an admin user creation command. Changing registration settings during private setup can also work where supported. Once the correct accounts exist and public registration is disabled, restore public forwarding.
+
 Radicale is the exception because it has no account-management interface. Its `buddia` account and password are declared through SOPS, and its rights restrict users to their own collections. SearXNG has no user accounts.
 
 `hosts/alan-main-server/storage.nix` mounts the bulk disk and presents its media tree at `/home/buddia/Syncthing/media`. Audiobookshelf, Jellyfin, and Navidrome use that common media path. File Browser serves `/srv/bulk/syncthing/filebrowser` and will not start without the bulk mount. Service databases and other mutable application state remain under their native `/var/lib` locations.
+
+`alan-backup-server` mounts its data disk at `/srv/bulk` by stable hardware ID. The mount is optional at boot, so the OS can start with the data disk disconnected. Scheduled backups are deferred.
 
 ### AI stack
 
@@ -112,7 +146,7 @@ Radicale is the exception because it has no account-management interface. Its `b
 - `openclaw.nix` owns the Jarvis gateway, declarative configuration, workspace files, credentials, and command-execution policy.
 - `speech.nix` provides Wyoming speech-to-text and text-to-speech services for Home Assistant.
 
-OpenClaw is independently pinned to the known-working `2026.6.33` Nixpkgs revision. The current unstable package fails during its upstream plugin-asset build; the separate input keeps that workaround isolated from NixOS and every other unstable application.
+OpenClaw comes from the shared unstable input. Its version follows that input when the lock file is updated. The flake permits the package specifically because Nixpkgs marks OpenClaw insecure.
 
 The enabled model services are:
 
@@ -132,7 +166,7 @@ LiteLLM, Piper, and faster-whisper use their native NixOS modules. The llama.cpp
 
 OpenClaw runs as a lingering user service owned by `buddia`. Its gateway listens on port `18789`, requires the SOPS-managed gateway token, and can be opened over WireGuard at `http://alan-ai-server:18789`. Telegram is restricted to Alan's configured Telegram account. Its Home Assistant MCP connection targets `alan-home-server` over WireGuard.
 
-OpenClaw also owns a dedicated headless Chromium profile for browser automation. It does not reuse Alan's interactive browser profile, cookies, or open tabs. Idle automated tabs are cleaned up so a long-running gateway does not accumulate browser processes indefinitely. Its web-search tool uses the SearXNG instance on `alan-main-server` instead of a commercial search API.
+OpenClaw uses a dedicated headless Chromium profile for browser automation and cleans up idle tabs. Its web-search tool reaches SearXNG through Caddy at `https://searxng.fifefin.com`. Open WebUI runs on the same host as SearXNG and uses its loopback endpoint.
 
 Jarvis intentionally has unrestricted gateway-host command execution. Its requested policy and local approval file both use full execution without prompts. Because it runs as `buddia` and Buddia has passwordless sudo, Jarvis can effectively administer the entire AI server. This is an explicit trust decision, not an accidental default.
 
@@ -151,9 +185,11 @@ openclaw browser --browser-profile openclaw status
 
 The first service start downloads the configured models and can take substantial time and storage. Rebuilds reuse the persistent downloads.
 
+The llama.cpp units declare the Hugging Face repositories and filenames. Their service processes download missing files into the persistent cache when started. A system build can run on a separate build machine without downloading the models. Activation can start or restart the services and thereby trigger a runtime download.
+
 ### Home Assistant
 
-`services/home-assistant.nix` provides the home-automation core on `alan-home-server`. Nix owns the stable YAML configuration and package dependencies, while Home Assistant keeps device registries, history, dashboards, credentials, and UI-managed integrations under `/var/lib/hass`. A fresh instance must issue the long-lived token stored for OpenClaw before that integration can connect.
+`services/home-assistant.nix` provides the home-automation core on `alan-home-server`. Nix owns the stable YAML configuration and package dependencies, while Home Assistant keeps device registries, history, dashboards, credentials, and UI-managed integrations under `/var/lib/hass`. A fresh Home Assistant instance must issue a new long-lived token. Replace `home-assistant-openclaw-token` in `secrets/hosts/alan-ai-server.yaml` using SOPS, then rebuild the AI server.
 
 The module includes the dependencies for the standard dashboard, Bluetooth, ESPHome, local calendars and task lists, MCP, MQTT clients, Piper, system monitoring, Wake-on-LAN, Wyoming, and ZHA. Including an integration makes it available; integrations still requiring credentials or device selection are configured through Home Assistant's UI and retained in its runtime state.
 
@@ -163,7 +199,7 @@ Home Assistant listens on port `8123` but does not open that port on physical ne
 http://alan-home-server:8123
 ```
 
-Avahi opens mDNS discovery so the server can find DHCP-assigned smart-home devices on its current LAN. The Home Assistant MCP endpoint lets Jarvis use the token already stored in the AI server's SOPS document. Wyoming connects Home Assistant to the speech services on `alan-ai-server`.
+Avahi opens mDNS discovery so the server can find DHCP-assigned smart-home devices on its current LAN. Wyoming connects Home Assistant to the speech services on `alan-ai-server`.
 
 No MQTT broker is enabled. The MQTT integration is present, but any future broker should use declarative users and credentials instead of accepting anonymous read/write access to every topic.
 
@@ -180,17 +216,31 @@ No MQTT broker is enabled. The MQTT integration is present, but any future broke
 
 The blockchain, indexes, generated credentials, and Tor identities are persistent runtime state. A fresh node generates new credentials and Tor identities, then downloads and indexes the blockchain from the beginning.
 
+### VNC over WireGuard
+
+Connect your VNC client to the host's WireGuard address on TCP port `5900`. For the main server, use `alan-main-server` as the host and `5900` as the port, or `10.100.0.1` if the client has no hostname mapping. In clients that accept `host:port`, enter `alan-main-server:5900`. WayVNC binds only to the host's WireGuard address, and the systemd user service restarts it if it exits. WireGuard supplies encryption and peer authentication. Any trusted peer can control the running desktop because there is no separate VNC password.
+
+`alan-main-server` and `alan-ai-server` start Sway with a virtual display at boot. The other desktop hosts share their physical Sway session after login. `alan-tv-pc` logs in automatically. On other physical desktops, log in locally first. WayVNC shares one output at a time. On the target, use `wayvncctl output-list` to list outputs and `wayvncctl output-set <name>` to switch. Use `systemctl --user status wayvnc` to inspect the session service.
+
 ### Sunshine
 
 `services/sunshine.nix` installs the Sunshine game-streaming service on selected hosts. It is not started automatically. Its Web UI password comes from the host's SOPS document and is reapplied before every start. WireGuard is trusted by the firewall, so Sunshine does not open its ports on every physical network interface.
 
+### TV desktop
+
+`alan-tv-pc` automatically signs Buddia into an empty Sway desktop. The 8BitDo Ultimate 2 uses the TV's Xbox-style AntiMicroX profile. The left stick moves the pointer, A and B click, X opens Dolphin, Y opens Steam Big Picture, and the left and right triggers open RetroArch and Kodi. Hold the right bumper for precision pointer movement and use X or Y to open Ryubing or Heroic. Push the left stick to toggle the on-screen keyboard, or the right stick to open the launcher. A physical keyboard can also launch Kodi with Super+Ctrl+O and Steam Big Picture with Super+Ctrl+G. Desktop controller mappings pause when a fullscreen window or a recognized media or game app has focus.
+
+Home Assistant can gain app-launch controls later through an authenticated integration over WireGuard.
+
+Kodi provides CEC support through the Pulse-Eight adapter when Kodi is running. UxPlay advertises the AirPlay receiver as `Alan TV` on the local network.
+
 ### Tor
 
-`services/tor.nix` provides a local SOCKS5 proxy for applications on selected hosts. The Bitcoin node has its own Tor configuration because it also publishes onion services.
+`services/tor.nix` provides a local SOCKS5 proxy at `127.0.0.1:9050` on `alan-ai-server` and `alan-framework-laptop`. Applications opt in individually. The Bitcoin node has its own Tor configuration with the same loopback listener for the node and its onion services.
 
 ### Public DNS and DDNS
 
-`services/ddns.nix` runs only on `alan-main-server`. It updates the public WireGuard endpoint from `network/wireguard/inventory.nix`; each public application module adds its own domain to the same ddclient configuration. The Cloudflare token must allow zone reading and DNS editing. ddclient updates existing Cloudflare A records but does not create missing records, so each listed hostname must already have an A record in the `fifefin.com` zone.
+`services/ddns.nix` runs only on `alan-main-server`. The native Cloudflare DDNS service checks the public IPv4 address at startup and every five minutes. It creates missing A records and updates existing ones for the public WireGuard hostname and the hostnames declared by the public app modules. The SOPS-managed Cloudflare token needs zone read and DNS write permissions. New records are DNS-only so the WireGuard UDP endpoint can be reached directly. If the WireGuard record already exists, verify that it is DNS-only in Cloudflare. AAAA records are outside the service's scope. Check updates with `journalctl -u cloudflare-ddns.service`.
 
 ## WireGuard
 
@@ -206,10 +256,18 @@ The current topology is hub-and-spoke:
 - `alan-main-server` accepts connections from every peer.
 - Other hosts connect only to `alan-main-server`.
 - The hub forwards traffic between WireGuard peers.
-- Each host is reachable by its final hostname while the configuration is active.
+- Configured NixOS peers get the final hostnames and WireGuard addresses in `/etc/hosts`.
 - Only the WireGuard subnet is routed through the tunnel; ordinary internet traffic uses the host's current network.
 
 The addresses assigned in the inventory are virtual overlay addresses, not addresses from a home, office, or public LAN. A computer can move between physical networks without changing its WireGuard identity.
+
+From a configured peer with the tunnel up, connect using the host name:
+
+```bash
+ssh buddia@alan-main-server
+```
+
+SSH still uses Buddia's authorized client key. To check which address the name resolves to, run `getent hosts alan-main-server`. A WireGuard client configured outside this repository needs its own host mapping or can connect directly with `ssh buddia@10.100.0.1`.
 
 The network hosting `alan-main-server` must forward these ports to the server:
 
@@ -268,7 +326,7 @@ Treat this as persistent data, not configuration. Back it up when it is irreplac
 
 ## Commands
 
-Run commands from the repository root.
+Run commands from the repository root. The `path:.` flake reference includes local files that Git does not yet track. Track new configuration files before sharing the checkout or using Git-backed references such as `.#<host>`.
 
 Format every Nix file:
 
@@ -279,32 +337,42 @@ nix fmt
 Evaluate every host and flake output without building them:
 
 ```bash
-nix flake check --no-build
+nix flake check path:. --no-build
 ```
+
+Run the lightweight checks locally without building any host closure:
+
+```bash
+nix build --no-link path:.#checks.x86_64-linux.{secret-schema,wireguard-inventory,public-web-routes}
+```
+
+The schema check reads encrypted YAML and verifies that the declared keys exist. Test decryption separately with the host's age identity. The web check verifies that Cloudflare DDNS manages every Caddy hostname plus the WireGuard endpoint.
+
+`nix flake check path:.` builds the validation checks and every host closure. To build a single closure using its check output, run `nix build --no-link 'path:.#checks.x86_64-linux.system-HOST'`, replacing `HOST` with the host name.
 
 Build one host without activating it:
 
 ```bash
-sudo nixos-rebuild build --flake .#<hostname>
+sudo nixos-rebuild build --flake 'path:.#HOST'
 ```
 
 Build and activate the configuration for the current host:
 
 ```bash
-sudo nixos-rebuild switch --flake .#$(hostname)
+sudo nixos-rebuild switch --flake "path:.#$(hostname)"
 ```
 
 Activate a named host configuration:
 
 ```bash
-sudo nixos-rebuild switch --flake .#<hostname>
+sudo nixos-rebuild switch --flake 'path:.#HOST'
 ```
 
 Update all locked inputs, then evaluate every host before committing:
 
 ```bash
 nix flake update
-nix flake check --no-build
+nix flake check path:. --no-build
 ```
 
 ## Adding a host
@@ -316,7 +384,7 @@ nix flake check --no-build
 5. Add its stable WireGuard address and public key to `network/wireguard/inventory.nix`.
 6. Add its age recipient to `.sops.yaml`.
 7. Create `secrets/hosts/<hostname>.yaml` with its WireGuard private key and password hash.
-8. Run `nix fmt` and `nix flake check --no-build`.
+8. Run `nix fmt` and `nix flake check path:. --no-build`.
 9. Build the host configuration before activating it.
 
 ## Adding functionality

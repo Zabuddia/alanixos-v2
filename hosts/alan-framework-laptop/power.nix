@@ -23,6 +23,7 @@ in
   };
 
   systemd.sleep.settings.Sleep = {
+    # Allow a short lid close to resume from RAM. Save to disk only on battery.
     HibernateDelaySec = "30min";
     HibernateOnACPower = "no";
   };
@@ -47,6 +48,7 @@ in
 
       swap_file=${lib.escapeShellArg swapFile}
       swapon --noheadings --show=NAME | grep -Fxq "$swap_file"
+      # The kernel resumes from a block device and physical offset, not a file path.
       backing_device="$(findmnt --noheadings --output SOURCE --target "$swap_file")"
       major_minor="$(lsblk --noheadings --output MAJ:MIN "$backing_device" | head -n1 | tr -d '[:space:]')"
       resume_offset="$(filefrag -v "$swap_file" | awk '$1 == "0:" { gsub(/\.\./, "", $4); print $4; exit }')"

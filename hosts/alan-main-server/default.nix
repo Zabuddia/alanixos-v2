@@ -6,9 +6,10 @@
     ./storage.nix
     ../../network/wireguard
 
-    # Basic graphical system for local or remote administration.
+    # Sway runs on a virtual display so remote administration needs no monitor.
     ../../profiles/base.nix
     ../../profiles/desktop
+    ../../profiles/desktop/headless-vnc.nix
 
     # Keeps the public WireGuard endpoint synchronized with the home IP.
     ../../services/ddns.nix
@@ -19,6 +20,7 @@
     # User account and minimal desktop session.
     ../../users/buddia.nix
     ../../users/buddia/desktop.nix
+    ../../users/buddia/apps/vscodium.nix
   ];
 
   swapDevices = [

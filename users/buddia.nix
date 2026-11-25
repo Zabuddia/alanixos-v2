@@ -28,6 +28,8 @@
       "video" # Graphics, brightness, and video devices.
       "wheel" # Administrative access through sudo.
     ];
+    # Trust this administration device's public key on each host. Its private
+    # counterpart stays on the device that initiates the SSH connection.
     openssh.authorizedKeys.keys = [
       "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIExSf9y7yGFQySwkx42MXCgZ6EkgP2PebAJb4++5X0SB fife.alan@protonmail.com"
     ];

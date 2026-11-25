@@ -1,6 +1,9 @@
 { lib, pkgs, ... }:
 
 {
+  # Share the running Sway session with authenticated WireGuard peers.
+  imports = [ ./vnc.nix ];
+
   # Sway is the Wayland compositor and window manager for every graphical host.
   programs.sway = {
     enable = true;
@@ -16,11 +19,10 @@
     };
   };
 
-  # Stores application credentials and unlocks them with the login session.
-  services.gnome.gnome-keyring.enable = true;
-  # The regular OpenSSH agent is used instead of GNOME's competing agent.
+  # Avoid starting a second SSH agent alongside the one in users/buddia/apps/ssh.nix.
   services.gnome.gcr-ssh-agent.enable = false;
-  # Allows desktop applications to request privileged actions through prompts.
+  # Provides authorization policy for privileged desktop operations, such as
+  # managing removable disks through the file manager.
   security.polkit.enable = true;
 
   # NixOS enables audio and speech services for every graphical session by

@@ -1,4 +1,4 @@
-{ pkgs-unstable, ... }:
+{ pkgs, ... }:
 
 let
   domain = "invidious.fifefin.com";
@@ -8,7 +8,7 @@ in
   # Invidious is a private alternative front end for YouTube.
   services.invidious = {
     enable = true;
-    package = pkgs-unstable.invidious;
+    package = pkgs.invidious;
     address = "127.0.0.1";
     inherit domain port;
 
@@ -30,5 +30,5 @@ in
     logFormat = null; # Keep watched-video URLs out of access logs.
     extraConfig = "reverse_proxy 127.0.0.1:${toString port}";
   };
-  services.ddclient.domains = [ domain ];
+  services.cloudflare-ddns.domains = [ domain ];
 }

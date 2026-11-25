@@ -38,6 +38,7 @@ in
         secret_key = "$SEARX_SECRET_KEY";
         base_url = "https://${domain}/";
       };
+      # Browsers use HTML and search integrations such as Open WebUI use JSON.
       search.formats = [
         "html"
         "json"
@@ -49,5 +50,5 @@ in
     logFormat = null; # Search terms belong in neither Caddy nor system logs.
     extraConfig = "reverse_proxy 127.0.0.1:${toString port}";
   };
-  services.ddclient.domains = [ domain ];
+  services.cloudflare-ddns.domains = [ domain ];
 }

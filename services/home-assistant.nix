@@ -40,6 +40,8 @@
         internal_url = "http://alan-home-server:8123";
       };
       http = {
+        # Listen on both address families. The host firewall restricts access
+        # to the trusted WireGuard interface.
         server_host = [
           "0.0.0.0"
           "::"

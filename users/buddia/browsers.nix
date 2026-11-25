@@ -1,4 +1,4 @@
-{ pkgs, pkgs-unstable, ... }:
+{ pkgs, ... }:
 
 {
   # Browsers with custom settings keep those settings in individual modules.
@@ -9,6 +9,6 @@
 
   home-manager.users.buddia.home.packages = [
     pkgs.tor-browser # Browser configured to send traffic through Tor.
-    pkgs-unstable.firefox # General-purpose web browser.
+    pkgs.firefox # General-purpose web browser.
   ];
 }

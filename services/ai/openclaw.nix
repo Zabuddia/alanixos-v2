@@ -1,12 +1,14 @@
 {
   config,
   lib,
-  openclawPackage,
   pkgs,
+  pkgs-unstable,
   ...
 }:
 
 let
+  # Follow the shared unstable lock so OpenClaw updates with the other unstable packages.
+  openclawPackage = pkgs-unstable.openclaw;
   # The WireGuard inventory remains the source of the gateway's private address.
   inventory = import ../../network/wireguard/inventory.nix;
   wireguardAddress = inventory.peers.alan-ai-server.address;
@@ -191,7 +193,8 @@ let
     plugins.entries.searxng = {
       enabled = true;
       config.webSearch = {
-        baseUrl = "http://alan-main-server:8888";
+        # Caddy serves HTTPS for the loopback-only SearXNG backend on the main server.
+        baseUrl = "https://searxng.fifefin.com";
         language = "en";
       };
     };
@@ -257,6 +260,7 @@ let
   '';
 in
 {
+  # The gateway runs as Buddia, who needs read access to just these runtime files.
   sops.secrets = {
     openclaw-gateway-token = {
       owner = "buddia";
@@ -272,10 +276,13 @@ in
     };
   };
 
+  # Start the gateway's user manager at boot and keep it alive after logout.
   users.users.buddia.linger = true;
 
   home-manager.users.buddia = {
     home.packages = [ cli ];
+    # Update configuration and workspace instructions through Home Manager.
+    # The launcher seeds MEMORY.md once so subsequent edits remain writable.
     home.file = {
       ".openclaw/openclaw.json" = {
         source = openclawConfig;

@@ -11,6 +11,8 @@
       language = "en";
       device = "cpu";
       beamSize = 1;
+      # Home Assistant connects over WireGuard using the configured host and port.
+      # Avoid advertising the endpoint through multicast discovery on the LAN.
       zeroconf.enable = false;
       extraArgs = [
         "--compute-type"

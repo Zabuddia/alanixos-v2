@@ -1,4 +1,4 @@
-{ pkgs-unstable, ... }:
+{ pkgs, ... }:
 
 let
   domain = "homebox.fifefin.com";
@@ -8,7 +8,7 @@ in
   # Homebox records household inventory, locations, warranties, and attachments.
   services.homebox = {
     enable = true;
-    package = pkgs-unstable.homebox;
+    package = pkgs.homebox;
     settings = {
       HBOX_WEB_HOST = "127.0.0.1";
       HBOX_WEB_PORT = toString port;
@@ -21,5 +21,5 @@ in
     logFormat = null; # Inventory item names and attachment paths are private.
     extraConfig = "reverse_proxy 127.0.0.1:${toString port}";
   };
-  services.ddclient.domains = [ domain ];
+  services.cloudflare-ddns.domains = [ domain ];
 }

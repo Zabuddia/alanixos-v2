@@ -1,0 +1,137 @@
+{ lib, pkgs, ... }:
+
+let
+  # Let the same controller button show and dismiss the on-screen keyboard.
+  toggleKeyboard = pkgs.writeShellScript "toggle-tv-keyboard" ''
+    if systemctl --user is-active --quiet tv-keyboard.service; then
+      exec systemctl --user stop tv-keyboard.service
+    fi
+    exec systemctl --user start tv-keyboard.service
+  '';
+in
+{
+  # Start Buddia's Sway desktop at boot. Apps are launched on demand.
+  services.greetd.settings.initial_session = {
+    command = "/run/current-system/sw/bin/sway";
+    user = "buddia";
+  };
+
+  # Allow the logged-in user, who belongs to the input group, to create
+  # AntiMicroX's virtual keyboard and mouse for Wayland.
+  boot.kernelModules = [ "uinput" ];
+  services.udev.extraRules = ''
+    SUBSYSTEM=="misc", KERNEL=="uinput", GROUP="input", MODE="0660"
+  '';
+
+  # AirPlay clients discover the receiver via mDNS. UxPlay's -p 7000 uses
+  # three consecutive ports for both TCP and UDP.
+  services.avahi = {
+    enable = true;
+    openFirewall = true;
+  };
+  networking.firewall = {
+    allowedTCPPorts = [
+      7000
+      7001
+      7002
+    ];
+    allowedUDPPorts = [
+      7000
+      7001
+      7002
+    ];
+  };
+
+  home-manager.users.buddia = {
+    home.packages = [
+      pkgs.antimicrox
+      pkgs.libcec # cec-client for checking the Pulse-Eight HDMI-CEC adapter.
+    ];
+    # AntiMicroX sends these same chords through its virtual keyboard. Like v1,
+    # Sway also accepts them from a physical keyboard. Launch once per press.
+    wayland.windowManager.sway.extraConfig = ''
+      bindsym --no-repeat Mod4+o exec dolphin-emu
+      bindsym --no-repeat Mod4+Ctrl+g exec steam -gamepadui
+      bindsym --no-repeat Mod4+Ctrl+o exec kodi
+      bindsym --no-repeat Mod4+Ctrl+a exec retroarch
+      bindsym --no-repeat Mod4+Ctrl+r exec ryubing
+      bindsym --no-repeat Mod4+Ctrl+h exec heroic
+      bindsym --no-repeat Mod4+Ctrl+Left workspace prev
+      bindsym --no-repeat Mod4+Ctrl+Right workspace next
+      bindsym --no-repeat Mod4+Ctrl+k exec ${toggleKeyboard}
+    '';
+  };
+
+  # Stop the on-screen keyboard when the graphical session ends.
+  systemd.user.services.tv-keyboard = {
+    description = "TV on-screen keyboard";
+    partOf = [ "graphical-session.target" ];
+    serviceConfig.ExecStart = "${pkgs.wvkbd}/bin/wvkbd-mobintl";
+  };
+
+  # The focus watcher starts this unit only when desktop mappings are useful.
+  systemd.user.services.tv-controller = {
+    description = "8BitDo controller desktop bindings";
+    partOf = [
+      "tv-controller-focus.service"
+      "graphical-session.target"
+    ];
+    # Use the IDs from the working 8BitDo gamepad profile and its USB receiver.
+    environment.SDL_GAMECONTROLLER_IGNORE_DEVICES_EXCEPT = "0x2dc8/0x310b,0x2dc8/0x6013";
+    serviceConfig = {
+      ExecStart = "${lib.getExe pkgs.antimicrox} --no-tray --hidden --eventgen uinput --profile ${./xbox-desktop.gamecontroller.amgp}";
+      Restart = "on-failure";
+      RestartSec = 2;
+    };
+  };
+
+  systemd.user.services.tv-controller-focus = {
+    description = "Pause controller desktop bindings while using media or games";
+    wantedBy = [ "sway-session.target" ];
+    partOf = [ "sway-session.target" ];
+    path = [
+      pkgs.sway
+      pkgs.jq
+      pkgs.systemd
+    ];
+    serviceConfig.Restart = "on-failure";
+    script = ''
+      set -euo pipefail
+      # Sway sends an acknowledgment at subscription time, then events as the
+      # session changes. Query the current tree on each so we work at login too.
+      swaymsg -m -t subscribe '["window","workspace"]' |
+        while IFS= read -r _; do
+          tree="$(swaymsg -t get_tree -r)"
+          # Wayland apps report app_id and Xwayland apps report a window class.
+          # Fullscreen games can use their controller directly without desktop remapping.
+          blocked="$(jq '
+            any(.. | objects | select(.focused == true);
+              (.fullscreen_mode // 0) > 0 or
+              ((.app_id // .window_properties.class // "" | ascii_downcase) |
+                test("^(kodi|retroarch|steam|steamwebhelper|steam_app_[0-9]+|heroic|com[.]heroicgameslauncher[.]hgl|dolphin-emu|org[.]dolphin-emu[.]dolphin-emu|eden|ryujinx|ryubing|azahar|melonds)$")))
+          ' <<< "$tree")"
+          if [[ "$blocked" == true ]]; then
+            systemctl --user stop tv-controller.service
+          else
+            systemctl --user start tv-controller.service
+          fi
+        done
+    '';
+  };
+
+  # Start casting support with Sway so mirroring has a display and PipeWire audio.
+  systemd.user.services.uxplay = {
+    description = "AirPlay receiver";
+    wantedBy = [ "graphical-session.target" ];
+    partOf = [ "graphical-session.target" ];
+    after = [
+      "pipewire.service"
+      "pipewire-pulse.service"
+    ];
+    serviceConfig = {
+      ExecStart = "${lib.getExe pkgs.uxplay} -n 'Alan TV' -nh -p 7000 -avdec -vs waylandsink -as pulsesink -fs";
+      Restart = "on-failure";
+      RestartSec = 2;
+    };
+  };
+}

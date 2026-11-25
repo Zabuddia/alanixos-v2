@@ -1,6 +1,6 @@
 {
+  pkgs,
   config,
-  pkgs-unstable,
   ...
 }:
 
@@ -25,7 +25,7 @@ in
 
   services.radicale = {
     enable = true;
-    package = pkgs-unstable.radicale;
+    package = pkgs.radicale;
     settings = {
       server.hosts = [
         # Authentication crosses the network only through Caddy's HTTPS listener.
@@ -34,8 +34,8 @@ in
       auth = {
         type = "htpasswd";
         htpasswd_filename = config.sops.templates.radicale-users.path;
-        # The plaintext password exists only in the root-owned SOPS source and
-        # this runtime file; Caddy encrypts authentication on the network.
+        # The repository stores ciphertext. SOPS renders the plaintext runtime
+        # file for Radicale and Caddy carries clients' credentials over HTTPS.
         htpasswd_encryption = "plain";
       };
       storage.filesystem_folder = "/var/lib/radicale/collections";
@@ -70,5 +70,5 @@ in
     logFormat = null; # Calendar and address-book paths contain private names.
     extraConfig = "reverse_proxy 127.0.0.1:${toString port}";
   };
-  services.ddclient.domains = [ domain ];
+  services.cloudflare-ddns.domains = [ domain ];
 }

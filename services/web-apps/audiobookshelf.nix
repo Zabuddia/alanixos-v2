@@ -1,6 +1,6 @@
 {
+  pkgs,
   config,
-  pkgs-unstable,
   ...
 }:
 
@@ -12,7 +12,7 @@ in
   # Audiobookshelf serves audiobooks and podcasts with listening progress.
   services.audiobookshelf = {
     enable = true;
-    package = pkgs-unstable.audiobookshelf;
+    package = pkgs.audiobookshelf;
     # Caddy is the only network-facing process; the application stays private.
     host = "127.0.0.1";
     inherit port;
@@ -28,5 +28,5 @@ in
     logFormat = null; # Do not record request URLs that may contain credentials.
     extraConfig = "reverse_proxy 127.0.0.1:${toString port}";
   };
-  services.ddclient.domains = [ domain ];
+  services.cloudflare-ddns.domains = [ domain ];
 }

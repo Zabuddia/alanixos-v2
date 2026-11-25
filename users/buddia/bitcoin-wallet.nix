@@ -1,6 +1,6 @@
-{ pkgs-unstable, ... }:
+{ pkgs, ... }:
 
 {
   # Sparrow is a desktop Bitcoin wallet and transaction-management tool.
-  home-manager.users.buddia.home.packages = [ pkgs-unstable.sparrow ];
+  home-manager.users.buddia.home.packages = [ pkgs.sparrow ];
 }

@@ -26,8 +26,8 @@ in
       WEBUI_AUTH = "True";
       ENABLE_PASSWORD_AUTH = "True";
       ENABLE_LOGIN_FORM = "True";
-      # Existing accounts remain application-managed. Disabling public signup
-      # prevents a fresh Internet visitor from claiming the administrator role.
+      # Keep ordinary signup closed. Initial admin creation is handled by the
+      # application and needs separate attention on a fresh instance.
       ENABLE_INITIAL_ADMIN_SIGNUP = "False";
       ENABLE_SIGNUP = "False";
       DEFAULT_USER_ROLE = "pending";
@@ -52,5 +52,5 @@ in
     logFormat = null; # Do not retain conversation or authentication URLs.
     extraConfig = "reverse_proxy 127.0.0.1:${toString port}";
   };
-  services.ddclient.domains = [ domain ];
+  services.cloudflare-ddns.domains = [ domain ];
 }

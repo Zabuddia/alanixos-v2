@@ -1,4 +1,4 @@
-{ pkgs-unstable, ... }:
+{ pkgs, ... }:
 
 let
   domain = "forgejo.fifefin.com";
@@ -9,10 +9,11 @@ in
   # repositories, issues, and other mutable state remain in /var/lib/forgejo.
   services.forgejo = {
     enable = true;
-    package = pkgs-unstable.forgejo;
-    lfs.enable = true;
+    package = pkgs.forgejo;
+    lfs.enable = true; # Serve Git LFS objects for large repository files.
     settings = {
       server = {
+        # Forgejo listens locally while generating links for the public HTTPS URL.
         HTTP_ADDR = "127.0.0.1";
         HTTP_PORT = port;
         DOMAIN = domain;
@@ -27,5 +28,5 @@ in
     logFormat = null; # Repository names and private paths stay out of access logs.
     extraConfig = "reverse_proxy 127.0.0.1:${toString port}";
   };
-  services.ddclient.domains = [ domain ];
+  services.cloudflare-ddns.domains = [ domain ];
 }

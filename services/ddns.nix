@@ -5,19 +5,22 @@ let
   inventory = import ../network/wireguard/inventory.nix;
 in
 {
-  # ddclient reads the Cloudflare token from a root-only decrypted runtime file.
+  # Render the existing token as the environment file expected by the native
+  # service. systemd reads the root-only file before starting the service user.
   sops.secrets.cloudflare-api-token.mode = "0400";
+  sops.templates.cloudflare-ddns = {
+    content = "CLOUDFLARE_API_TOKEN=${config.sops.placeholder.cloudflare-api-token}\n";
+    mode = "0400";
+    restartUnits = [ "cloudflare-ddns.service" ];
+  };
 
-  # Keeps public hostnames correct when the home public IP changes. Each public
-  # web application appends its own domain to this list.
-  services.ddclient = {
+  # Create missing A records and keep them in sync with the public IPv4 address.
+  # Each public app adds its hostname to this list through its own module.
+  services.cloudflare-ddns = {
     enable = true;
-    protocol = "cloudflare";
-    username = "token"; # Cloudflare's ddclient API-token authentication mode.
-    passwordFile = config.sops.secrets.cloudflare-api-token.path;
-    zone = inventory.dnsZone;
+    credentialsFile = config.sops.templates.cloudflare-ddns.path;
     domains = [ inventory.endpointHost ];
-    interval = "5min"; # Frequent enough for residential address changes.
-    quiet = true;
+    provider.ipv6 = "none"; # Leave AAAA records outside DDNS management.
+    proxied = "false"; # New records are DNS-only, including the WireGuard UDP endpoint.
   };
 }

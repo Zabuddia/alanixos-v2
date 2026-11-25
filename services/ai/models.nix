@@ -8,6 +8,7 @@
 let
   # Keep model downloads in persistent service state outside the Nix store.
   stateDir = "/var/lib/llm";
+  # The configured model options track the newer llama.cpp CLI from unstable.
   llamaPackage = pkgs-unstable.llama-cpp-vulkan;
   whisperPackage = pkgs.whisper-cpp-vulkan;
 
@@ -32,6 +33,7 @@ let
       after = [ "network-online.target" ];
       wants = [ "network-online.target" ];
       wantedBy = [ "multi-user.target" ];
+      # Keep Hugging Face downloads and caches available across service restarts.
       environment = {
         HOME = stateDir;
         HF_HOME = "${stateDir}/huggingface";
