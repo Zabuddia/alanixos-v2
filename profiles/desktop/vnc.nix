@@ -24,8 +24,8 @@ in
         StartLimitIntervalSec = 0;
       };
       Service = {
-        # Bind the WireGuard address only. Keep the host's display resolution
-        # when a client asks for a different size.
+        # Bind only the WireGuard address under the existing trusted-peer policy.
+        # Keep the host's display resolution when a client asks for another size.
         ExecStart = "${lib.getExe pkgs.wayvnc} --disable-resizing ${address}:5900";
         Restart = "always";
         RestartSec = "5s";

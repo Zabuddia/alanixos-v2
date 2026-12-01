@@ -5,13 +5,16 @@ rec {
   # Virtual addresses are independent of every machine's physical LAN.
   subnet = "10.100.0.0/24";
 
-  # DDNS keeps this public name pointed at whichever network currently hosts the hub.
+  # Services also use this zone when they publish a host name for their protocol.
   dnsZone = "fifefin.com";
+  # DDNS points this public endpoint at the hub's current network. Peers use it
+  # to make the first handshake, before the WireGuard addresses are reachable.
   endpointHost = "wireguard.${dnsZone}";
   port = 51820;
   endpoint = "${endpointHost}:${toString port}";
 
   # Addresses and keys stay attached to physical machines when roles change.
+  # Only public keys belong here. The matching private keys live in host SOPS files.
   peers = {
     alan-main-server = {
       address = "10.100.0.1";

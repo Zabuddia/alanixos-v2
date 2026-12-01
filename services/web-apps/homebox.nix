@@ -10,6 +10,7 @@ in
     enable = true;
     package = pkgs.homebox;
     settings = {
+      # Keep the application listener local. Browsers connect to Caddy over HTTPS.
       HBOX_WEB_HOST = "127.0.0.1";
       HBOX_WEB_PORT = toString port;
       # Accounts are application-managed, but Internet registration stays closed.

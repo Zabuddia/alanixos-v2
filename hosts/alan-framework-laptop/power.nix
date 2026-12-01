@@ -47,6 +47,7 @@ in
       set -euo pipefail
 
       swap_file=${lib.escapeShellArg swapFile}
+      # Stop before setting resume parameters if the expected swap file is inactive.
       swapon --noheadings --show=NAME | grep -Fxq "$swap_file"
       # The kernel resumes from a block device and physical offset, not a file path.
       backing_device="$(findmnt --noheadings --output SOURCE --target "$swap_file")"

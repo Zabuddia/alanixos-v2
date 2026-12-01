@@ -9,6 +9,7 @@ in
   # also creates the local PostgreSQL, Redis, and machine-learning services.
   services.immich = {
     enable = true;
+    # Use the newer application release with the native service and data layout.
     package = pkgs-unstable.immich;
     # Caddy is the only network-facing process; the application stays private.
     host = "127.0.0.1";

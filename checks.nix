@@ -10,9 +10,16 @@ let
   hostConfig = host: nixosConfigurations.${host}.config;
   main = hostConfig inventory.hub;
   webDomains = builtins.attrNames main.services.caddy.virtualHosts;
-  # DDNS also manages the VPN endpoint, which has no Caddy virtual host.
+  # SMTP, XMPP, and the VPN use their own protocols; HTTP uploads and webmail
+  # are already in the Caddy list above.
   ddnsDomains = main.services.cloudflare-ddns.domains;
-  ddnsWebDomains = lib.remove inventory.endpointHost ddnsDomains;
+  protocolDomains = [
+    inventory.endpointHost
+  ]
+  ++ lib.optional (main.mailserver.enable or false) main.mailserver.fqdn
+  ++ lib.optionals main.services.prosody.enable (
+    [ "xmpp.${inventory.dnsZone}" ] ++ map (room: room.domain) main.services.prosody.muc
+  );
 
   # Use the evaluated key and file for each secret, including nested YAML keys.
   secretChecks = lib.concatMapStringsSep "\n" (
@@ -51,9 +58,11 @@ lib.mapAttrs' (
     assert lib.assertMsg (
       main.services.caddy.enable
       && main.services.cloudflare-ddns.enable
-      && builtins.elem inventory.endpointHost ddnsDomains
-      && webDomains == lib.sort builtins.lessThan ddnsWebDomains
-    ) "DDNS must manage the WireGuard endpoint and exactly the public Caddy hostnames.";
+      # Imports append domains in arbitrary order. Compare their sorted values
+      # to catch missing, extra, or duplicate DDNS entries.
+      &&
+        lib.sort builtins.lessThan (webDomains ++ protocolDomains) == lib.sort builtins.lessThan ddnsDomains
+    ) "DDNS must match the configured public web and protocol hostnames.";
     pkgs.runCommand "public-web-routes" { } "touch $out";
 
   # The YAML shape is visible without decrypting any secret values or using an age key.

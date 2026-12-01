@@ -2,6 +2,7 @@
 
 {
   # This older MacBook requires the proprietary Broadcom `wl` Wi-Fi driver.
+  # The exception follows the chosen kernel's Broadcom driver package.
   nixpkgs.config.permittedInsecurePackages = [
     config.boot.kernelPackages.broadcom_sta.name
   ];

@@ -9,6 +9,7 @@ in
   services.vaultwarden = {
     enable = true;
     package = pkgs.vaultwarden;
+    # Use the web vault shipped with this package for a matching backend and UI.
     webVaultPackage = pkgs.vaultwarden.webvault;
     inherit domain;
     config = {

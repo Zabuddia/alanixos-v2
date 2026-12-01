@@ -30,6 +30,7 @@ in
       if isHub then
         lib.mapAttrsToList (_: peer: {
           inherit (peer) publicKey;
+          # Each public key owns exactly one tunnel address on the hub.
           allowedIPs = [ "${peer.address}/32" ];
         }) otherPeers
       else

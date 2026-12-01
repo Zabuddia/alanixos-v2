@@ -16,12 +16,18 @@
 
     # Application services and their public reverse-proxy routes.
     ../../services/web-apps
+    ../../services/mail.nix
+    ../../services/xmpp.nix
+    ../../services/web-apps/roundcube.nix
 
     # User account and minimal desktop session.
     ../../users/buddia.nix
     ../../users/buddia/desktop.nix
     ../../users/buddia/apps/vscodium.nix
   ];
+
+  # ACME uses this address for mail and XMPP certificates outside Caddy.
+  security.acme.defaults.email = "fife.alan@protonmail.com";
 
   swapDevices = [
     {

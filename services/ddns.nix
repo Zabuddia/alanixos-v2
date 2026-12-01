@@ -21,6 +21,8 @@ in
     credentialsFile = config.sops.templates.cloudflare-ddns.path;
     domains = [ inventory.endpointHost ];
     provider.ipv6 = "none"; # Leave AAAA records outside DDNS management.
-    proxied = "false"; # New records are DNS-only, including the WireGuard UDP endpoint.
+    # Create DNS-only records for direct protocols such as WireGuard, SMTP, and XMPP.
+    # The updater preserves the proxy setting on existing records when possible.
+    proxied = "false";
   };
 }

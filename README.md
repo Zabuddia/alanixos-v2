@@ -17,7 +17,7 @@ NixOS configurations for Alan's computers.
 
 | Host | Purpose | Configured functionality |
 | --- | --- | --- |
-| `alan-main-server` | Private-network hub and primary server | Public web applications, Caddy, WireGuard hub, Cloudflare DDNS, headless VNC desktop |
+| `alan-main-server` | Private-network hub and primary server | Public web applications, email, XMPP, Caddy, WireGuard hub, Cloudflare DDNS, headless VNC desktop |
 | `alan-ai-server` | AI, GPU, media, and gaming system | Local model APIs, OpenClaw, speech services, headless VNC desktop, gaming, Tor, Sunshine |
 | `alan-framework-laptop` | Primary portable computer | Desktop, development, documents, graphics, gaming, media, disc tools, printing, Tor, Sunshine, laptop power management |
 | `alan-home-server` | Home-automation server | Home Assistant, local-device discovery, administration desktop, laptop hardware management |
@@ -115,6 +115,7 @@ Every application listens only on loopback. Its backend port is therefore unavai
 | Navidrome | Music streaming and Subsonic API | `https://navidrome.fifefin.com` |
 | Open WebUI | Browser interface for the local AI models | `https://openwebui.fifefin.com` |
 | Radicale | CalDAV calendars and CardDAV contacts | `https://radicale.fifefin.com` |
+| Roundcube | Browser access to the mail server | `https://roundcube.fifefin.com` |
 | SearXNG | Private metasearch | `https://searxng.fifefin.com` |
 | Vaultwarden | Bitwarden-compatible password manager | `https://vaultwarden.fifefin.com` |
 
@@ -137,6 +138,30 @@ Radicale is the exception because it has no account-management interface. Its `b
 `hosts/alan-main-server/storage.nix` mounts the bulk disk and presents its media tree at `/home/buddia/Syncthing/media`. Audiobookshelf, Jellyfin, and Navidrome use that common media path. File Browser serves `/srv/bulk/syncthing/filebrowser` and will not start without the bulk mount. Service databases and other mutable application state remain under their native `/var/lib` locations.
 
 `alan-backup-server` mounts its data disk at `/srv/bulk` by stable hardware ID. The mount is optional at boot, so the OS can start with the data disk disconnected. Scheduled backups are deferred.
+
+### Mail and Roundcube
+
+`services/mail.nix` uses the matching NixOS Mailserver release for Postfix, Dovecot, Rspamd, and DKIM signing. The mailbox starts empty. Log in as `buddia@fifefin.com` with the existing mail password. `abuse@`, `admin@`, `alan@`, `fife.alan@`, and `postmaster@` at the same domain deliver to that mailbox. The password hash is encrypted with SOPS.
+
+`services/web-apps/roundcube.nix` uses the native Roundcube module. Caddy serves the public HTTPS site and forwards requests to its loopback nginx/PHP backend. Desktop and phone clients use `mail.fifefin.com` with TLS IMAP on TCP 993 and authenticated SMTP on TCP 465 or STARTTLS on TCP 587. Server-to-server SMTP uses TCP 25.
+
+Before moving live mail, check the router forwards TCP 25, 465, 587, and 993 to the main server. Keep `mail.fifefin.com` DNS-only. DDNS maintains its A record. The domain's MX record must point at `mail.fifefin.com`. Publish SPF for the actual sender, a DMARC policy, and the fresh DKIM public key from `/var/dkim/fifefin.com.mail-v2.txt` at `mail-v2._domainkey.fifefin.com`. The old selector can coexist with the new one during cutover. Verify receipt, submission, and authenticated delivery before relying on the new server.
+
+#### Outbound relay on restrictive networks
+
+Direct delivery uses outbound TCP 25 and works best with a public IP whose provider can set its PTR to `mail.fifefin.com`. For networks that block outbound 25 or lack suitable reverse DNS, use a provider that accepts authenticated SMTP submission on TCP 587 and verifies your sending domain. Keeping the relay enabled across networks is the simplest option. If you switch between direct and relayed delivery, update the configuration deliberately and publish SPF/DKIM records that cover the route you use.
+
+Configure `services.postfix.settings.main.relayhost` as `[smtp.provider.example]:587`, enable `smtp_sasl_auth_enable`, set `smtp_sasl_security_options = "noanonymous"`, and use `smtp_tls_security_level = lib.mkForce "secure"` for authenticated TLS to the relay. Point `smtp_sasl_password_maps` at a `texthash:` map rendered by SOPS, readable by the Postfix user with mode `0400`. The map's line contains the exact relay destination, a space, and the provider's `username:password`. Keep those credentials in SOPS and restart Postfix after rotation. Confirm that the provider accepts your sender aliases.
+
+An outbound relay only handles outgoing mail. If inbound TCP 25 is blocked or the server is behind carrier-grade NAT, inbound delivery needs a separate public MX relay or a different connection. See the [Postfix SASL client guide](https://www.postfix.org/SASL_README.html#client_sasl).
+
+### XMPP
+
+`services/xmpp.nix` uses native Prosody for encrypted client connections, federation, rooms that are unlisted by default, message archives, multi-device synchronization, push notifications, and expiring file uploads. The XMPP identity is `buddia@fifefin.com`. On an empty server, provision an account with `sudo prosodyctl adduser buddia@fifefin.com`. Prosody prompts for the password and stores its hash in runtime state.
+
+Existing accounts, rosters, and server-side message history live in Prosody's data directory. Preserve that data if you want to keep the existing account and archive. Back up Cheogram separately for its on-device history and encryption keys.
+
+Cloudflare DDNS maintains DNS-only A records for the connection and room hosts. Publish SRV records at `_xmpp-client._tcp.fifefin.com` and `_xmpp-server._tcp.fifefin.com`, with priority 0, weight 5, target `xmpp.fifefin.com`, and ports 5222 and 5269 respectively. Forward both TCP ports to the main server for remote clients and federation. File uploads use Caddy HTTPS at `upload.fifefin.com`. Check DNS and certificates with `sudo prosodyctl check` after deployment.
 
 ### AI stack
 
@@ -240,7 +265,7 @@ Kodi provides CEC support through the Pulse-Eight adapter when Kodi is running. 
 
 ### Public DNS and DDNS
 
-`services/ddns.nix` runs only on `alan-main-server`. The native Cloudflare DDNS service checks the public IPv4 address at startup and every five minutes. It creates missing A records and updates existing ones for the public WireGuard hostname and the hostnames declared by the public app modules. The SOPS-managed Cloudflare token needs zone read and DNS write permissions. New records are DNS-only so the WireGuard UDP endpoint can be reached directly. If the WireGuard record already exists, verify that it is DNS-only in Cloudflare. AAAA records are outside the service's scope. Check updates with `journalctl -u cloudflare-ddns.service`.
+`services/ddns.nix` runs only on `alan-main-server`. The native Cloudflare DDNS service checks the public IPv4 address at startup and every five minutes. It creates or updates A records for WireGuard, mail, XMPP, and the public web apps. The SOPS-managed Cloudflare token needs zone read and DNS write permissions. New records are DNS-only. Verify that existing WireGuard, SMTP, and XMPP endpoints are DNS-only in Cloudflare. AAAA, MX, TXT, and SRV records are outside DDNS management. Check updates with `journalctl -u cloudflare-ddns.service`.
 
 ## WireGuard
 
@@ -274,6 +299,8 @@ The network hosting `alan-main-server` must forward these ports to the server:
 - the UDP port declared in the WireGuard inventory
 - TCP port `80` for certificate issuance and HTTPS redirects
 - TCP port `443` for the public applications
+- TCP ports `25`, `465`, `587`, and `993` for mail
+- TCP ports `5222` and `5269` for XMPP clients and federation
 
 All forwarding rules use this router-local destination:
 
@@ -290,6 +317,7 @@ Each host reads `secrets/hosts/<hostname>.yaml`. The encrypted files currently c
 - the host's WireGuard private key
 - Buddia's password hash
 - the Cloudflare DDNS token on `alan-main-server`
+- the mail login password hash on `alan-main-server`
 - the Sunshine Web UI password on hosts that run Sunshine
 - the OpenClaw gateway token on `alan-ai-server`
 - the OpenClaw Telegram bot token on `alan-ai-server`
@@ -346,7 +374,7 @@ Run the lightweight checks locally without building any host closure:
 nix build --no-link path:.#checks.x86_64-linux.{secret-schema,wireguard-inventory,public-web-routes}
 ```
 
-The schema check reads encrypted YAML and verifies that the declared keys exist. Test decryption separately with the host's age identity. The web check verifies that Cloudflare DDNS manages every Caddy hostname plus the WireGuard endpoint.
+The schema check reads encrypted YAML and verifies that the declared keys exist. Test decryption separately with the host's age identity. The web check verifies that Cloudflare DDNS manages every Caddy hostname plus the WireGuard, mail, and XMPP protocol hostnames.
 
 `nix flake check path:.` builds the validation checks and every host closure. To build a single closure using its check output, run `nix build --no-link 'path:.#checks.x86_64-linux.system-HOST'`, replacing `HOST` with the host name.
 

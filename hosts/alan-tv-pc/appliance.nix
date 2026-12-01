@@ -85,6 +85,7 @@ in
     };
   };
 
+  # Follow the actual Sway session so the watcher has a working IPC socket.
   systemd.user.services.tv-controller-focus = {
     description = "Pause controller desktop bindings while using media or games";
     wantedBy = [ "sway-session.target" ];

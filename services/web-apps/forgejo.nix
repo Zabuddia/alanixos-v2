@@ -19,6 +19,7 @@ in
         DOMAIN = domain;
         ROOT_URL = "https://${domain}/";
       };
+      # Accounts are provisioned by the administrator before people can log in.
       service.DISABLE_REGISTRATION = true;
       session.COOKIE_SECURE = true;
     };

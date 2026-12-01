@@ -16,6 +16,7 @@ in
     group = config.services.radicale.group;
     mode = "0400";
   };
+  # Render the username/password pair in the format Radicale's auth backend reads.
   sops.templates.radicale-users = {
     content = "buddia:${config.sops.placeholder.radicale-password}\n";
     owner = config.services.radicale.user;
@@ -61,6 +62,7 @@ in
     };
   };
 
+  # Radicale reads the rendered account file after SOPS has installed it.
   systemd.services.radicale = {
     after = [ "sops-nix.service" ];
     wants = [ "sops-nix.service" ];

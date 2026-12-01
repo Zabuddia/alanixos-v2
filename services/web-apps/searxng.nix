@@ -36,6 +36,7 @@ in
         bind_address = "127.0.0.1";
         inherit port;
         secret_key = "$SEARX_SECRET_KEY";
+        # Generated links use Caddy's public URL even on the loopback listener.
         base_url = "https://${domain}/";
       };
       # Browsers use HTML and search integrations such as Open WebUI use JSON.
