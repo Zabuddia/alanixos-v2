@@ -20,7 +20,6 @@
 
     # User account and application capabilities.
     ../../users/buddia.nix
-    ../../users/buddia/apps/chromium.nix
     ../../users/buddia/apps/nodejs.nix
     ../../users/buddia/apps/vscodium.nix
     ../../users/buddia/desktop.nix

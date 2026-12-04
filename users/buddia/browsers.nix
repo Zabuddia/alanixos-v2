@@ -1,11 +1,8 @@
 { pkgs, ... }:
 
 {
-  # Browsers with custom settings keep those settings in individual modules.
-  imports = [
-    ./apps/chromium.nix
-    ./apps/librewolf.nix
-  ];
+  # The desktop module supplies Chromium. LibreWolf has its own settings.
+  imports = [ ./apps/librewolf.nix ];
 
   home-manager.users.buddia.home.packages = [
     pkgs.tor-browser # Browser configured to send traffic through Tor.

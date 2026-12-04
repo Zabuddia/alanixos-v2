@@ -6,6 +6,7 @@
 {
   # Configured desktop applications live in individual modules.
   imports = [
+    ./apps/chromium.nix
     ./apps/foot.nix
     ./apps/mako.nix
     ./apps/sway.nix
