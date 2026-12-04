@@ -89,7 +89,7 @@ Host files should contain facts unique to that machine, such as its role, time z
 
 Home Manager owns Buddia's shell, Git configuration, SSH agent, user applications, and Sway configuration. Applications with meaningful settings have individual files under `users/buddia/apps/`; simple package collections are grouped by purpose under `users/buddia/`.
 
-Every Sway desktop includes Ungoogled Chromium configured for Wayland.
+The Framework laptop and home server include Ungoogled Chromium configured for Wayland.
 
 The Sway bar uses i3status to detect batteries at runtime. It shows battery status when a battery is present and hides that item when none is detected.
 

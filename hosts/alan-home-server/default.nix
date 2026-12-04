@@ -17,6 +17,7 @@
 
     ../../users/buddia.nix
     ../../users/buddia/desktop.nix
+    ../../users/buddia/apps/chromium.nix # Browser for local administration.
     ../../users/buddia/apps/vscodium.nix
   ];
 
