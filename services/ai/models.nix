@@ -242,6 +242,9 @@ in
     host = "0.0.0.0";
     port = 4000;
     openFirewall = false;
+    # The proxy serves local processes and trusted WireGuard peers. Keep its
+    # existing keyless access policy explicit on newer LiteLLM releases.
+    settings.general_settings.dangerously_permit_weak_or_unset_master_key = true;
     settings.model_list = [
       {
         model_name = "qwen3.8-27b";

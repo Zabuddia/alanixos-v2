@@ -45,7 +45,9 @@ let
       auth.mode = "token";
       tailscale.mode = "off";
       controlUi = {
-        dangerouslyDisableDeviceAuth = true;
+        # The Nixpkgs package builds the gateway and UI in separate steps with
+        # different timestamps. Serve the UI from the same package explicitly.
+        root = "${openclawPackage}/lib/openclaw/dist/control-ui";
         allowedOrigins = [
           "http://127.0.0.1:18789"
           "http://alan-ai-server:18789"
@@ -113,29 +115,28 @@ let
           primary = "local/qwen3.8-27b";
           fallbacks = [ ];
         };
-        memorySearch = {
-          provider = "openai-compatible";
-          model = "qwen3-embedding-4b";
-          fallback = "none";
-          remote = {
-            baseUrl = "http://127.0.0.1:8082/v1";
-            apiKey = "local";
-          };
+      };
+      # OpenClaw selects the sole agent from the keyed roster.
+      entries.jarvis = {
+        name = "Jarvis";
+        workspace = workspaceDir;
+        agentDir = "${stateDir}/agents/jarvis/agent";
+        model = {
+          primary = "local/ornith-1.5-35b-a3b";
+          fallbacks = [ ];
         };
       };
-      list = [
-        {
-          id = "jarvis";
-          default = true;
-          name = "Jarvis";
-          workspace = workspaceDir;
-          agentDir = "${stateDir}/agents/jarvis/agent";
-          model = {
-            primary = "local/ornith-1.5-35b-a3b";
-            fallbacks = [ ];
-          };
-        }
-      ];
+    };
+
+    # Search Jarvis's memory using the local embedding endpoint.
+    memory.search = {
+      provider = "openai-compatible";
+      model = "qwen3-embedding-4b";
+      fallback = "none";
+      remote = {
+        baseUrl = "http://127.0.0.1:8082/v1";
+        apiKey = "local";
+      };
     };
 
     # The minimal profile starts with a small tool set; alsoAllow lists every
@@ -148,7 +149,7 @@ let
         "browser"
         "edit"
         "exec"
-        "image"
+        "view_image"
         "memory_get"
         "memory_search"
         "process"
@@ -174,13 +175,9 @@ let
       headless = true;
       noSandbox = false;
       defaultProfile = "openclaw";
-      tabCleanup = {
-        enabled = true;
-        idleMinutes = 30;
-        maxTabsPerSession = 10;
-        sweepMinutes = 10;
-      };
+      tabCleanup.enabled = true;
     };
+    plugins.entries.browser.enabled = true;
 
     # Use the SearXNG extension shipped with OpenClaw instead of an external
     # search API. The extension is copied out because OpenClaw loads plugins

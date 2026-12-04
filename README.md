@@ -189,7 +189,7 @@ The model services use Vulkan acceleration and run as the unprivileged `llm` sys
 
 LiteLLM, Piper, and faster-whisper use their native NixOS modules. The llama.cpp and whisper.cpp units remain custom because the server runs several independently configured model processes that do not fit a single-instance module.
 
-OpenClaw runs as a lingering user service owned by `buddia`. Its gateway listens on port `18789`, requires the SOPS-managed gateway token, and can be opened over WireGuard at `http://alan-ai-server:18789`. Telegram is restricted to Alan's configured Telegram account. Its Home Assistant MCP connection targets `alan-home-server` over WireGuard.
+OpenClaw runs as a lingering user service owned by `buddia`. Its gateway listens on port `18789` and requires the SOPS-managed gateway token. The browser UI also requires device pairing in a secure context. To open it remotely, run `ssh -L 18789:127.0.0.1:18789 buddia@alan-ai-server` over WireGuard and browse to `http://127.0.0.1:18789`. For LAN setup, use the server's LAN address in the SSH command. Telegram is restricted to Alan's configured Telegram account. Its Home Assistant MCP connection targets `alan-home-server` over WireGuard.
 
 OpenClaw uses a dedicated headless Chromium profile for browser automation and cleans up idle tabs. Its web-search tool reaches SearXNG through Caddy at `https://searxng.fifefin.com`. Open WebUI runs on the same host as SearXNG and uses its loopback endpoint.
 
