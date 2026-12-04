@@ -7,6 +7,12 @@
     config.boot.kernelPackages.broadcom_sta.name
   ];
 
+  # The Broadcom wl driver fails to associate reliably with randomized scan MACs.
+  networking.networkmanager.settings."device-broadcom-wl" = {
+    match-device = "driver:wl";
+    "wifi.scan-rand-mac-address" = false;
+  };
+
   hardware.enableRedistributableFirmware = true;
   boot = {
     extraModulePackages = [ config.boot.kernelPackages.broadcom_sta ];
