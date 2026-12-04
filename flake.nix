@@ -3,14 +3,14 @@
 
   inputs = {
     # Stable release used for NixOS and most packages.
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
     # Selected desktop applications and hosted services use current upstream
     # releases from unstable while the operating system remains on stable.
     nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixos-unstable";
 
     # Declaratively manages Buddia's home-directory applications and settings.
     home-manager = {
-      url = "github:nix-community/home-manager/release-26.05";
+      url = "github:nix-community/home-manager/release-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
@@ -28,7 +28,7 @@
 
     # Follow the matching NixOS Mailserver release for Postfix, Dovecot, and Rspamd.
     nixos-mailserver = {
-      url = "gitlab:simple-nixos-mailserver/nixos-mailserver/nixos-26.05";
+      url = "gitlab:simple-nixos-mailserver/nixos-mailserver/nixos-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
   };

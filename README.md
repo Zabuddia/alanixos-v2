@@ -125,7 +125,7 @@ Open WebUI uses LiteLLM on `alan-ai-server` and SearXNG on the same main server.
 
 Current Invidious releases require Invidious Companion for YouTube stream retrieval; it replaces the older `inv-sig-helper`. The pinned Nixpkgs revision does not package Companion, so `invidious-companion.nix` packages the official prebuilt release using an immutable GitHub asset ID and SHA-256 hash, then runs it as a hardened systemd service. It listens only on `127.0.0.1:8282`, is not exposed to clients, and stores its disposable player-script cache in `/var/lib/invidious-companion`. Its shared key and Invidious's session HMAC key are decrypted by SOPS at activation and never enter the Nix store. Updating Companion requires replacing the release asset IDs and hashes for both supported architectures in that file.
 
-The operating system, NixOS modules, and Home Manager track the 26.05 release. Applications use stable packages where practical, with selected overrides from unstable.
+The operating system, NixOS modules, and Home Manager track the 26.11 release. Applications use stable packages where practical, with selected overrides from unstable.
 
 Open WebUI has one isolated package override that splits a malformed Nixpkgs wrapper argument into its three intended arguments. It changes no application source or runtime behavior and can be removed when the unstable package expression contains the correction.
 

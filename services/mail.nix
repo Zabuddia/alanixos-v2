@@ -7,15 +7,18 @@ let
 in
 {
   # Import the upstream stack here so only the main server evaluates its mail options.
-  imports = [ inputs.nixos-mailserver.nixosModule ];
+  imports = [ inputs.nixos-mailserver.nixosModules.default ];
 
   # Postfix and Dovecot use runtime credentials. Mailbox contents live separately
   # in the mailserver storage directory and a fresh installation starts empty.
   sops.secrets.mail-password-hash.mode = "0400";
 
+  # Mail reputation checks require a local caching, DNSSEC-validating resolver.
+  services.unbound.enable = true;
+
   mailserver = {
     enable = true;
-    stateVersion = 5; # Compatibility level for a fresh 26.05 mail store.
+    stateVersion = 5; # Compatibility level for a fresh mail store in this module release.
     inherit fqdn;
     domains = [ dnsZone ];
     x509.useACMEHost = fqdn;
@@ -24,10 +27,12 @@ in
 
     # IMAP uses implicit TLS on 993. Authenticated submission supports STARTTLS
     # on 587 and implicit TLS on 465, which is what Roundcube uses locally.
-    enableImap = false;
-    enableImapSsl = true;
-    enableSubmission = true;
-    enableSubmissionSsl = true;
+    listeners = {
+      imap.enable = false;
+      imaps.enable = true;
+      submission.enable = true;
+      submissions.enable = true;
+    };
 
     # Generate a fresh signing key under a new selector so its public TXT
     # record can coexist with the key used by the current mail server.

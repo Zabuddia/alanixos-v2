@@ -19,6 +19,6 @@
       size = 8192;
     }
   ];
-  # Preserve compatibility with the NixOS release first installed on this machine.
-  system.stateVersion = "25.11";
+  # State defaults for the clean NixOS 26.11 installation.
+  system.stateVersion = "26.11";
 }

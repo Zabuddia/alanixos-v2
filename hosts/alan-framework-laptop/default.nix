@@ -35,6 +35,6 @@
     ../../users/buddia/remote-access.nix
   ];
 
-  # Keep this at the release used for the machine's first NixOS installation.
-  system.stateVersion = "25.11";
+  # State defaults for the clean NixOS 26.11 installation.
+  system.stateVersion = "26.11";
 }

@@ -1,12 +1,20 @@
 {
   inputs,
+  lib,
   ...
 }:
 
 {
   # Scope nix-bitcoin's service options to the Bitcoin host rather than making
   # every machine configure its secrets system.
-  imports = [ inputs.nix-bitcoin.nixosModules.default ];
+  imports = [
+    inputs.nix-bitcoin.nixosModules.default
+    # NixOS 26.11 replaced the old I2P options. nix-bitcoin still emits them
+    # in disabled branches. Reject active use until upstream updates its mapping.
+    (lib.mkRemovedOptionModule [ "services" "i2pd" "proto" ] ''
+      This nix-bitcoin revision needs an update before enabling I2P or network namespace isolation on NixOS 26.11.
+    '')
+  ];
 
   nix-bitcoin = {
     # Generate service credentials on the node and keep them out of the Nix

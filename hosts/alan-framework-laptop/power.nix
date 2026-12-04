@@ -12,9 +12,6 @@ in
     }
   ];
 
-  # systemd in the initrd can resume the saved image before mounting the root filesystem.
-  boot.initrd.systemd.enable = true;
-
   # Closing the lid suspends first, then hibernates after the delay below.
   services.logind.settings.Login = {
     HandleLidSwitch = "suspend-then-hibernate";
