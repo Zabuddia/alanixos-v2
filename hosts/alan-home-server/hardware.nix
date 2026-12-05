@@ -7,10 +7,21 @@
     config.boot.kernelPackages.broadcom_sta.name
   ];
 
-  # The Broadcom wl driver fails to associate reliably with randomized scan MACs.
-  networking.networkmanager.settings."device-broadcom-wl" = {
-    match-device = "driver:wl";
-    "wifi.scan-rand-mac-address" = false;
+  networking.networkmanager.settings = {
+    # The Broadcom wl driver fails to associate reliably with randomized scan MACs.
+    "device-broadcom-wl" = {
+      match-device = "driver:wl";
+      "wifi.scan-rand-mac-address" = false;
+    };
+
+    # Keep the always-on server's Broadcom radio awake.
+    "connection-broadcom-wl" = {
+      match-device = "driver:wl";
+      "wifi.powersave" = 2;
+    };
+
+    # Keep trying saved autoconnect profiles after repeated association timeouts.
+    main.autoconnect-retries-default = 0;
   };
 
   hardware.enableRedistributableFirmware = true;

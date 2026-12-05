@@ -89,7 +89,7 @@ Host files should contain facts unique to that machine, such as its role, time z
 
 Home Manager owns Buddia's shell, Git configuration, SSH agent, user applications, and Sway configuration. Applications with meaningful settings have individual files under `users/buddia/apps/`; simple package collections are grouped by purpose under `users/buddia/`.
 
-The Framework laptop and home server include Ungoogled Chromium configured for Wayland.
+The Framework laptop, home server, and TV PC include Ungoogled Chromium configured for Wayland.
 
 The Sway bar uses i3status to detect batteries at runtime. It shows battery status when a battery is present and hides that item when none is detected.
 
@@ -247,7 +247,7 @@ The blockchain, indexes, generated credentials, and Tor identities are persisten
 
 Connect your VNC client to the host's WireGuard address on TCP port `5900`. For the main server, use `alan-main-server` as the host and `5900` as the port, or `10.100.0.1` if the client has no hostname mapping. In clients that accept `host:port`, enter `alan-main-server:5900`. WayVNC binds only to the host's WireGuard address, and the systemd user service restarts it if it exits. WireGuard supplies encryption and peer authentication. Any trusted peer can control the running desktop because there is no separate VNC password.
 
-`alan-main-server` and `alan-ai-server` start Sway with a virtual display at boot. The other desktop hosts share their physical Sway session after login. `alan-tv-pc` logs in automatically. On other physical desktops, log in locally first. WayVNC shares one output at a time. On the target, use `wayvncctl output-list` to list outputs and `wayvncctl output-set <name>` to switch. Use `systemctl --user status wayvnc` to inspect the session service.
+`alan-main-server` and `alan-ai-server` start Sway with a virtual display at boot. The other desktop hosts share their physical Sway session after login. `alan-tv-pc` and `alan-home-server` log in automatically. On other physical desktops, log in locally first. WayVNC shares one output at a time. On the target, use `wayvncctl output-list` to list outputs and `wayvncctl output-set <name>` to switch. Use `systemctl --user status wayvnc` to inspect the session service.
 
 ### Sunshine
 
@@ -259,7 +259,7 @@ Connect your VNC client to the host's WireGuard address on TCP port `5900`. For 
 
 Home Assistant can gain app-launch controls later through an authenticated integration over WireGuard.
 
-Kodi provides CEC support through the Pulse-Eight adapter when Kodi is running. UxPlay advertises the AirPlay receiver as `Alan TV` on the local network.
+Kodi uses its native joystick add-on and a preconfigured button map for the 8BitDo Ultimate 2 in Xbox mode. Kodi leaves HDMI-CEC disabled. The Pulse-Eight adapter remains available to `cec-client`. UxPlay advertises the AirPlay receiver as `Alan TV` on the local network.
 
 ### Tor
 

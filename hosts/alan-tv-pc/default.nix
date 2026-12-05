@@ -4,6 +4,7 @@
     # Machine hardware and private network membership.
     ./hardware-configuration.nix
     ./appliance.nix
+    ./kodi.nix
     ../../network/wireguard
 
     # Graphical and system-wide gaming support.
@@ -18,6 +19,7 @@
     # User account plus desktop, disc, gaming, and media applications.
     ../../users/buddia.nix
     ../../users/buddia/desktop.nix
+    ../../users/buddia/apps/chromium.nix
     ../../users/buddia/apps/vscodium.nix
     ../../users/buddia/disc.nix
     ../../users/buddia/gaming.nix

@@ -21,6 +21,12 @@
     ../../users/buddia/apps/vscodium.nix
   ];
 
+  # Start Buddia's Sway session on the laptop display at boot.
+  services.greetd.settings.initial_session = {
+    command = "/run/current-system/sw/bin/sway";
+    user = "buddia";
+  };
+
   swapDevices = [
     {
       device = "/swapfile";
