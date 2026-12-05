@@ -82,6 +82,8 @@ in
       ExecStart = "${lib.getExe pkgs.antimicrox} --no-tray --hidden --eventgen uinput --profile ${./xbox-desktop.gamecontroller.amgp}";
       Restart = "on-failure";
       RestartSec = 2;
+      # Release controller input promptly if AntiMicroX stalls on shutdown.
+      TimeoutStopSec = "3s";
     };
   };
 
@@ -98,25 +100,31 @@ in
     serviceConfig.Restart = "on-failure";
     script = ''
       set -euo pipefail
-      # Sway sends an acknowledgment at subscription time, then events as the
-      # session changes. Query the current tree on each so we work at login too.
-      swaymsg -m -t subscribe '["window","workspace"]' |
+      update_controller() {
+        local tree blocked
+        tree="$(swaymsg -t get_tree -r)"
+        # Wayland apps report app_id and Xwayland apps report a window class.
+        # Inspect only windows so an empty workspace keeps desktop controls.
+        blocked="$(jq '
+          any(.. | objects | select(.focused == true and (.type == "con" or .type == "floating_con"));
+            (.fullscreen_mode // 0) > 0 or
+            ((.app_id // .window_properties.class // "" | ascii_downcase) |
+              test("^(kodi|retroarch|steam|steamwebhelper|steam_app_[0-9]+|heroic|com[.]heroicgameslauncher[.]hgl|dolphin-emu|org[.]dolphin-emu[.]dolphin-emu|eden|ryujinx|ryubing|azahar|melonds)$")))
+        ' <<< "$tree")"
+        if [[ "$blocked" == true ]]; then
+          systemctl --user stop tv-controller.service
+        else
+          systemctl --user start tv-controller.service
+        fi
+      }
+
+      # Apply the current focus at login, before swaymsg prints its first event.
+      swaymsg -r -m -t subscribe '["window","workspace"]' | {
+        update_controller
         while IFS= read -r _; do
-          tree="$(swaymsg -t get_tree -r)"
-          # Wayland apps report app_id and Xwayland apps report a window class.
-          # Fullscreen games can use their controller directly without desktop remapping.
-          blocked="$(jq '
-            any(.. | objects | select(.focused == true);
-              (.fullscreen_mode // 0) > 0 or
-              ((.app_id // .window_properties.class // "" | ascii_downcase) |
-                test("^(kodi|retroarch|steam|steamwebhelper|steam_app_[0-9]+|heroic|com[.]heroicgameslauncher[.]hgl|dolphin-emu|org[.]dolphin-emu[.]dolphin-emu|eden|ryujinx|ryubing|azahar|melonds)$")))
-          ' <<< "$tree")"
-          if [[ "$blocked" == true ]]; then
-            systemctl --user stop tv-controller.service
-          else
-            systemctl --user start tv-controller.service
-          fi
+          update_controller
         done
+      }
     '';
   };
 
