@@ -5,6 +5,7 @@
     ./hardware-configuration.nix
     ./framework.nix
     ./power.nix
+    ./wifi.nix
 
     # Private networking and operating-system capabilities.
     ../../network/wireguard

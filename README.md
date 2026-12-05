@@ -7,7 +7,7 @@ NixOS configurations for Alan's computers.
 - Host files compose reusable profiles, user capabilities, network modules, and services.
 - Shared facts have one source of truth instead of being copied between hosts.
 - Services are private by default and are exposed only when their module says so.
-- Physical LAN addresses are not stored in the repository. Hosts use DHCP through NetworkManager.
+- Physical LAN addresses are assigned by DHCP. NetworkManager handles most interfaces, and the home server uses the native wireless module for its Broadcom adapter.
 - WireGuard addresses identify machines on the private overlay and do not depend on their current LAN.
 - System and user configuration is expressed through Nix; persistent runtime state is documented separately.
 - Secrets are encrypted per host with SOPS and are decrypted only on the target machine.
@@ -90,6 +90,8 @@ Host files should contain facts unique to that machine, such as its role, time z
 Home Manager owns Buddia's shell, Git configuration, SSH agent, user applications, and Sway configuration. Applications with meaningful settings have individual files under `users/buddia/apps/`; simple package collections are grouped by purpose under `users/buddia/`.
 
 The Framework laptop, home server, and TV PC include Ungoogled Chromium configured for Wayland.
+
+The Framework laptop and home server join `OpenWrt` automatically after their host age keys are installed. Each host's SOPS file contains its encrypted Wi-Fi key. The Framework laptop uses a NetworkManager profile, and the home server uses the WEXT backend for its Broadcom adapter.
 
 The Sway bar uses i3status to detect batteries at runtime. It shows battery status when a battery is present and hides that item when none is detected.
 

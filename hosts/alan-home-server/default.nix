@@ -4,6 +4,7 @@
     # Generated hardware, Broadcom Wi-Fi support, and private networking.
     ./hardware-configuration.nix
     ./hardware.nix
+    ./wifi.nix
     ../../network/wireguard
 
     # This laptop is operated as an always-on server rather than a portable PC.
