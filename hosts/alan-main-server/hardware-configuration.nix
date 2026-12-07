@@ -21,11 +21,11 @@
   boot.kernelModules = [ "kvm-amd" ];
   boot.extraModulePackages = [ ];
   fileSystems."/" = {
-    device = "/dev/disk/by-uuid/2fbd7eff-b2f2-47a7-af2c-877c0b26e9e1";
+    device = "/dev/disk/by-uuid/1ae1e7b8-0e4e-4e50-8526-b8af546427aa";
     fsType = "ext4";
   };
   fileSystems."/boot" = {
-    device = "/dev/disk/by-uuid/1D01-AFEE";
+    device = "/dev/disk/by-uuid/7BEE-E9E8";
     fsType = "vfat";
     options = [
       "fmask=0077"
