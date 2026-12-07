@@ -10,6 +10,7 @@
     # Basic graphical system and user session for administration.
     ../../profiles/base.nix
     ../../profiles/desktop
+    ../../profiles/desktop/audio.nix # The Sway screencast portal needs PipeWire.
     ../../users/buddia.nix
     ../../users/buddia/desktop.nix
   ];
