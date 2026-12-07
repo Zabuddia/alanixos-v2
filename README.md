@@ -114,7 +114,6 @@ Every application listens only on loopback. Its backend port is therefore unavai
 | Forgejo | Git repository hosting | `https://forgejo.fifefin.com` |
 | Homebox | Household inventory | `https://homebox.fifefin.com` |
 | Immich | Photos and videos | `https://immich.fifefin.com` |
-| Invidious | Alternative YouTube interface | `https://invidious.fifefin.com` |
 | Jellyfin | Movies, television, recordings, and video | `https://jellyfin.fifefin.com` |
 | Navidrome | Music streaming and Subsonic API | `https://navidrome.fifefin.com` |
 | Open WebUI | Browser interface for the local AI models | `https://openwebui.fifefin.com` |
@@ -125,15 +124,13 @@ Every application listens only on loopback. Its backend port is therefore unavai
 
 Each application module owns its domain, localhost port, Caddy route, and DDNS entry, so adding or removing an application requires changing only that application and the import list. `services/web-apps/reverse-proxy.nix` contains the Caddy settings and firewall ports shared by every application. Per-request access logs are disabled because applications such as Jellyfin can place authentication tokens in request URLs. Caddy's operational service messages remain in the journal.
 
-Open WebUI uses LiteLLM on `alan-ai-server` and SearXNG on the same main server. Immich uses its NixOS-managed local PostgreSQL, Redis, and machine-learning services. Invidious uses its NixOS-managed local PostgreSQL database.
-
-Current Invidious releases require Invidious Companion for YouTube stream retrieval; it replaces the older `inv-sig-helper`. The pinned Nixpkgs revision does not package Companion, so `invidious-companion.nix` packages the official prebuilt release using an immutable GitHub asset ID and SHA-256 hash, then runs it as a hardened systemd service. It listens only on `127.0.0.1:8282`, is not exposed to clients, and stores its disposable player-script cache in `/var/lib/invidious-companion`. Its shared key and Invidious's session HMAC key are decrypted by SOPS at activation and never enter the Nix store. Updating Companion requires replacing the release asset IDs and hashes for both supported architectures in that file.
+Open WebUI uses LiteLLM on `alan-ai-server` and SearXNG on the same main server. Immich uses its NixOS-managed local PostgreSQL, Redis, and machine-learning services.
 
 The operating system, NixOS modules, and Home Manager track the 26.11 release. Applications use stable packages where practical, with selected overrides from unstable.
 
 Open WebUI has one isolated package override that splits a malformed Nixpkgs wrapper argument into its three intended arguments. It changes no application source or runtime behavior and can be removed when the unstable package expression contains the correction.
 
-Application accounts remain in the applications' own databases. Public registration is disabled for Forgejo, Homebox, Invidious, Open WebUI, and Vaultwarden; File Browser does not provide public self-registration. A fresh installation must initialize its first application accounts before WAN exposure, using the application's administration command or a temporary registration setting as appropriate. This prevents an Internet visitor from claiming a fresh instance's initial administrator account. Vaultwarden receives its public domain declaratively and uses Caddy's trusted HTTPS for browser Web Crypto support.
+Application accounts remain in the applications' own databases. Public registration is disabled for Forgejo, Homebox, Open WebUI, and Vaultwarden; File Browser does not provide public self-registration. A fresh installation must initialize its first application accounts before WAN exposure, using the application's administration command or a temporary registration setting as appropriate. This prevents an Internet visitor from claiming a fresh instance's initial administrator account. Vaultwarden receives its public domain declaratively and uses Caddy's trusted HTTPS for browser Web Crypto support.
 
 To initialize a fresh instance, keep the router's public HTTP and HTTPS forwarding closed or blocked until the administrator accounts are set up. Use each application's supported bootstrap procedure. For example, Open WebUI can create its initial administrator from runtime environment variables, and Forgejo provides an admin user creation command. Changing registration settings during private setup can also work where supported. Once the correct accounts exist and public registration is disabled, restore public forwarding.
 
@@ -326,7 +323,6 @@ Each host reads `secrets/hosts/<hostname>.yaml`. The encrypted files currently c
 - the OpenClaw gateway token on `alan-ai-server`
 - the OpenClaw Telegram bot token on `alan-ai-server`
 - the Home Assistant token used by OpenClaw on `alan-ai-server`
-- the Invidious Companion and session keys on `alan-main-server`
 - the Radicale account password on `alan-main-server`
 - the SearXNG session key on `alan-main-server`
 
