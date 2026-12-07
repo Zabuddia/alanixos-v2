@@ -3,6 +3,8 @@
   imports = [
     # Machine hardware and private network membership.
     ./hardware-configuration.nix
+    ./storage.nix
+    ./transition-access.nix
     ../../network/wireguard
 
     # Basic graphical system and user session for administration.
@@ -12,6 +14,14 @@
     ../../users/buddia/desktop.nix
   ];
 
+  # Reuse the existing SSH identity for this in-place upgrade.
+  services.openssh.hostKeys = [
+    {
+      path = "/var/lib/ssh/ssh_host_ed25519_key";
+      type = "ed25519";
+    }
+  ];
+
   time.timeZone = "America/Denver";
   swapDevices = [
     {
@@ -19,6 +29,6 @@
       size = 8192;
     }
   ];
-  # State defaults for the clean NixOS 26.11 installation.
-  system.stateVersion = "26.11";
+  # This host is upgrading in place from v1 and retains its existing state.
+  system.stateVersion = "25.11";
 }
