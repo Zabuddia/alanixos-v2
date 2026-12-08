@@ -4,7 +4,9 @@ let
   inherit (pkgs) lib;
   hostNames = builtins.attrNames nixosConfigurations;
   inventory = import ./network/wireguard/inventory.nix;
-  peerNames = builtins.attrNames inventory.peers;
+  nixosPeerNames = builtins.attrNames (builtins.removeAttrs inventory.peers (
+    builtins.attrNames inventory.externalPeers
+  ));
   addresses = map (peer: peer.address) (builtins.attrValues inventory.peers);
   # Compare effective service configuration after all NixOS imports are merged.
   hostConfig = host: nixosConfigurations.${host}.config;
@@ -46,8 +48,8 @@ lib.mapAttrs' (
   # Reject an incomplete inventory or addresses that would make peer routing ambiguous.
   wireguard-inventory =
     assert lib.assertMsg (
-      hostNames == peerNames && builtins.hasAttr inventory.hub inventory.peers
-    ) "WireGuard inventory must contain exactly the configured hosts, including the hub.";
+      hostNames == nixosPeerNames && builtins.hasAttr inventory.hub nixosConfigurations
+    ) "WireGuard inventory must contain the configured hosts and keep external names separate.";
     assert lib.assertMsg (
       lib.length addresses == lib.length (lib.unique addresses)
     ) "WireGuard inventory contains duplicate addresses.";

@@ -14,7 +14,7 @@ rec {
   endpoint = "${endpointHost}:${toString port}";
 
   # Addresses and keys stay attached to physical machines when roles change.
-  # Only public keys belong here. The matching private keys live in host SOPS files.
+  # NixOS private keys live in host SOPS files. External devices keep their own.
   peers = {
     alan-main-server = {
       address = "10.100.0.1";
@@ -52,5 +52,8 @@ rec {
       address = "10.100.0.9";
       publicKey = "ii5JigjlHp7rL0v3hXSEsqPl3Zc06CbE76PexpPYbDg=";
     };
-  };
+  } // externalPeers;
+
+  # Phones and other clients that run outside this flake.
+  externalPeers = { };
 }

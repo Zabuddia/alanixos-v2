@@ -13,6 +13,7 @@
 
     # Keeps the public WireGuard endpoint synchronized with the home IP.
     ../../services/ddns.nix
+    ../../services/adguardhome.nix
 
     # Application services and their public reverse-proxy routes.
     ../../services/web-apps
@@ -25,6 +26,16 @@
     ../../users/buddia/desktop.nix
     ../../users/buddia/apps/vscodium.nix
   ];
+
+  # OpenWrt sends home DNS queries to this reserved LAN address.
+  services.adguardhome.settings.dns = {
+    bind_hosts = [ "192.168.10.225" ];
+    allowed_clients = [ "192.168.10.1" ];
+  };
+  networking.firewall.interfaces.enp6s0 = {
+    allowedTCPPorts = [ 53 ];
+    allowedUDPPorts = [ 53 ];
+  };
 
   # ACME uses this address for mail and XMPP certificates outside Caddy.
   security.acme.defaults.email = "fife.alan@protonmail.com";

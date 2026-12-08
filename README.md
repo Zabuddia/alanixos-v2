@@ -286,6 +286,14 @@ If Kodi shows an add-on as disabled, enable it once under **Add-ons > My add-ons
 
 `services/ddns.nix` runs only on `alan-main-server`. The native Cloudflare DDNS service checks the public IPv4 address at startup and every five minutes. It creates or updates A records for WireGuard, mail, XMPP, and the public web apps. The SOPS-managed Cloudflare token needs zone read and DNS write permissions. New records are DNS-only. Verify that existing WireGuard, SMTP, and XMPP endpoints are DNS-only in Cloudflare. AAAA, MX, TXT, and SRV records are outside DDNS management. Check updates with `journalctl -u cloudflare-ddns.service`.
 
+### AdGuard Home
+
+The main server runs AdGuard Home with the v1 blocklists, TikTok block, and SafeSearch settings. AdGuard uses local Unbound for upstream DNS. Its DNS listener accepts WireGuard clients and the home router, and its dashboard listens on the main server's loopback at `127.0.0.1:3002`. To view it from another machine, forward that port over SSH. Change the filters in `services/adguardhome.nix` so rebuilds apply the same policy.
+
+For devices on the home LAN, leave the router as the DNS server advertised by DHCP and configure the router to forward ordinary DNS queries to the main server's reserved LAN address. Keep the router's local hostname overrides in place, including the WireGuard endpoint. Configure AdGuard as the router's only general upstream if all home DNS queries should be filtered. If AdGuard is offline, the router can still answer its local records, and general DNS needs the service back or a different upstream.
+
+The NixOS WireGuard peers prefer DNS at `10.100.0.1` and retain DNS from their current network for tunnel startup or outages. Phones can use the same resolver through their WireGuard tunnel. DNS should stay on the LAN and WireGuard, with no WAN port forward for TCP or UDP 53.
+
 ## WireGuard
 
 `network/wireguard/inventory.nix` is the single source of truth for:
@@ -312,6 +320,10 @@ ssh buddia@alan-main-server
 ```
 
 SSH still uses Buddia's authorized client key. To check which address the name resolves to, run `getent hosts alan-main-server`. A WireGuard client configured outside this repository needs its own host mapping or can connect directly with `ssh buddia@10.100.0.1`.
+
+### Phone and other external peers
+
+Generate the WireGuard keypair on the device and add only its public key and a unique tunnel address under `externalPeers` in `network/wireguard/inventory.nix`. Rebuild the hub to authorize the device. In the device's tunnel, set its own address with a `/32` prefix and DNS to the hub's tunnel address. Set the peer's public key, endpoint, and allowed subnet from the inventory, and use a 25-second persistent keepalive. The tunnel carries the private subnet and DNS, while regular internet traffic uses the device's current network.
 
 The network hosting `alan-main-server` must forward these ports to the server:
 

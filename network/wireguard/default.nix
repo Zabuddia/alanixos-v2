@@ -22,6 +22,14 @@ in
   # Make every peer reachable by its final hostname over WireGuard.
   networking.hosts = lib.mapAttrs' (name: peer: lib.nameValuePair peer.address [ name ]) peers;
 
+  # Prefer AdGuard while retaining DHCP DNS for endpoint lookup before the tunnel is up.
+  networking.resolvconf = lib.mkIf (!isHub) {
+    extraConfig = ''
+      name_servers='${hubPeer.address}'
+    '';
+    extraOptions = [ "timeout:1" ];
+  };
+
   # Clients connect only to the hub; the hub routes traffic between clients.
   networking.wireguard.interfaces.wg0 = {
     ips = [ "${thisPeer.address}/24" ];
