@@ -17,6 +17,9 @@
     "d /srv/bulk 0755 root root - -"
     "d /srv/bulk/media 2775 buddia users - -"
     "d /srv/bulk/dufs 2770 buddia users - -"
+    # Emulator ROMs are Buddia's own data; no service reads them.
+    "d /srv/bulk/games 0750 buddia users - -"
+    "d /srv/bulk/games/roms 0750 buddia users - -"
     # Live TV recordings belong to Jellyfin alone, apart from the shared media.
     "d /srv/bulk/jellyfin 0750 jellyfin jellyfin - -"
     "d /srv/bulk/jellyfin/recordings 0750 jellyfin jellyfin - -"
