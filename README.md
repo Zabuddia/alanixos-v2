@@ -278,6 +278,24 @@ Kodi's add-ons are installed through Nix:
 
 If Kodi shows an add-on as disabled, enable it once under **Add-ons > My add-ons**.
 
+### Games
+
+The main server keeps the master copy of the emulator ROMs in `/srv/bulk/games/roms`, with one folder per system. `alan-tv-pc` and `alan-ai-server` each have a local copy in `~/Games/roms`, so games load from local disk. Nothing syncs these copies automatically. After adding ROMs on the server, refresh a machine's copy from your administration computer:
+
+```bash
+ssh -A buddia@alan-main-server 'rsync -a /srv/bulk/games/roms/ buddia@alan-tv-pc:Games/roms/'
+```
+
+Emulators keep their game folders in their own settings files. On a new machine, add these once in each emulator:
+
+| Emulator | Game folder |
+| --- | --- |
+| Dolphin | `~/Games/roms/gamecube` and `~/Games/roms/wii` |
+| Ryubing | `~/Games/roms/switch` |
+| Azahar | `~/Games/roms/3ds` |
+| melonDS | `~/Games/roms/nds` |
+| RetroArch | Scan `~/Games/roms` for `nes`, `snes`, `n64`, `gb`, `gbc`, `gba`, and `genesis` |
+
 ### Tor
 
 `services/tor.nix` provides a local SOCKS5 proxy at `127.0.0.1:9050` on `alan-ai-server` and `alan-framework-laptop`. Applications opt in individually. The Bitcoin node has its own Tor configuration with the same loopback listener for the node and its onion services.
