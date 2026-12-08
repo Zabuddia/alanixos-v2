@@ -55,5 +55,10 @@ rec {
   } // externalPeers;
 
   # Phones and other clients that run outside this flake.
-  externalPeers = { };
+  externalPeers = {
+    alan-fairphone = {
+      address = "10.100.0.10";
+      publicKey = "j6NlK6or2OwLvFfUzZ8Om58MzxPO6JP/LJGJpL3YAn4=";
+    };
+  };
 }
