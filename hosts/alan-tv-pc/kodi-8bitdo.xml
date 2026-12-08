@@ -5,6 +5,7 @@
     <configuration>
       <appearance id="game.controller.default" />
     </configuration>
+    <!-- Button indices follow the Linux input provider. Axis signs encode direction. -->
     <controller id="game.controller.default">
       <feature name="a" button="0" />
       <feature name="b" button="1" />

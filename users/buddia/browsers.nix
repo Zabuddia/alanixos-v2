@@ -1,7 +1,7 @@
 { pkgs, ... }:
 
 {
-  # Browsers with custom settings keep those settings in individual modules.
+  # Chromium and LibreWolf have browser-specific settings in their own modules.
   imports = [
     ./apps/chromium.nix
     ./apps/librewolf.nix

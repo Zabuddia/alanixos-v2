@@ -34,8 +34,7 @@ in
       submissions.enable = true;
     };
 
-    # Generate a fresh signing key under a new selector so its public TXT
-    # record can coexist with the key used by the current mail server.
+    # The DKIM selector determines the DNS TXT record used to verify signatures.
     dkim.domains.${dnsZone}.selectors."mail-v2" = { };
 
     accounts."buddia@${dnsZone}" = {

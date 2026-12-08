@@ -1,6 +1,7 @@
 { pkgs, ... }:
 
 {
+  # Client-side playback, tagging, and media inspection tools.
   home-manager.users.buddia.home.packages = [
     pkgs.ffmpeg # Converts, records, and inspects audio and video.
     pkgs.kid3 # Edits music file tags and album metadata.

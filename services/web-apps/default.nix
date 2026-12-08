@@ -1,12 +1,11 @@
 {
-  # Each application stays independently removable and understandable.
+  # The application modules declare their own backends and public routes.
   imports = [
     ./audiobookshelf.nix
     ./dufs.nix
     ./forgejo.nix
     ./homebox.nix
     ./immich.nix
-    ./invidious-companion.nix
     ./invidious.nix
     ./jellyfin.nix
     ./navidrome.nix

@@ -14,14 +14,14 @@ in
     restartUnits = [ "cloudflare-ddns.service" ];
   };
 
-  # Create missing A records and keep them in sync with the public IPv4 address.
-  # Each public app adds its hostname to this list through its own module.
+  # Public web A records are derived from Caddy routes. Services using other
+  # protocols contribute their hostnames separately.
   services.cloudflare-ddns = {
     enable = true;
     credentialsFile = config.sops.templates.cloudflare-ddns.path;
-    domains = [ inventory.endpointHost ];
+    domains = [ inventory.endpointHost ] ++ builtins.attrNames config.services.caddy.virtualHosts;
     provider.ipv6 = "none"; # Leave AAAA records outside DDNS management.
-    # Create DNS-only records for direct protocols such as WireGuard, SMTP, and XMPP.
+    # WireGuard, SMTP, XMPP, and TURN require DNS-only records.
     # The updater preserves the proxy setting on existing records when possible.
     proxied = "false";
   };

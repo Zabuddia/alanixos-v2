@@ -7,7 +7,7 @@
     ./wifi.nix
     ../../network/wireguard
 
-    # This laptop is operated as an always-on server rather than a portable PC.
+    # Server power policy keeps services available with the lid closed.
     ./always-on.nix
     ../../profiles/base.nix
     ../../profiles/desktop

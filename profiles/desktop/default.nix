@@ -19,15 +19,14 @@
     };
   };
 
-  # Avoid starting a second SSH agent alongside the one in users/buddia/apps/ssh.nix.
+  # The OpenSSH agent is managed by users/buddia.nix.
   services.gnome.gcr-ssh-agent.enable = false;
   # Provides authorization policy for privileged desktop operations, such as
   # managing removable disks through the file manager.
   security.polkit.enable = true;
 
-  # NixOS enables audio and speech services for every graphical session by
-  # default. Priority 900 disables that default while still letting audio.nix's
-  # ordinary settings opt selected hosts back in.
+  # Priority 900 overrides the graphical-session defaults. The explicit
+  # PipeWire setting in audio.nix takes precedence on hosts that include it.
   services.pipewire.enable = lib.mkOverride 900 false;
   services.speechd.enable = lib.mkOverride 900 false;
 

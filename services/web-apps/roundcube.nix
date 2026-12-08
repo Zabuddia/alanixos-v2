@@ -44,5 +44,4 @@ in
     logFormat = null; # Keep mailbox requests out of web access logs.
     extraConfig = "reverse_proxy 127.0.0.1:${toString port}";
   };
-  services.cloudflare-ddns.domains = [ domain ];
 }

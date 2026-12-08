@@ -7,7 +7,7 @@
     package = pkgs.ungoogled-chromium;
     commandLineArgs = [
       "--ozone-platform=wayland" # Use native Wayland instead of XWayland.
-      # Avoid a known unreliable VA-API path while leaving other acceleration enabled.
+      # The VA-API decode workaround leaves other acceleration enabled.
       "--disable-features=VaapiVideoDecodeLinuxGL"
       "--homepage=about:blank"
       "--no-default-browser-check"

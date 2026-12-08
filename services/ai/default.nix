@@ -1,5 +1,5 @@
 {
-  # Keep each independently useful part of the AI stack in its own module.
+  # Model APIs, speech services, and the assistant gateway have separate lifecycles.
   imports = [
     ./models.nix # Local inference servers and their shared API.
     ./openclaw.nix # Jarvis gateway, tools, secrets, and workspace.

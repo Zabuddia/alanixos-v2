@@ -6,12 +6,12 @@
 }:
 
 let
-  domain = "jellyfin.fifefin.com";
+  inherit (import ../../network/wireguard/inventory.nix) dnsZone;
+  domain = "jellyfin.${dnsZone}";
   port = 8096;
 
-  # Jellyfin has no NixOS bind-address option because it normally stores this
-  # setting in mutable network.xml. Keeping this small file declarative makes
-  # the loopback-only boundary reproducible instead of relying on a web-UI edit.
+  # Jellyfin stores listener addresses in network.xml. The generated file
+  # enforces the loopback listener alongside the native NixOS service.
   networkConfig = pkgs.writeText "jellyfin-network.xml" ''
     <?xml version="1.0" encoding="utf-8"?>
     <NetworkConfiguration>
@@ -58,8 +58,7 @@ in
       };
       hardwareEncodingCodecs.hevc = true;
     };
-    # encoding.xml already exists, so rewrite it on each start to keep these
-    # settings authoritative. Change transcoding here, not in the dashboard.
+    # The NixOS service regenerates encoding.xml at startup from the settings above.
     forceEncodingConfig = true;
   };
 
@@ -84,8 +83,7 @@ in
     '';
   };
 
-  # Restart Jellyfin when the declarative network file changes so a rebuild
-  # cannot leave the old listener active until the next reboot.
+  # A network.xml change restarts Jellyfin to apply the new listener settings.
   systemd.services.jellyfin.restartTriggers = [ networkConfig ];
 
   services.caddy.virtualHosts.${domain} = {
@@ -93,5 +91,4 @@ in
     logFormat = null;
     extraConfig = "reverse_proxy 127.0.0.1:${toString port}";
   };
-  services.cloudflare-ddns.domains = [ domain ];
 }

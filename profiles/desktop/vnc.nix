@@ -11,7 +11,7 @@ let
 in
 {
   home-manager.users.buddia = {
-    # Install wayvncctl alongside the service for selecting a different output.
+    # The WayVNC package includes wayvncctl for selecting the shared output.
     home.packages = [ pkgs.wayvnc ];
 
     # Sway imports its Wayland socket into the user manager before starting
@@ -24,8 +24,8 @@ in
         StartLimitIntervalSec = 0;
       };
       Service = {
-        # Bind only the WireGuard address under the existing trusted-peer policy.
-        # Keep the host's display resolution when a client asks for another size.
+        # The WireGuard bind address restricts access to trusted tunnel peers.
+        # Client resize requests leave the shared display mode unchanged.
         ExecStart = "${lib.getExe pkgs.wayvnc} --disable-resizing ${address}:5900";
         Restart = "always";
         RestartSec = "5s";

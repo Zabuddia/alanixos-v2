@@ -1,7 +1,8 @@
 { pkgs, ... }:
 
 let
-  domain = "forgejo.fifefin.com";
+  inherit (import ../../network/wireguard/inventory.nix) dnsZone;
+  domain = "forgejo.${dnsZone}";
   port = 3000;
 in
 {
@@ -29,5 +30,4 @@ in
     logFormat = null; # Repository names and private paths stay out of access logs.
     extraConfig = "reverse_proxy 127.0.0.1:${toString port}";
   };
-  services.cloudflare-ddns.domains = [ domain ];
 }

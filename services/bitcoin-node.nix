@@ -42,31 +42,11 @@
       };
     };
 
-    # Lets Buddia read the SSH onion address alongside the Bitcoin addresses.
+    # The operator account can read the SSH onion hostname without accessing its private key.
     onionAddresses.access.buddia = [ "sshd" ];
   };
 
   services = {
-    tor = {
-      enable = true;
-      client.enable = true;
-
-      # SSH remains reachable through Tor even when the normal network path is
-      # unavailable. Key-only authentication is enforced by the base profile.
-      relay.onionServices.sshd = {
-        version = 3;
-        map = [
-          {
-            port = 22;
-            target = {
-              addr = "127.0.0.1";
-              port = 22;
-            };
-          }
-        ];
-      };
-    };
-
     bitcoind = {
       enable = true;
       listen = true;

@@ -1,7 +1,8 @@
 { pkgs, ... }:
 
 let
-  domain = "homebox.fifefin.com";
+  inherit (import ../../network/wireguard/inventory.nix) dnsZone;
+  domain = "homebox.${dnsZone}";
   port = 8092;
 in
 {
@@ -22,5 +23,4 @@ in
     logFormat = null; # Inventory item names and attachment paths are private.
     extraConfig = "reverse_proxy 127.0.0.1:${toString port}";
   };
-  services.cloudflare-ddns.domains = [ domain ];
 }

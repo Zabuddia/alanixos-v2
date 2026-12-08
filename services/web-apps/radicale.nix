@@ -5,12 +5,12 @@
 }:
 
 let
-  domain = "radicale.fifefin.com";
+  inherit (import ../../network/wireguard/inventory.nix) dnsZone;
+  domain = "radicale.${dnsZone}";
   port = 5232;
 in
 {
-  # Radicale is a lightweight CalDAV and CardDAV server. Unlike the other
-  # applications, it has no account-management UI, so its account is declarative.
+  # Radicale serves CalDAV and CardDAV. Its account comes from SOPS.
   sops.secrets.radicale-password = {
     owner = config.services.radicale.user;
     group = config.services.radicale.group;
@@ -72,5 +72,4 @@ in
     logFormat = null; # Calendar and address-book paths contain private names.
     extraConfig = "reverse_proxy 127.0.0.1:${toString port}";
   };
-  services.cloudflare-ddns.domains = [ domain ];
 }

@@ -1,6 +1,6 @@
 {
-  # Keep firmware, thermal, and battery reporting support without enabling
-  # portable-laptop power profiles that are inappropriate for a server.
+  # Firmware updates, thermal management, and battery reporting apply during
+  # continuous server operation.
   services.fwupd.enable = true;
   services.thermald.enable = true;
   services.upower.enable = true;

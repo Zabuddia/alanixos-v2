@@ -5,7 +5,8 @@
 }:
 
 let
-  domain = "audiobookshelf.fifefin.com";
+  inherit (import ../../network/wireguard/inventory.nix) dnsZone;
+  domain = "audiobookshelf.${dnsZone}";
   port = 13378;
 in
 {
@@ -22,11 +23,8 @@ in
   # Media under Buddia's shared tree is group-readable by media services.
   users.users.${config.services.audiobookshelf.user}.extraGroups = [ "users" ];
 
-  # Public routing stays with the application so removing this module removes
-  # its proxy and DDNS entry as well.
   services.caddy.virtualHosts.${domain} = {
     logFormat = null; # Do not record request URLs that may contain credentials.
     extraConfig = "reverse_proxy 127.0.0.1:${toString port}";
   };
-  services.cloudflare-ddns.domains = [ domain ];
 }

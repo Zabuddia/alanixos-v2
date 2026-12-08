@@ -13,7 +13,7 @@
     ../../profiles/desktop/audio.nix
     ../../profiles/desktop/bluetooth.nix
     ../../profiles/desktop/gaming.nix
-    # Sunshine lets another Moonlight client stream this desktop when requested.
+    # Sunshine provides on-demand desktop streaming to Moonlight clients.
     ../../services/sunshine.nix
 
     # User account plus desktop, gaming, and media applications.

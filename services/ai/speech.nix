@@ -1,6 +1,6 @@
 {
-  # Use NixOS's native Wyoming modules so service users, persistent directories,
-  # command escaping, and systemd hardening remain maintained by Nixpkgs.
+  # The native Wyoming modules manage service users, persistent directories,
+  # command escaping, and systemd hardening.
   services.wyoming = {
     # Faster Whisper converts speech to text for Home Assistant Assist.
     faster-whisper.servers.english = {

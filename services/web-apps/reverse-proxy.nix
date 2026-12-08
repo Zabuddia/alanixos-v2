@@ -1,9 +1,11 @@
+{ config, ... }:
+
 {
-  # Individual application modules own their domain and reverse-proxy route.
-  # This file contains only behavior shared by every public web application.
+  # Individual application modules declare their domains and proxy routes.
+  # This profile defines the shared HTTPS entry point.
   services.caddy = {
     enable = true;
-    email = "fife.alan@protonmail.com";
+    email = config.security.acme.defaults.email;
   };
 
   # Only Caddy's standard HTTP and HTTPS ports are opened. Application backend

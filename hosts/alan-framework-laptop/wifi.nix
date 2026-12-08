@@ -11,6 +11,7 @@
 
   networking.networkmanager.ensureProfiles = {
     environmentFiles = [ config.sops.templates."openwrt-networkmanager".path ];
+    # The persistent profile connects before the desktop session starts.
     profiles.OpenWrt = {
       connection = {
         id = "OpenWrt";

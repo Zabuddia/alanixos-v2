@@ -10,8 +10,8 @@ let
   # The inventory is the single source of truth for names, addresses, and public keys.
   inventory = import ./inventory.nix;
   inherit (inventory) hub peers;
-  thisPeer = peers.${hostname};
-  hubPeer = peers.${hub};
+  thisPeer = inventory.nixosPeers.${hostname};
+  hubPeer = inventory.nixosPeers.${hub};
   isHub = hostname == hub;
   otherPeers = lib.filterAttrs (name: _: name != hub) peers;
 in
@@ -32,7 +32,7 @@ in
 
   # Clients connect only to the hub; the hub routes traffic between clients.
   networking.wireguard.interfaces.wg0 = {
-    ips = [ "${thisPeer.address}/24" ];
+    ips = [ "${thisPeer.address}/${toString inventory.prefixLength}" ];
     privateKeyFile = config.sops.secrets.private-key.path;
     peers =
       if isHub then

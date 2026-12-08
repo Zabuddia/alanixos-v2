@@ -1,10 +1,14 @@
 { pkgs, ... }:
 
 let
-  domain = "invidious.fifefin.com";
+  inherit (import ../../network/wireguard/inventory.nix) dnsZone;
+  domain = "invidious.${dnsZone}";
   port = 3001;
 in
 {
+  # Invidious depends on Companion for stream retrieval.
+  imports = [ ./invidious-companion.nix ];
+
   # Invidious is a private alternative front end for YouTube.
   services.invidious = {
     enable = true;
@@ -12,7 +16,7 @@ in
     address = "127.0.0.1";
     inherit domain port;
 
-    # Companion now performs stream retrieval, replacing the older signature helper.
+    # Companion supplies the stream endpoints used by the application.
     sig-helper.enable = false;
 
     settings = {
@@ -20,8 +24,7 @@ in
       external_port = 443;
       https_only = true;
 
-      # Existing accounts remain application-managed. Public registration is
-      # deliberately closed now that the service is reachable from the WAN.
+      # Invidious manages its accounts. Public self-registration is disabled.
       registration_enabled = false;
     };
   };
@@ -30,5 +33,4 @@ in
     logFormat = null; # Keep watched-video URLs out of access logs.
     extraConfig = "reverse_proxy 127.0.0.1:${toString port}";
   };
-  services.cloudflare-ddns.domains = [ domain ];
 }

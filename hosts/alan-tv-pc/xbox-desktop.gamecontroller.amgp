@@ -19,7 +19,7 @@
     <controlstickname index="2">Scroll / Workspaces</controlstickname>
   </names>
   <sets>
-    <!-- Default controls. Qt key codes here become the Sway chords in appliance.nix. -->
+    <!-- The default set maps controller input to mouse events and Sway shortcuts from appliance.nix. -->
     <set index="1">
       <stick index="1">
         <deadZone>8000</deadZone>

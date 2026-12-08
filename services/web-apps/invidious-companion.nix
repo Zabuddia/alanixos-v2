@@ -35,8 +35,7 @@ let
 
   companionPackage = pkgs.stdenvNoCC.mkDerivation {
     pname = "invidious-companion";
-    # release-master is a rolling upstream release; this date identifies the
-    # pinned assets rather than pretending that upstream publishes a version.
+    # The date identifies the asset snapshot of the rolling release-master build.
     version = "release-master-2026-11-27";
 
     src = pkgs.fetchurl {
@@ -91,9 +90,8 @@ in
 
   services.invidious.extraSettingsFile = config.sops.templates.invidious-extra-settings.path;
 
-  # A fixed service account lets the activation-time settings file be readable
-  # by Invidious without making it world-readable. Application login accounts
-  # are still managed by Invidious itself, not as NixOS users.
+  # The fixed system account owns the SOPS settings file at activation.
+  # Invidious manages application login accounts separately.
   users.groups.invidious = { };
   users.users.invidious = {
     isSystemUser = true;
@@ -118,8 +116,8 @@ in
     "d /var/lib/invidious 0750 invidious invidious - -"
   ];
 
-  # Companion replaces inv-sig-helper and handles all YouTube stream retrieval.
-  # It is loopback-only: clients use Invidious and never contact this port.
+  # Companion handles YouTube stream retrieval on loopback.
+  # Clients access the service through Invidious.
   systemd.services.invidious-companion = {
     description = "Invidious Companion";
     wantedBy = [ "multi-user.target" ];

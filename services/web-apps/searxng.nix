@@ -5,7 +5,8 @@
 }:
 
 let
-  domain = "searxng.fifefin.com";
+  inherit (import ../../network/wireguard/inventory.nix) dnsZone;
+  domain = "searxng.${dnsZone}";
   port = 8888;
 in
 {
@@ -51,5 +52,4 @@ in
     logFormat = null; # Search terms belong in neither Caddy nor system logs.
     extraConfig = "reverse_proxy 127.0.0.1:${toString port}";
   };
-  services.cloudflare-ddns.domains = [ domain ];
 }

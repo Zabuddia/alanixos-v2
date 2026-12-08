@@ -17,7 +17,7 @@ NixOS configurations for Alan's computers.
 
 | Host | Purpose | Configured functionality |
 | --- | --- | --- |
-| `alan-main-server` | Private-network hub and primary server | Public web applications, email, XMPP, Caddy, WireGuard hub, Cloudflare DDNS, headless VNC desktop |
+| `alan-main-server` | Private-network hub and primary server | Public web applications, email, XMPP, TURN, Caddy, WireGuard hub, Cloudflare DDNS, headless VNC desktop |
 | `alan-ai-server` | AI, GPU, media, and gaming system | Local model APIs, OpenClaw, speech services, headless VNC desktop, gaming, Tor, Sunshine |
 | `alan-framework-laptop` | Primary portable computer | Desktop, development, documents, graphics, gaming, media, disc tools, printing, Tor, Sunshine, laptop power management |
 | `alan-home-server` | Home-automation server | Home Assistant, local-device discovery, administration desktop, laptop hardware management |
@@ -48,12 +48,18 @@ NixOS configurations for Alan's computers.
 
 SSH checks two identities during a connection:
 
-- Your **client key** proves that you can log in as `buddia`. The private half stays on the computer you connect from. The public half is listed in `users/buddia.nix`, which gives that key permission to log into every configured host.
+- Your **client key** proves that you can log in as `buddia`. The private half stays on the computer you connect from. Each receiving computer authorizes the public half through `users/buddia.nix`.
 - The remote machine's **host key** proves which computer you reached. Each machine generates its own host key. Your SSH client remembers the public half in `~/.ssh/known_hosts`. After a clean install, check a changed host fingerprint on the target's local console before accepting it.
 
 For one administration laptop, one passphrase-protected client key can cover all your servers. If you administer from two devices, generate a key on each and authorize both public halves so you can revoke either device independently. To rotate a key, add the new public key alongside the old one, apply the config, and test a fresh connection with the new private key before removing the old public entry. The private key stays on the originating device. WireGuard and SOPS use separate keys.
 
-The host name is the final network identity. The repository does not create legacy or temporary aliases.
+### SSH between hosts
+
+`users/buddia.nix` lists the hosts that share SSH access under `peerClientKeys`. The Framework's existing administration key also works over the LAN for recovery. Other enrolled keys are accepted only from their source host's WireGuard address. Since `buddia` has passwordless sudo, a process that can use a host's SSH client key can also administer the other enrolled hosts. This includes OpenClaw on the AI server once its key is available to `buddia`.
+
+To enroll a host, sign in as `buddia` on that machine and run `ssh-keygen -t ed25519 -C "buddia@$(hostname)"`. If an appropriate client key already exists, use its `.pub` file. Copy the public key into the host's entry under `peerClientKeys`, then apply the configuration on the receiving hosts through the Framework or a local console. Test with `ssh buddia@<destination-hostname> hostname` from the enrolled source. Leave the private key in `~/.ssh` on the source host.
+
+The configured hostname identifies the machine in SSH, WireGuard, and flake commands.
 
 ## Composition
 
@@ -87,9 +93,9 @@ Host files should contain facts unique to that machine, such as its role, time z
 
 `profiles/desktop/default.nix` supplies Sway, greetd, Thunar, removable-media support, fonts, Polkit authorization, and VNC over WireGuard. Audio, Bluetooth, gaming, controller support, and printing are separate capabilities. The regular OpenSSH agent handles SSH keys.
 
-Home Manager owns Buddia's shell, Git configuration, SSH agent, user applications, and Sway configuration. Applications with meaningful settings have individual files under `users/buddia/apps/`; simple package collections are grouped by purpose under `users/buddia/`.
+Home Manager owns Buddia's shell, Git configuration, user applications, and Sway settings. NixOS starts the OpenSSH agent through `users/buddia.nix`. Applications with their own settings live under `users/buddia/apps/`. Package collections are grouped by purpose under `users/buddia/`.
 
-The Framework laptop, home server, and TV PC include Ungoogled Chromium configured for Wayland.
+The main server, Framework laptop, home server, and TV PC include Ungoogled Chromium configured for Wayland.
 
 The Framework laptop and home server join `OpenWrt` automatically after their host age keys are installed. Each host's SOPS file contains its encrypted Wi-Fi key. The Framework laptop uses a NetworkManager profile, and the home server uses the WEXT backend for its Broadcom adapter.
 
@@ -123,11 +129,11 @@ Every application listens only on loopback. Its backend port is therefore unavai
 | SearXNG | Private metasearch | `https://searxng.fifefin.com` |
 | Vaultwarden | Bitwarden-compatible password manager | `https://vaultwarden.fifefin.com` |
 
-Each application module owns its domain, localhost port, Caddy route, and DDNS entry, so adding or removing an application requires changing only that application and the import list. `services/web-apps/reverse-proxy.nix` contains the Caddy settings and firewall ports shared by every application. Per-request access logs are disabled because applications such as Jellyfin can place authentication tokens in request URLs. Caddy's operational service messages remain in the journal.
+Each application module owns its hostname, local port, and Caddy route. `services/ddns.nix` takes the web hostnames directly from Caddy and merges them with the DNS entries supplied by the WireGuard, mail, and XMPP modules. `services/web-apps/reverse-proxy.nix` contains shared Caddy settings and firewall ports. Per-request access logs are disabled because applications such as Jellyfin can place authentication tokens in request URLs. Caddy's operational service messages remain in the journal.
 
 Open WebUI uses LiteLLM on `alan-ai-server` and SearXNG on the same main server. Immich uses its NixOS-managed local PostgreSQL, Redis, and machine-learning services. Invidious uses its NixOS-managed local PostgreSQL database.
 
-Current Invidious releases require Invidious Companion for YouTube stream retrieval; it replaces the older `inv-sig-helper`. The pinned Nixpkgs revision does not package Companion, so `invidious-companion.nix` packages the official prebuilt release using an immutable GitHub asset ID and SHA-256 hash, then runs it as a hardened systemd service. It listens only on `127.0.0.1:8282`, is not exposed to clients, and stores its disposable player-script cache in `/var/lib/invidious-companion`. Its shared key and Invidious's session HMAC key are decrypted by SOPS at activation and never enter the Nix store. Updating Companion requires replacing the release asset IDs and hashes for both supported architectures in that file.
+Invidious uses Invidious Companion for YouTube stream retrieval. `invidious-companion.nix` packages the official prebuilt release using a GitHub asset ID and SHA-256 hash and runs it as a hardened systemd service. It listens on `127.0.0.1:8282` and stores its disposable player-script cache in `/var/lib/invidious-companion`. SOPS decrypts the shared key and Invidious session HMAC key at activation outside the Nix store. Updating Companion requires replacing the release asset IDs and hashes for both supported architectures.
 
 The operating system, NixOS modules, and Home Manager track the 26.11 release. Applications use stable packages where practical, with selected overrides from unstable.
 
@@ -144,7 +150,7 @@ Jellyfin transcodes on the AMD GPU through VA-API. The transcoding settings are 
 
 Radicale and dufs are the exceptions because they have no account-management interface. Their `buddia` accounts and passwords are declared through SOPS. Radicale's rights restrict users to their own collections, and dufs gives `buddia` full access to its folder. SearXNG has no user accounts.
 
-`hosts/alan-main-server/storage.nix` mounts the bulk disk. Audiobookshelf, Jellyfin, and Navidrome read the shared media tree at `/srv/bulk/media`, Jellyfin stores Live TV recordings in `/srv/bulk/jellyfin/recordings`, and Immich stores photos and videos in `/srv/bulk/immich`. These services will not start without the bulk mount. dufs serves `/srv/bulk/dufs` and will not start without the bulk mount. The folder belongs to `buddia:users` with private modes (folders `2770`, files `0660`). dufs runs in the `users` group with `UMask=0007`, so files it creates keep the same permissions. Service databases and other mutable application state remain under their native `/var/lib` locations.
+`hosts/alan-main-server/storage.nix` declares the optional bulk disk. Once it is mounted, `bulk-storage.service` creates the directories and applies their permissions before Audiobookshelf, Jellyfin, Navidrome, Immich, or dufs starts. Audiobookshelf, Jellyfin, and Navidrome share `/srv/bulk/media`. Jellyfin records Live TV in `/srv/bulk/jellyfin/recordings`, and Immich stores photos and videos in `/srv/bulk/immich`. dufs serves `/srv/bulk/dufs`, owned by `buddia:users` with private directory and file modes (`2770` and `0660`). dufs uses `UMask=0007` so new files respect those permissions. Service databases and other mutable application state remain under their native `/var/lib` locations.
 
 `alan-backup-server` mounts its data disk at `/srv/bulk` by stable hardware ID. The mount is optional at boot, so the OS can start with the data disk disconnected. Scheduled backups are deferred.
 
@@ -154,7 +160,7 @@ Radicale and dufs are the exceptions because they have no account-management int
 
 `services/web-apps/roundcube.nix` uses the native Roundcube module. Caddy serves the public HTTPS site and forwards requests to its loopback nginx/PHP backend. Desktop and phone clients use `mail.fifefin.com` with TLS IMAP on TCP 993 and authenticated SMTP on TCP 465 or STARTTLS on TCP 587. Server-to-server SMTP uses TCP 25.
 
-Before moving live mail, check the router forwards TCP 25, 465, 587, and 993 to the main server. Keep `mail.fifefin.com` DNS-only. DDNS maintains its A record. The domain's MX record must point at `mail.fifefin.com`. Publish SPF for the actual sender, a DMARC policy, and the fresh DKIM public key from `/var/dkim/fifefin.com.mail-v2.txt` at `mail-v2._domainkey.fifefin.com`. The old selector can coexist with the new one during cutover. Verify receipt, submission, and authenticated delivery before relying on the new server.
+Mail requires router forwards for TCP 25, 465, 587, and 993 to `alan-main-server`. DDNS maintains the DNS-only A record for `mail.fifefin.com`, which is the MX target. Publish SPF for the actual sender, a DMARC policy, and the DKIM public key from `/var/dkim/fifefin.com.mail-v2.txt` at `mail-v2._domainkey.fifefin.com`. Verify receipt, submission, and authenticated delivery after deployment.
 
 #### Outbound relay on restrictive networks
 
@@ -171,6 +177,26 @@ An outbound relay only handles outgoing mail. If inbound TCP 25 is blocked or th
 Existing accounts, rosters, and server-side message history live in Prosody's data directory. Preserve that data if you want to keep the existing account and archive. Back up Cheogram separately for its on-device history and encryption keys.
 
 Cloudflare DDNS maintains DNS-only A records for the connection and room hosts. Publish SRV records at `_xmpp-client._tcp.fifefin.com` and `_xmpp-server._tcp.fifefin.com`, with priority 0, weight 5, target `xmpp.fifefin.com`, and ports 5222 and 5269 respectively. Forward both TCP ports to the main server for remote clients and federation. File uploads use Caddy HTTPS at `upload.fifefin.com`. Check DNS and certificates with `sudo prosodyctl check` after deployment.
+
+### TURN for XMPP calls
+
+`services/turn.nix` runs coturn on `alan-main-server` and has Prosody advertise `turn.fifefin.com` to authenticated XMPP clients. Cheogram can relay media through TURN when it cannot connect directly to the other device. Both services use the `turn-shared-secret` from the main server's SOPS file. DDNS maintains the public A record, which must be DNS-only in Cloudflare. Coturn updates its advertised public IPv4 mapping when the internet address changes.
+
+Add these IPv4 forwards from WAN to the main server's reserved LAN address, `192.168.10.225`. Preserve the destination port or range exactly.
+
+| Name | Protocol | WAN and LAN ports |
+| --- | --- | --- |
+| TURN | TCP and UDP | `3479` |
+| TURN TLS | TCP | `5349` |
+| TURN media relay | UDP | `49160–49200` |
+
+After activating the configuration and enabling the forwards, test the relay with the same secret Prosody loads at startup. Then make a Cheogram call from cellular to a contact on a different network.
+
+```bash
+sudo systemd-run --wait --pipe \
+  --property=EnvironmentFile=/run/secrets/rendered/prosody-turn \
+  /run/current-system/sw/bin/prosodyctl check turn -v --ping=stun.conversations.im
+```
 
 ### AI stack
 
@@ -264,8 +290,6 @@ Connect your VNC client to the host's WireGuard address on TCP port `5900`. For 
 
 `alan-tv-pc` automatically signs Buddia into an empty Sway desktop. The 8BitDo Ultimate 2 uses the TV's Xbox-style AntiMicroX profile. The left stick moves the pointer, A and B click, X opens Dolphin, Y opens Steam Big Picture, and the left and right triggers open RetroArch and Kodi. Hold the right bumper for precision pointer movement and use X or Y to open Ryubing or Heroic. Push the left stick to toggle the on-screen keyboard, or the right stick to open the launcher. A physical keyboard can also launch Kodi with Super+Ctrl+O and Steam Big Picture with Super+Ctrl+G. Desktop controller mappings pause when a fullscreen window or a recognized media or game app has focus.
 
-Home Assistant can gain app-launch controls later through an authenticated integration over WireGuard.
-
 Kodi uses its native joystick add-on and a preconfigured button map for the 8BitDo Ultimate 2 in Xbox mode. Kodi leaves HDMI-CEC disabled. The Pulse-Eight adapter remains available to `cec-client`. UxPlay advertises the AirPlay receiver as `Alan TV` on the local network.
 
 Sound goes to the TV over HDMI. WirePlumber disables the motherboard's onboard audio, which has nothing connected, so HDMI is always the default output. Keyboard and remote volume keys change the system volume in every app.
@@ -296,9 +320,25 @@ Emulators keep their game folders in their own settings files. On a new machine,
 | melonDS | `~/Games/roms/nds` |
 | RetroArch | Scan `~/Games/roms` for `nes`, `snes`, `n64`, `gb`, `gbc`, `gba`, and `genesis` |
 
-### Tor
+### SSH recovery over Tor
 
-`services/tor.nix` provides a local SOCKS5 proxy at `127.0.0.1:9050` on `alan-ai-server` and `alan-framework-laptop`. Applications opt in individually. The Bitcoin node has its own Tor configuration with the same loopback listener for the node and its onion services.
+Every NixOS host imports `services/tor.nix` through the base profile. It runs a local SOCKS5 proxy at `127.0.0.1:9050` and offers SSH through a Tor v3 onion service. Tor forwards only the onion service's SSH port to the local SSH daemon. The target and client need internet access. The WireGuard hub, its DNS server, and inbound router port forwards are unnecessary for this connection.
+
+After activating a host, read its onion address on the host and save it in your recovery notes under its normal hostname. Keep those notes available offline.
+
+```bash
+sudo cat /var/lib/tor/onion/sshd/hostname
+```
+
+From a configured NixOS client, use the saved onion address. `HostKeyAlias` tells SSH to use the same known-hosts entry as your normal connection. If SSH has no trusted entry for that host yet, verify the fingerprint on the target's console.
+
+```bash
+ssh -o HostKeyAlias=alan-main-server buddia@<saved-address>.onion
+```
+
+Anyone who learns the onion address can reach the SSH handshake. The daemon still requires an authorized SSH key. Tor connects from loopback, so SSH keys restricted to a WireGuard source address work only over WireGuard. The Framework's administration key can use both paths. A phone needs a Tor-capable SSH setup and its own authorized SSH key to use this recovery path.
+
+Tor keeps the onion identity under `/var/lib/tor/onion/sshd`. Preserve that private state when reinstalling if you want to keep the same address. The Bitcoin node uses the same SSH service name and keeps its separate Bitcoin Core, Fulcrum, and Mempool onion services.
 
 ### Public DNS and DDNS
 
@@ -306,7 +346,7 @@ Emulators keep their game folders in their own settings files. On a new machine,
 
 ### AdGuard Home
 
-The main server runs AdGuard Home with the v1 blocklists, TikTok block, and SafeSearch settings. AdGuard uses local Unbound for upstream DNS. Its DNS listener accepts WireGuard clients and the home router, and its dashboard listens on the main server's loopback at `127.0.0.1:3002`. To view it from another machine, forward that port over SSH. Change the filters in `services/adguardhome.nix` so rebuilds apply the same policy.
+The main server runs AdGuard Home with HaGeZi and AdGuard blocklists, TikTok blocking, and SafeSearch. AdGuard uses local Unbound for upstream DNS. Its DNS listener accepts WireGuard clients and the home router. The dashboard listens on `127.0.0.1:3002` and can be reached through an SSH tunnel. `services/adguardhome.nix` declares the filtering policy applied on rebuild.
 
 For devices on the home LAN, leave the router as the DNS server advertised by DHCP and configure the router to forward ordinary DNS queries to the main server's reserved LAN address. Keep the router's local hostname overrides in place, including the WireGuard endpoint. Configure AdGuard as the router's only general upstream if all home DNS queries should be filtered. If AdGuard is offline, the router can still answer its local records, and general DNS needs the service back or a different upstream.
 
@@ -319,7 +359,7 @@ The NixOS WireGuard peers prefer DNS at `10.100.0.1` and retain DNS from their c
 - the hub host
 - the virtual WireGuard subnet
 - the public endpoint name and port
-- every peer's stable WireGuard address and public key
+- every peer's stable WireGuard address and public key, with NixOS hosts in `nixosPeers` and separately configured devices in `externalPeers`
 
 The current topology is hub-and-spoke:
 
@@ -350,6 +390,7 @@ The network hosting `alan-main-server` must forward these ports to the server:
 - TCP port `443` for the public applications
 - TCP ports `25`, `465`, `587`, and `993` for mail
 - TCP ports `5222` and `5269` for XMPP clients and federation
+- TCP and UDP `3479`, TCP `5349`, and UDP `49160–49200` for TURN
 
 All forwarding rules use this router-local destination:
 
@@ -373,6 +414,7 @@ Each host reads `secrets/hosts/<hostname>.yaml`. The encrypted files currently c
 - Buddia's password hash
 - the Cloudflare DDNS token on `alan-main-server`
 - the mail login password hash on `alan-main-server`
+- the TURN shared secret on `alan-main-server`
 - the Sunshine Web UI password on hosts that run Sunshine
 - the OpenClaw gateway token on `alan-ai-server`
 - the OpenClaw Telegram bot token on `alan-ai-server`
@@ -412,6 +454,8 @@ Treat this as persistent data, not configuration. Back it up when it is irreplac
 
 Run commands from the repository root. The `path:.` flake reference includes local files that Git does not yet track. Track new configuration files before sharing the checkout or using Git-backed references such as `.#<host>`.
 
+The `rebuild` Bash alias runs the current-host switch command from the checkout you are in.
+
 Format every Nix file:
 
 ```bash
@@ -430,7 +474,7 @@ Run the lightweight checks locally without building any host closure:
 nix build --no-link path:.#checks.x86_64-linux.{secret-schema,wireguard-inventory,public-web-routes}
 ```
 
-The schema check reads encrypted YAML and verifies that the declared keys exist. Test decryption separately with the host's age identity. The web check verifies that Cloudflare DDNS manages every Caddy hostname plus the WireGuard, mail, and XMPP protocol hostnames.
+The schema check reads encrypted YAML and verifies that the declared keys exist. Test decryption separately with the host's age identity. The WireGuard check verifies inventory membership and rejects duplicate addresses and keys. The web check verifies that Caddy hosts use the configured DNS zone, disable access logs, and are covered by DDNS along with the WireGuard, mail, XMPP, and TURN hostnames.
 
 `nix flake check path:.` builds the validation checks and every host closure. To build a single closure using its check output, run `nix build --no-link 'path:.#checks.x86_64-linux.system-HOST'`, replacing `HOST` with the host name.
 
@@ -465,7 +509,7 @@ nix flake check path:. --no-build
 2. Create `hosts/<hostname>/default.nix` and its hardware configuration.
 3. Import only the profiles, services, user, and application capabilities it needs.
 4. Add the host to the map in `flake.nix`.
-5. Add its stable WireGuard address and public key to `network/wireguard/inventory.nix`.
+5. Add its stable WireGuard address and public key to `nixosPeers` in `network/wireguard/inventory.nix`.
 6. Add its age recipient to `.sops.yaml`.
 7. Create `secrets/hosts/<hostname>.yaml` with its WireGuard private key and password hash.
 8. Run `nix fmt` and `nix flake check path:. --no-build`.
@@ -479,4 +523,4 @@ nix flake check path:. --no-build
 - Put a user application with configuration under `users/<name>/apps/`.
 - Put a simple group of related user packages in a purpose-named file under `users/<name>/`.
 - Keep secrets beside neither hosts nor services in plaintext; declare them in the consuming module and store their values in the host's encrypted document.
-- Add comments for behavior, security boundaries, and non-obvious settings. Do not comment syntax that already explains itself.
+- Use neutral, factual comments to explain behavior, security boundaries, dependencies, and non-obvious settings.

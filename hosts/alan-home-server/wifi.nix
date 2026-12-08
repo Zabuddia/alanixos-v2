@@ -10,14 +10,14 @@
       interfaces = [ "wlp3s0" ];
       autoDetectInterfaces = false;
       dbusControlled = lib.mkForce false;
-      # WEXT is the backend that worked with this MacBook's Broadcom wl driver in v1.
+      # The Broadcom wl driver uses the Wireless Extensions backend on this MacBook.
       driver = "wext";
       scanOnLowSignal = false;
       secretsFile = config.sops.templates."openwrt-supplicant".path;
       networks.OpenWrt = {
         authProtocols = [ "WPA-PSK" ];
         pskRaw = "ext:openwrt_psk";
-        # Use the 2.4 GHz band and WPA2 settings confirmed on this adapter.
+        # RSN selects WPA2. The frequency list limits scans to 2.4 GHz.
         extraConfig = ''
           proto=RSN
           ieee80211w=0

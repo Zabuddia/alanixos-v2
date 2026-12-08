@@ -1,7 +1,49 @@
 {
+  config,
+  lib,
+  pkgs,
+  utils,
+  ...
+}:
+
+let
+  bulk = "/srv/bulk";
+  bulkMount = "${utils.escapeSystemdPath bulk}.mount";
+  inherit (config.services)
+    audiobookshelf
+    dufs
+    immich
+    jellyfin
+    navidrome
+    ;
+
+  # Only active applications depend on this unit. Removing an application
+  # also removes any directory rules that require its service account.
+  consumers =
+    lib.optional audiobookshelf.enable "audiobookshelf.service"
+    ++ lib.optional dufs.enable "dufs.service"
+    ++ lib.optional immich.enable "immich-server.service"
+    ++ lib.optional jellyfin.enable "jellyfin.service"
+    ++ lib.optional navidrome.enable "navidrome.service";
+
+  directoryRules = pkgs.writeText "bulk-storage.conf" ''
+    d ${bulk} 0755 root root - -
+    # Setgid carries the shared group to new files and directories.
+    d ${bulk}/media 2775 buddia users - -
+    d ${bulk}/games 0750 buddia users - -
+    d ${bulk}/games/roms 0750 buddia users - -
+    ${lib.optionalString dufs.enable "d ${dufs.servePath} 2770 buddia users - -"}
+    ${lib.optionalString immich.enable "d ${immich.mediaLocation} 0700 ${immich.user} ${immich.group} - -"}
+    ${lib.optionalString jellyfin.enable ''
+      d ${bulk}/jellyfin 0750 ${jellyfin.user} ${jellyfin.group} - -
+      d ${bulk}/jellyfin/recordings 0750 ${jellyfin.user} ${jellyfin.group} - -
+    ''}
+  '';
+in
+{
   # The large data disk uses a stable hardware identifier so device enumeration
   # cannot redirect services to the wrong disk.
-  fileSystems."/srv/bulk" = {
+  fileSystems.${bulk} = {
     device = "/dev/disk/by-id/ata-ST20000NT001-3MB101_WYE0BDJX-part1";
     fsType = "xfs";
     # Permit a maintenance boot without the disk and bound the device wait.
@@ -11,31 +53,23 @@
     ];
   };
 
-  # Give shared media and uploads group write access. Setgid carries the group
-  # to new files and subdirectories created by the media services.
-  systemd.tmpfiles.rules = [
-    "d /srv/bulk 0755 root root - -"
-    "d /srv/bulk/media 2775 buddia users - -"
-    "d /srv/bulk/dufs 2770 buddia users - -"
-    # Emulator ROMs are Buddia's own data; no service reads them.
-    "d /srv/bulk/games 0750 buddia users - -"
-    "d /srv/bulk/games/roms 0750 buddia users - -"
-    # Immich keeps its photo store private, as its NixOS module enforces.
-    "d /srv/bulk/immich 0700 immich immich - -"
-    # Live TV recordings belong to Jellyfin alone, apart from the shared media.
-    "d /srv/bulk/jellyfin 0750 jellyfin jellyfin - -"
-    "d /srv/bulk/jellyfin/recordings 0750 jellyfin jellyfin - -"
-  ];
-
-  # Do not let media services silently use an empty root-filesystem directory.
-  systemd.services = {
-    audiobookshelf.unitConfig.RequiresMountsFor = [ "/srv/bulk/media" ];
-    dufs.unitConfig.RequiresMountsFor = [ "/srv/bulk/dufs" ];
-    jellyfin.unitConfig.RequiresMountsFor = [
-      "/srv/bulk/media"
-      "/srv/bulk/jellyfin/recordings"
+  # A nofail mount may come up after the global tmpfiles pass. Run these rules
+  # on the mounted disk before its consumers open or create any data.
+  systemd.services.bulk-storage = {
+    description = "Prepare directories on the bulk data disk";
+    wantedBy = [ bulkMount ];
+    bindsTo = [ bulkMount ];
+    after = [
+      bulkMount
+      "systemd-tmpfiles-setup.service"
     ];
-    immich-server.unitConfig.RequiresMountsFor = [ "/srv/bulk/immich" ];
-    navidrome.unitConfig.RequiresMountsFor = [ "/srv/bulk/media" ];
+    requiredBy = consumers;
+    before = consumers;
+    unitConfig.AssertPathIsMountPoint = bulk;
+    serviceConfig = {
+      Type = "oneshot";
+      RemainAfterExit = true;
+      ExecStart = "${config.systemd.package}/bin/systemd-tmpfiles --create ${directoryRules}";
+    };
   };
 }

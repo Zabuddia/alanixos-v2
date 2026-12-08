@@ -1,7 +1,8 @@
 { pkgs, ... }:
 
 let
-  domain = "vaultwarden.fifefin.com";
+  inherit (import ../../network/wireguard/inventory.nix) dnsZone;
+  domain = "vaultwarden.${dnsZone}";
   port = 8222;
 in
 {
@@ -26,5 +27,4 @@ in
     logFormat = null; # Vault request paths should not be retained.
     extraConfig = "reverse_proxy 127.0.0.1:${toString port}";
   };
-  services.cloudflare-ddns.domains = [ domain ];
 }

@@ -50,7 +50,7 @@
             inherit system;
             config = {
               allowUnfree = true;
-              # OpenClaw is intentionally allowed for the trusted assistant host.
+              # This exception permits the pinned OpenClaw package, which Nixpkgs marks insecure.
               allowInsecurePredicate = pkg: nixpkgs.lib.getName pkg == "openclaw";
             };
           };

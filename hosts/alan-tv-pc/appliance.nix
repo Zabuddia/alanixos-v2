@@ -1,7 +1,7 @@
 { lib, pkgs, ... }:
 
 let
-  # Let the same controller button show and dismiss the on-screen keyboard.
+  # One controller binding toggles the service that owns the on-screen keyboard.
   toggleKeyboard = pkgs.writeShellScript "toggle-tv-keyboard" ''
     if systemctl --user is-active --quiet tv-keyboard.service; then
       exec systemctl --user stop tv-keyboard.service
@@ -47,8 +47,8 @@ in
       pkgs.antimicrox
       pkgs.libcec # cec-client for checking the Pulse-Eight HDMI-CEC adapter.
     ];
-    # AntiMicroX sends these same chords through its virtual keyboard. Like v1,
-    # Sway also accepts them from a physical keyboard. Launch once per press.
+    # AntiMicroX emits the Sway shortcuts through its virtual keyboard.
+    # Physical keyboards use the same bindings. Key repeat is disabled.
     wayland.windowManager.sway.extraConfig = ''
       bindsym --no-repeat Mod4+o exec dolphin-emu
       bindsym --no-repeat Mod4+Ctrl+g exec steam -gamepadui

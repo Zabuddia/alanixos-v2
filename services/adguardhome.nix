@@ -1,6 +1,13 @@
 let
   inventory = import ../network/wireguard/inventory.nix;
   hagezi = "https://cdn.jsdelivr.net/gh/hagezi/dns-blocklists@latest/adblock";
+
+  # Wait for the LAN and WireGuard addresses and start the upstream resolver.
+  startupDependencies = [
+    "network-online.target"
+    "wireguard-wg0.service"
+    "unbound.service"
+  ];
 in
 {
   services.unbound.enable = true;
@@ -8,18 +15,24 @@ in
     enable = true;
     mutableSettings = false;
     settings = {
-      # Use SSH for the local dashboard and keep the DNS policy in Nix.
+      # The loopback dashboard is reachable remotely through an SSH tunnel.
       http.address = "127.0.0.1:3002";
       dns = {
         # Unbound already listens on 127.0.0.1 and provides recursive DNS for mail.
-        bind_hosts = [ "127.0.0.2" inventory.peers.${inventory.hub}.address ];
-        allowed_clients = [ "127.0.0.0/8" inventory.subnet ];
+        bind_hosts = [
+          "127.0.0.2"
+          inventory.peers.${inventory.hub}.address
+        ];
+        allowed_clients = [
+          "127.0.0.0/8"
+          inventory.subnet
+        ];
         port = 53;
         upstream_dns = [ "127.0.0.1" ];
         bootstrap_dns = [ ];
       };
 
-      # Carry forward the same v1 protection, SafeSearch, and service blocks.
+      # Filtering combines subscribed lists, explicit service blocks, and SafeSearch.
       filtering = {
         protection_enabled = true;
         filtering_enabled = true;
@@ -40,23 +53,55 @@ in
         };
       };
 
+      # IDs identify subscriptions in AdGuard Home's state and query logs.
       filters = map (filter: filter // { enabled = true; }) [
-        { id = 1; name = "HaGeZi Multi PRO"; url = "${hagezi}/pro.txt"; }
-        { id = 2; name = "HaGeZi Threat Intelligence Feeds"; url = "${hagezi}/tif.txt"; }
-        { id = 3; name = "AdGuard DNS filter"; url = "https://adguardteam.github.io/HostlistsRegistry/assets/filter_1.txt"; }
-        { id = 4; name = "HaGeZi Dynamic DNS"; url = "${hagezi}/dyndns.txt"; }
-        { id = 5; name = "HaGeZi NSFW"; url = "${hagezi}/nsfw.txt"; }
-        { id = 6; name = "HaGeZi Gambling"; url = "${hagezi}/gambling.txt"; }
-        { id = 7; name = "HaGeZi Anti-Piracy"; url = "${hagezi}/anti.piracy.txt"; }
-        { id = 8; name = "HaGeZi No SafeSearch"; url = "${hagezi}/nosafesearch.txt"; }
+        {
+          id = 1;
+          name = "HaGeZi Multi PRO";
+          url = "${hagezi}/pro.txt";
+        }
+        {
+          id = 2;
+          name = "HaGeZi Threat Intelligence Feeds";
+          url = "${hagezi}/tif.txt";
+        }
+        {
+          id = 3;
+          name = "AdGuard DNS filter";
+          url = "https://adguardteam.github.io/HostlistsRegistry/assets/filter_1.txt";
+        }
+        {
+          id = 4;
+          name = "HaGeZi Dynamic DNS";
+          url = "${hagezi}/dyndns.txt";
+        }
+        {
+          id = 5;
+          name = "HaGeZi NSFW";
+          url = "${hagezi}/nsfw.txt";
+        }
+        {
+          id = 6;
+          name = "HaGeZi Gambling";
+          url = "${hagezi}/gambling.txt";
+        }
+        {
+          id = 7;
+          name = "HaGeZi Anti-Piracy";
+          url = "${hagezi}/anti.piracy.txt";
+        }
+        {
+          id = 8;
+          name = "HaGeZi No SafeSearch";
+          url = "${hagezi}/nosafesearch.txt";
+        }
       ];
     };
   };
 
-  # The DNS listener needs its bound addresses and the upstream resolver at startup.
   systemd.services.adguardhome = {
-    wants = [ "network-online.target" "wireguard-wg0.service" "unbound.service" ];
-    after = [ "network-online.target" "wireguard-wg0.service" "unbound.service" ];
+    wants = startupDependencies;
+    after = startupDependencies;
   };
 
   # General system lookups use AdGuard. Unbound stays available during service startup.

@@ -4,6 +4,7 @@
   hardware.bluetooth = {
     enable = true;
     powerOnBoot = true;
+    # Classic HID devices may connect without an existing bond.
     input.General.ClassicBondedOnly = false;
   };
   services.blueman.enable = true; # Graphical Bluetooth manager and tray applet.

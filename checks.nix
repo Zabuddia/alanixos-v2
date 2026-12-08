@@ -4,21 +4,21 @@ let
   inherit (pkgs) lib;
   hostNames = builtins.attrNames nixosConfigurations;
   inventory = import ./network/wireguard/inventory.nix;
-  nixosPeerNames = builtins.attrNames (builtins.removeAttrs inventory.peers (
-    builtins.attrNames inventory.externalPeers
-  ));
-  addresses = map (peer: peer.address) (builtins.attrValues inventory.peers);
+  peers = builtins.attrValues inventory.peers;
+  addresses = map (peer: peer.address) peers;
+  publicKeys = map (peer: peer.publicKey) peers;
   # Compare effective service configuration after all NixOS imports are merged.
   hostConfig = host: nixosConfigurations.${host}.config;
   main = hostConfig inventory.hub;
   webDomains = builtins.attrNames main.services.caddy.virtualHosts;
-  # SMTP, XMPP, and the VPN use their own protocols; HTTP uploads and webmail
+  # SMTP, XMPP, TURN, and the VPN use their own protocols; HTTP uploads and webmail
   # are already in the Caddy list above.
   ddnsDomains = main.services.cloudflare-ddns.domains;
   protocolDomains = [
     inventory.endpointHost
   ]
   ++ lib.optional (main.mailserver.enable or false) main.mailserver.fqdn
+  ++ lib.optional main.services.coturn.enable main.services.coturn.realm
   ++ lib.optionals main.services.prosody.enable (
     [ "xmpp.${inventory.dnsZone}" ] ++ map (room: room.domain) main.services.prosody.muc
   );
@@ -48,15 +48,30 @@ lib.mapAttrs' (
   # Reject an incomplete inventory or addresses that would make peer routing ambiguous.
   wireguard-inventory =
     assert lib.assertMsg (
-      hostNames == nixosPeerNames && builtins.hasAttr inventory.hub nixosConfigurations
-    ) "WireGuard inventory must contain the configured hosts and keep external names separate.";
+      hostNames == builtins.attrNames inventory.nixosPeers
+      && builtins.hasAttr inventory.hub inventory.nixosPeers
+    ) "WireGuard's NixOS inventory must match the configured hosts and include its hub.";
+    assert lib.assertMsg (
+      lib.intersectLists hostNames (builtins.attrNames inventory.externalPeers) == [ ]
+    ) "WireGuard external peers must use names distinct from the NixOS hosts.";
     assert lib.assertMsg (
       lib.length addresses == lib.length (lib.unique addresses)
     ) "WireGuard inventory contains duplicate addresses.";
+    assert lib.assertMsg (
+      lib.length publicKeys == lib.length (lib.unique publicKeys)
+    ) "WireGuard inventory contains duplicate public keys.";
     pkgs.runCommand "wireguard-inventory" { } "touch $out";
 
   # Catch a missing route or DDNS entry before the main server is deployed.
   public-web-routes =
+    assert lib.assertMsg
+      (lib.all (
+        domain:
+        lib.hasSuffix ".${inventory.dnsZone}" domain
+        && builtins.match "[a-z0-9-]+(\\.[a-z0-9-]+)+" domain != null
+        && main.services.caddy.virtualHosts.${domain}.logFormat == null
+      ) webDomains)
+      "Public Caddy routes must use plain hostnames in the configured DNS zone and disable access logs.";
     assert lib.assertMsg (
       main.services.caddy.enable
       && main.services.cloudflare-ddns.enable

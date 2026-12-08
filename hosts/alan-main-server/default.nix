@@ -1,3 +1,7 @@
+let
+  # OpenWrt reserves this address for the main server's LAN interface.
+  lanAddress = "192.168.10.225";
+in
 {
   # Central always-on server and WireGuard hub for Alan's machines.
   imports = [
@@ -19,25 +23,31 @@
     ../../services/web-apps
     ../../services/mail.nix
     ../../services/xmpp.nix
+    ../../services/turn.nix
     ../../services/web-apps/roundcube.nix
 
     # User account and minimal desktop session.
     ../../users/buddia.nix
     ../../users/buddia/desktop.nix
+    ../../users/buddia/apps/chromium.nix
     ../../users/buddia/apps/vscodium.nix
   ];
 
   # OpenWrt sends home DNS queries to this reserved LAN address.
   services.adguardhome.settings.dns = {
-    bind_hosts = [ "192.168.10.225" ];
+    bind_hosts = [ lanAddress ];
     allowed_clients = [ "192.168.10.1" ];
   };
+  # OpenWrt forwards TURN to this listener, which coturn also uses for media relays.
+  services.coturn.listening-ips = [ lanAddress ];
+
+  # The LAN DNS exception applies only to the wired interface.
   networking.firewall.interfaces.enp6s0 = {
     allowedTCPPorts = [ 53 ];
     allowedUDPPorts = [ 53 ];
   };
 
-  # ACME uses this address for mail and XMPP certificates outside Caddy.
+  # Certificate contact shared by Caddy and the mail and XMPP ACME clients.
   security.acme.defaults.email = "fife.alan@protonmail.com";
 
   swapDevices = [

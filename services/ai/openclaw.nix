@@ -13,12 +13,11 @@ let
   inventory = import ../../network/wireguard/inventory.nix;
   wireguardAddress = inventory.peers.alan-ai-server.address;
   stateDir = "/home/buddia/.openclaw";
-  # Keep Jarvis's mutable workspace separate from its declarative instructions.
+  # Mutable workspace state is separate from the managed instructions.
   workspaceDir = "${stateDir}/workspaces/jarvis";
   json = pkgs.formats.json { };
 
-  # OpenClaw has both a requested exec policy and a host approval policy. Both
-  # are intentionally unrestricted because Alan selected full Jarvis control.
+  # The gateway execution policy and host approval policy both permit unrestricted commands.
   approvals = json.generate "openclaw-exec-approvals.json" {
     version = 1;
     defaults = {

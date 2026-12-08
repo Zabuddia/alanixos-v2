@@ -5,7 +5,8 @@
 }:
 
 let
-  domain = "navidrome.fifefin.com";
+  inherit (import ../../network/wireguard/inventory.nix) dnsZone;
+  domain = "navidrome.${dnsZone}";
   port = 4533;
 in
 {
@@ -33,5 +34,4 @@ in
     logFormat = null; # Subsonic clients may include credentials in request URLs.
     extraConfig = "reverse_proxy 127.0.0.1:${toString port}";
   };
-  services.cloudflare-ddns.domains = [ domain ];
 }

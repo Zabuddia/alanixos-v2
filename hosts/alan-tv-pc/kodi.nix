@@ -5,13 +5,15 @@ let
   # public instance. Only the shipped defaults change, so settings saved in Kodi
   # still take precedence and the add-on's settings file stays writable. It must
   # come from the add-on set of the Kodi variant in use, or withPackages drops it.
-  withInvidiousDefaults = invidious: invidious.overrideAttrs (old: {
-    postInstall = (old.postInstall or "") + ''
-      substituteInPlace $out/share/kodi/addons/plugin.video.invidious/resources/settings.xml \
-        --replace-fail 'id="auto_instance" default="true"' 'id="auto_instance" default="false"' \
-        --replace-fail 'id="instance_url" default="auto"' 'id="instance_url" default="https://invidious.fifefin.com"'
-    '';
-  });
+  withInvidiousDefaults =
+    invidious:
+    invidious.overrideAttrs (old: {
+      postInstall = (old.postInstall or "") + ''
+        substituteInPlace $out/share/kodi/addons/plugin.video.invidious/resources/settings.xml \
+          --replace-fail 'id="auto_instance" default="true"' 'id="auto_instance" default="false"' \
+          --replace-fail 'id="instance_url" default="auto"' 'id="instance_url" default="https://invidious.fifefin.com"'
+      '';
+    });
 
   # The HDHomeRun add-on finds the tuner by UDP broadcast. The tuner's unicast
   # reply does not match the broadcast in connection tracking, so the firewall

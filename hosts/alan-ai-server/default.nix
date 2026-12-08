@@ -16,7 +16,6 @@
     # Optional network-facing services.
     ../../services/ai
     ../../services/sunshine.nix
-    ../../services/tor.nix
 
     # User account and application capabilities.
     ../../users/buddia.nix

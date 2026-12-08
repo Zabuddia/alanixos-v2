@@ -6,6 +6,9 @@
 }:
 
 {
+  # A separate path to SSH when the WireGuard hub is unavailable.
+  imports = [ ../services/tor.nix ];
+
   # The flake output name is also the machine's network hostname.
   networking.hostName = hostname;
 
@@ -38,6 +41,9 @@
     enable = true;
     settings = {
       PasswordAuthentication = false;
+      # PAM can still prompt for a password through keyboard-interactive auth.
+      KbdInteractiveAuthentication = false;
+      # Remote administration uses the named account and sudo.
       PermitRootLogin = "no";
     };
   };

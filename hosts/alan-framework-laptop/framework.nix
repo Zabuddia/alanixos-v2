@@ -5,10 +5,11 @@ let
   brightnessctl = "${pkgs.brightnessctl}/bin/brightnessctl";
 in
 {
-  # Give the desktop session access to the panel backlight through the video group.
+  # brightnessctl installs udev permissions for desktop backlight access.
   services.udev.packages = [ pkgs.brightnessctl ];
 
   home-manager.users.buddia.wayland.windowManager.sway = {
+    # The scale applies to the built-in panel independently of external displays.
     config.output."eDP-1".scale = "1.25";
     extraConfig = ''
       bindsym XF86AudioRaiseVolume exec ${wpctl} set-volume -l 1.0 @DEFAULT_AUDIO_SINK@ 5%+

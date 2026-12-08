@@ -50,7 +50,7 @@ in
       smacks = true;
       carbons = true;
       csi = true;
-      cloud_notify = true; # Let compatible clients register for background push.
+      cloud_notify = true; # Background push registration for compatible clients.
       bookmarks = true;
       blocklist = true;
       ping = true;
@@ -89,7 +89,7 @@ in
     };
   };
 
-  # Let the first certificate request finish before clients attempt STARTTLS.
+  # Prosody starts after the certificate order that supplies its STARTTLS keys.
   systemd.services.prosody = {
     after = [ "acme-order-renew-${endpoint}.service" ];
     wants = [ "acme-order-renew-${endpoint}.service" ];
@@ -107,6 +107,5 @@ in
   services.cloudflare-ddns.domains = [
     endpoint
     rooms
-    uploads
   ];
 }

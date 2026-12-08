@@ -3,7 +3,8 @@ rec {
   hub = "alan-main-server";
 
   # Virtual addresses are independent of every machine's physical LAN.
-  subnet = "10.100.0.0/24";
+  prefixLength = 24;
+  subnet = "10.100.0.0/${toString prefixLength}";
 
   # Services also use this zone when they publish a host name for their protocol.
   dnsZone = "fifefin.com";
@@ -15,7 +16,7 @@ rec {
 
   # Addresses and keys stay attached to physical machines when roles change.
   # NixOS private keys live in host SOPS files. External devices keep their own.
-  peers = {
+  nixosPeers = {
     alan-main-server = {
       address = "10.100.0.1";
       publicKey = "N7ZJS7K5oTlfRl0eDg0hcbWJXtyinHMDg5codoHubAg=";
@@ -52,7 +53,7 @@ rec {
       address = "10.100.0.9";
       publicKey = "ii5JigjlHp7rL0v3hXSEsqPl3Zc06CbE76PexpPYbDg=";
     };
-  } // externalPeers;
+  };
 
   # Phones and other clients that run outside this flake.
   externalPeers = {
@@ -61,4 +62,7 @@ rec {
       publicKey = "j6NlK6or2OwLvFfUzZ8Om58MzxPO6JP/LJGJpL3YAn4=";
     };
   };
+
+  # The hub uses both sets. Only NixOS peers have matching flake outputs.
+  peers = nixosPeers // externalPeers;
 }

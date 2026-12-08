@@ -1,7 +1,8 @@
 { pkgs-unstable, ... }:
 
 let
-  domain = "immich.fifefin.com";
+  inherit (import ../../network/wireguard/inventory.nix) dnsZone;
+  domain = "immich.${dnsZone}";
   port = 2283;
 in
 {
@@ -23,5 +24,4 @@ in
     logFormat = null; # Do not record private asset paths or authentication URLs.
     extraConfig = "reverse_proxy 127.0.0.1:${toString port}";
   };
-  services.cloudflare-ddns.domains = [ domain ];
 }

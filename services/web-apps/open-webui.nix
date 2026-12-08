@@ -1,16 +1,23 @@
-{ pkgs-unstable, ... }:
+{
+  config,
+  lib,
+  pkgs-unstable,
+  ...
+}:
 
 let
-  domain = "openwebui.fifefin.com";
+  inherit (import ../../network/wireguard/inventory.nix) dnsZone;
+  domain = "openwebui.${dnsZone}";
   port = 18080;
+  search = config.services.searx;
 in
 {
   # Open WebUI is the browser interface for models served by the AI server.
   services.open-webui = {
     enable = true;
     package = pkgs-unstable.open-webui.overrideAttrs (old: {
-      # Nixpkgs currently passes these three wrapper arguments as one string,
-      # which the shell-wrapper hook rejects after the package has built.
+      # The pinned Nixpkgs expression passes these wrapper arguments as one string.
+      # The shell-wrapper hook expects three separate arguments.
       makeWrapperArgs = [
         "--set"
         "FRONTEND_BUILD_DIR"
@@ -39,12 +46,14 @@ in
       OPENAI_API_KEYS = "none";
       ENABLE_OLLAMA_API = "False";
 
-      # Searches remain local to the SearXNG service on this machine.
-      ENABLE_WEB_SEARCH = "True";
+      ENABLE_WEB_SEARCH = if search.enable then "True" else "False";
+    }
+    // lib.optionalAttrs search.enable {
+      # The search URL follows the effective SearXNG address and port.
       WEB_SEARCH_ENGINE = "searxng";
       WEB_SEARCH_RESULT_COUNT = "6";
       BYPASS_WEB_SEARCH_WEB_LOADER = "True";
-      SEARXNG_QUERY_URL = "http://127.0.0.1:8888/search?q=<query>&format=json";
+      SEARXNG_QUERY_URL = "http://${search.settings.server.bind_address}:${toString search.settings.server.port}/search?q=<query>&format=json";
     };
   };
 
@@ -52,5 +61,4 @@ in
     logFormat = null; # Do not retain conversation or authentication URLs.
     extraConfig = "reverse_proxy 127.0.0.1:${toString port}";
   };
-  services.cloudflare-ddns.domains = [ domain ];
 }

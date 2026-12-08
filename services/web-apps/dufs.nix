@@ -6,7 +6,8 @@
 }:
 
 let
-  domain = "dufs.fifefin.com";
+  inherit (import ../../network/wireguard/inventory.nix) dnsZone;
+  domain = "dufs.${dnsZone}";
   port = 8088; # Prosody's file-transfer proxy already uses 5000.
   root = "/srv/bulk/dufs";
 in
@@ -43,5 +44,4 @@ in
     logFormat = null; # File names and paths should not be retained in access logs.
     extraConfig = "reverse_proxy 127.0.0.1:${toString port}";
   };
-  services.cloudflare-ddns.domains = [ domain ];
 }

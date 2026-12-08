@@ -9,7 +9,7 @@
     # Reject cookies by default while allowing sites that require persistent login.
     policies.Cookies = {
       Behavior = "reject";
-      # Keep login sessions for the sites that are used regularly.
+      # These origins may store cookies for persistent login sessions.
       Allow = [
         "https://chatgpt.com"
         "https://chess.com"

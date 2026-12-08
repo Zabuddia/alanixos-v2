@@ -1,10 +1,9 @@
 {
-  # Randy's always-on server for future storage and household services.
+  # Randy's always-on server with a desktop and dedicated storage.
   imports = [
     # Machine hardware and private network membership.
     ./hardware-configuration.nix
     ./storage.nix
-    ./transition-access.nix
     ../../network/wireguard
 
     # Basic graphical system and user session for administration.
@@ -15,7 +14,7 @@
     ../../users/buddia/desktop.nix
   ];
 
-  # Reuse the existing SSH identity for this in-place upgrade.
+  # The persistent host key path keeps the SSH fingerprint stable across rebuilds.
   services.openssh.hostKeys = [
     {
       path = "/var/lib/ssh/ssh_host_ed25519_key";
@@ -30,6 +29,6 @@
       size = 8192;
     }
   ];
-  # This host is upgrading in place from v1 and retains its existing state.
+  # On-disk service data uses the NixOS 25.11 compatibility defaults.
   system.stateVersion = "25.11";
 }
