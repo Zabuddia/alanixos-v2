@@ -1,4 +1,5 @@
 {
+  config,
   pkgs,
   lib,
   ...
@@ -7,7 +8,8 @@
 let
   domain = "filebrowser.fifefin.com";
   port = 8088;
-  root = "/srv/bulk/syncthing/filebrowser";
+  root = "/srv/bulk/filebrowser";
+  database = "/var/lib/filebrowser/filebrowser.db";
 in
 {
   # File Browser provides a web interface for Alan's shared files. Its database
@@ -18,8 +20,7 @@ in
     openFirewall = false;
     settings = {
       address = "127.0.0.1";
-      inherit port root;
-      database = "/var/lib/filebrowser/filebrowser.db";
+      inherit port root database;
     };
   };
 
@@ -32,6 +33,20 @@ in
     group = lib.mkForce "users";
     mode = lib.mkForce "2775";
   };
+
+  # Creation modes live in File Browser's database, not its config file, and
+  # default to 0640/0750. Set them before each start. A missing database is
+  # created empty, so a fresh install has no default admin with a password in
+  # the journal; add the first account with `filebrowser users add`.
+  systemd.services.filebrowser.serviceConfig.ExecStartPre =
+    let
+      filebrowser = lib.getExe config.services.filebrowser.package;
+    in
+    pkgs.writeShellScript "filebrowser-creation-modes" ''
+      set -eu
+      [ -f ${database} ] || ${filebrowser} config init --database ${database} >/dev/null
+      ${filebrowser} config set --database ${database} --fileMode 0664 --dirMode 0775 >/dev/null
+    '';
 
   services.caddy.virtualHosts.${domain} = {
     logFormat = null; # File names and paths should not be retained in access logs.

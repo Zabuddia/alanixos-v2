@@ -136,7 +136,7 @@ To initialize a fresh instance, keep the router's public HTTP and HTTPS forwardi
 
 Radicale is the exception because it has no account-management interface. Its `buddia` account and password are declared through SOPS, and its rights restrict users to their own collections. SearXNG has no user accounts.
 
-`hosts/alan-main-server/storage.nix` mounts the bulk disk and presents its media tree at `/home/buddia/Syncthing/media`. Audiobookshelf, Jellyfin, and Navidrome use that common media path. File Browser serves `/srv/bulk/syncthing/filebrowser` and will not start without the bulk mount. Service databases and other mutable application state remain under their native `/var/lib` locations.
+`hosts/alan-main-server/storage.nix` mounts the bulk disk and presents its media tree at `/home/buddia/Syncthing/media`. Audiobookshelf, Jellyfin, and Navidrome use that common media path. File Browser serves `/srv/bulk/filebrowser` and will not start without the bulk mount. Before each start, it writes group-writable creation modes (files `0664`, folders `0775`) to its database. If the database is missing, File Browser first creates an empty one with no accounts. To add the first administrator, stop the service and run `filebrowser users add` as the `filebrowser` user against that database with `--perm.admin`. Then start the service and change the password in the web interface. Service databases and other mutable application state remain under their native `/var/lib` locations.
 
 `alan-backup-server` mounts its data disk at `/srv/bulk` by stable hardware ID. The mount is optional at boot, so the OS can start with the data disk disconnected. Scheduled backups are deferred.
 
