@@ -268,6 +268,16 @@ Home Assistant can gain app-launch controls later through an authenticated integ
 
 Kodi uses its native joystick add-on and a preconfigured button map for the 8BitDo Ultimate 2 in Xbox mode. Kodi leaves HDMI-CEC disabled. The Pulse-Eight adapter remains available to `cec-client`. UxPlay advertises the AirPlay receiver as `Alan TV` on the local network.
 
+Sound goes to the TV over HDMI. WirePlumber disables the motherboard's onboard audio, which has nothing connected, so HDMI is always the default output. Keyboard and remote volume keys change the system volume in every app.
+
+Kodi's add-ons are installed through Nix:
+
+- **HDHomeRun** (`pvr.hdhomerun`) finds the tuner on the LAN by itself and provides Live TV with SiliconDust's guide. It needs no settings.
+- **Invidious** defaults to `https://invidious.fifefin.com` instead of a random public instance. The add-on has no account sign-in, so it browses and plays without an account.
+- **Jellyfin** needs a one-time sign-in. Open the add-on, enter the server `https://jellyfin.fifefin.com`, sign in as `buddia`, and choose which libraries to sync. The add-on keeps its server and login in its own data, outside Nix.
+
+If Kodi shows an add-on as disabled, enable it once under **Add-ons > My add-ons**.
+
 ### Tor
 
 `services/tor.nix` provides a local SOCKS5 proxy at `127.0.0.1:9050` on `alan-ai-server` and `alan-framework-laptop`. Applications opt in individually. The Bitcoin node has its own Tor configuration with the same loopback listener for the node and its onion services.

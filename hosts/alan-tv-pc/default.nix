@@ -4,6 +4,7 @@
     # Machine hardware and private network membership.
     ./hardware-configuration.nix
     ./appliance.nix
+    ./audio.nix
     ./kodi.nix
     ../../network/wireguard
 
