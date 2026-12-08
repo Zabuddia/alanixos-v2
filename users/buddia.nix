@@ -6,7 +6,7 @@
 }:
 
 let
-  inherit (import ../network/wireguard/inventory.nix) peers;
+  inherit (import ../network/wireguard/inventory.nix) nixosPeers;
 
   # Keep the existing administration key available during enrollment and for
   # recovery over the LAN if WireGuard is down.
@@ -16,18 +16,19 @@ let
   # after generating its private half on the named source host. A null entry
   # can receive connections from enrolled hosts while its own key is pending.
   peerClientKeys = {
-    alan-ai-server = null;
-    alan-backup-server = null;
-    alan-bitcoin-node = null;
+    alan-ai-server = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAILiRZJEXqaWrEMZ02b8NZ1AT/MrZNvVg8h9J6EHXHF2f buddia@alan-ai-server";
+    alan-backup-server = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPXVA3WuhBkdaA2fOyM2Qy4eFSF8VweyN5wn88WQ5Sfm buddia@alan-backup-server";
+    alan-bitcoin-node = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIL7KWbI8Zha8uaUvrNr0XcyvVCATXvIBADuDJpLzmaAV buddia@alan-bitcoin-node";
     alan-framework-laptop = null; # Already authorized by frameworkAdminKey.
-    alan-home-server = null;
+    alan-home-server = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIChM9GTgfTQz6uyKTuEe35EYKuCYbdcw0/Si1jZNuLIs buddia@alan-home-server";
     alan-main-server = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIH37d9OC/kulbr34YMj/TTyCPIhn6xAg6KBL12SXJ8XY buddia@alan-main-server";
-    alan-tv-pc = null;
-    randy-main-server = null;
+    alan-tv-pc = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFzJTq6W8/IC0PByoQ/xGY6opYVvxGzmgdHJYUzuQnQr buddia@alan-tv-pc";
+    randy-main-server = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIP/a9js4VfTW62+CWkXmmQu3D+nIRQLtN/Sj5D++0DTG buddia@randy-main-server";
+    randy-tv-pc = null;
   };
 
   # Bind peer keys to the source address that WireGuard assigns to their host.
-  authorizedPeerKeys = lib.mapAttrsToList (name: key: ''from="${peers.${name}.address}" ${key}'') (
+  authorizedPeerKeys = lib.mapAttrsToList (name: key: ''from="${nixosPeers.${name}.address}" ${key}'') (
     lib.filterAttrs (name: key: name != hostname && key != null) peerClientKeys
   );
 in
@@ -41,6 +42,12 @@ in
 
   # NixOS starts the login session's OpenSSH agent for unlocked private keys.
   programs.ssh.startAgent = true;
+
+  programs.ssh.extraConfig = ''
+    Host ${lib.concatStringsSep " " (builtins.attrNames nixosPeers)}
+      IdentityFile ~/.ssh/id_ed25519_wireguard
+      IdentityFile ~/.ssh/id_ed25519
+  '';
 
   # The hash is decrypted before NixOS creates immutable user accounts.
   sops.secrets."password-hashes/buddia" = {

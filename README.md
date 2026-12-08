@@ -57,7 +57,7 @@ For one administration laptop, one passphrase-protected client key can cover all
 
 `users/buddia.nix` lists the hosts that share SSH access under `peerClientKeys`. The Framework's existing administration key also works over the LAN for recovery. Other enrolled keys are accepted only from their source host's WireGuard address. Since `buddia` has passwordless sudo, a process that can use a host's SSH client key can also administer the other enrolled hosts. This includes OpenClaw on the AI server once its key is available to `buddia`.
 
-To enroll a host, sign in as `buddia` on that machine and run `ssh-keygen -t ed25519 -C "buddia@$(hostname)"`. If an appropriate client key already exists, use its `.pub` file. Copy the public key into the host's entry under `peerClientKeys`, then apply the configuration on the receiving hosts through the Framework or a local console. Test with `ssh buddia@<destination-hostname> hostname` from the enrolled source. Leave the private key in `~/.ssh` on the source host.
+To enroll a host, sign in as `buddia` on that machine and run `ssh-keygen -t ed25519 -f ~/.ssh/id_ed25519_wireguard -C "buddia@$(hostname)"`. SSH uses this dedicated key for NixOS peer hostnames and also supports the existing `~/.ssh/id_ed25519` key. Copy only the `.pub` file's contents into the host's entry under `peerClientKeys`, then apply the configuration on the receiving hosts through the Framework or a local console. Test with `ssh buddia@<destination-hostname> hostname` from the enrolled source.
 
 The configured hostname identifies the machine in SSH, WireGuard, and flake commands.
 
