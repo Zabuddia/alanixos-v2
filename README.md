@@ -110,7 +110,7 @@ Every application listens only on loopback. Its backend port is therefore unavai
 | Application | Purpose | Public URL |
 | --- | --- | --- |
 | Audiobookshelf | Audiobooks and podcasts | `https://audiobookshelf.fifefin.com` |
-| File Browser | Shared-file management | `https://filebrowser.fifefin.com` |
+| dufs | Personal files over the web and WebDAV | `https://dufs.fifefin.com` |
 | Forgejo | Git repository hosting | `https://forgejo.fifefin.com` |
 | Homebox | Household inventory | `https://homebox.fifefin.com` |
 | Immich | Photos and videos | `https://immich.fifefin.com` |
@@ -130,13 +130,13 @@ The operating system, NixOS modules, and Home Manager track the 26.11 release. A
 
 Open WebUI has one isolated package override that splits a malformed Nixpkgs wrapper argument into its three intended arguments. It changes no application source or runtime behavior and can be removed when the unstable package expression contains the correction.
 
-Application accounts remain in the applications' own databases. Public registration is disabled for Forgejo, Homebox, Open WebUI, and Vaultwarden; File Browser does not provide public self-registration. A fresh installation must initialize its first application accounts before WAN exposure, using the application's administration command or a temporary registration setting as appropriate. This prevents an Internet visitor from claiming a fresh instance's initial administrator account. Vaultwarden receives its public domain declaratively and uses Caddy's trusted HTTPS for browser Web Crypto support.
+Application accounts remain in the applications' own databases. Public registration is disabled for Forgejo, Homebox, Open WebUI, and Vaultwarden. A fresh installation must initialize its first application accounts before WAN exposure, using the application's administration command or a temporary registration setting as appropriate. This prevents an Internet visitor from claiming a fresh instance's initial administrator account. Vaultwarden receives its public domain declaratively and uses Caddy's trusted HTTPS for browser Web Crypto support.
 
 To initialize a fresh instance, keep the router's public HTTP and HTTPS forwarding closed or blocked until the administrator accounts are set up. Use each application's supported bootstrap procedure. For example, Open WebUI can create its initial administrator from runtime environment variables, and Forgejo provides an admin user creation command. Changing registration settings during private setup can also work where supported. Once the correct accounts exist and public registration is disabled, restore public forwarding.
 
-Radicale is the exception because it has no account-management interface. Its `buddia` account and password are declared through SOPS, and its rights restrict users to their own collections. SearXNG has no user accounts.
+Radicale and dufs are the exceptions because they have no account-management interface. Their `buddia` accounts and passwords are declared through SOPS. Radicale's rights restrict users to their own collections, and dufs gives `buddia` full access to its folder. SearXNG has no user accounts.
 
-`hosts/alan-main-server/storage.nix` mounts the bulk disk and presents its media tree at `/home/buddia/Syncthing/media`. Audiobookshelf, Jellyfin, and Navidrome use that common media path. File Browser serves `/srv/bulk/filebrowser` and will not start without the bulk mount. Before each start, it writes group-writable creation modes (files `0664`, folders `0775`) to its database. If the database is missing, File Browser first creates an empty one with no accounts. To add the first administrator, stop the service and run `filebrowser users add` as the `filebrowser` user against that database with `--perm.admin`. Then start the service and change the password in the web interface. Service databases and other mutable application state remain under their native `/var/lib` locations.
+`hosts/alan-main-server/storage.nix` mounts the bulk disk and presents its media tree at `/home/buddia/Syncthing/media`. Audiobookshelf, Jellyfin, and Navidrome use that common media path. dufs serves `/srv/bulk/dufs` and will not start without the bulk mount. The folder belongs to `buddia:users` with private modes (folders `2770`, files `0660`). dufs runs in the `users` group with `UMask=0007`, so files it creates keep the same permissions. Service databases and other mutable application state remain under their native `/var/lib` locations.
 
 `alan-backup-server` mounts its data disk at `/srv/bulk` by stable hardware ID. The mount is optional at boot, so the OS can start with the data disk disconnected. Scheduled backups are deferred.
 
@@ -324,6 +324,7 @@ Each host reads `secrets/hosts/<hostname>.yaml`. The encrypted files currently c
 - the OpenClaw Telegram bot token on `alan-ai-server`
 - the Home Assistant token used by OpenClaw on `alan-ai-server`
 - the Radicale account password on `alan-main-server`
+- the dufs account password on `alan-main-server`
 - the SearXNG session key on `alan-main-server`
 
 The matching age identity must exist at `/var/lib/sops-nix/key.txt` before a host can activate a configuration that uses secrets. This identity is bootstrap material and must be transferred securely; it is never committed to Git.

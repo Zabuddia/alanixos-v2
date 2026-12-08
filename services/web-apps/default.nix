@@ -2,7 +2,7 @@
   # Each application stays independently removable and understandable.
   imports = [
     ./audiobookshelf.nix
-    ./filebrowser.nix
+    ./dufs.nix
     ./forgejo.nix
     ./homebox.nix
     ./immich.nix
