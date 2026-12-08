@@ -20,6 +20,8 @@
     # Emulator ROMs are Buddia's own data; no service reads them.
     "d /srv/bulk/games 0750 buddia users - -"
     "d /srv/bulk/games/roms 0750 buddia users - -"
+    # Immich keeps its photo store private, as its NixOS module enforces.
+    "d /srv/bulk/immich 0700 immich immich - -"
     # Live TV recordings belong to Jellyfin alone, apart from the shared media.
     "d /srv/bulk/jellyfin 0750 jellyfin jellyfin - -"
     "d /srv/bulk/jellyfin/recordings 0750 jellyfin jellyfin - -"
@@ -33,6 +35,7 @@
       "/srv/bulk/media"
       "/srv/bulk/jellyfin/recordings"
     ];
+    immich-server.unitConfig.RequiresMountsFor = [ "/srv/bulk/immich" ];
     navidrome.unitConfig.RequiresMountsFor = [ "/srv/bulk/media" ];
   };
 }

@@ -15,6 +15,8 @@ in
     host = "127.0.0.1";
     inherit port;
     openFirewall = false;
+    # Photos live on the bulk disk with the other media; storage.nix creates it.
+    mediaLocation = "/srv/bulk/immich";
   };
 
   services.caddy.virtualHosts.${domain} = {
