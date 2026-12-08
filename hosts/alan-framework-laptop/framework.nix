@@ -1,6 +1,25 @@
 { pkgs, ... }:
 
+let
+  wpctl = "${pkgs.wireplumber}/bin/wpctl";
+  brightnessctl = "${pkgs.brightnessctl}/bin/brightnessctl";
+in
 {
+  # Give the desktop session access to the panel backlight through the video group.
+  services.udev.packages = [ pkgs.brightnessctl ];
+
+  home-manager.users.buddia.wayland.windowManager.sway = {
+    config.output."eDP-1".scale = "1.25";
+    extraConfig = ''
+      bindsym XF86AudioRaiseVolume exec ${wpctl} set-volume -l 1.0 @DEFAULT_AUDIO_SINK@ 5%+
+      bindsym XF86AudioLowerVolume exec ${wpctl} set-volume @DEFAULT_AUDIO_SINK@ 5%-
+      bindsym XF86AudioMute exec ${wpctl} set-mute @DEFAULT_AUDIO_SINK@ toggle
+      bindsym XF86AudioMicMute exec ${wpctl} set-mute @DEFAULT_AUDIO_SOURCE@ toggle
+      bindsym XF86MonBrightnessUp exec ${brightnessctl} --class=backlight set +5%
+      bindsym XF86MonBrightnessDown exec ${brightnessctl} --class=backlight set 5%-
+    '';
+  };
+
   # BIOS 3.05 exposes an unwired AMD ACP/PDM microphone that can hide the real mic.
   boot.blacklistedKernelModules = [
     "snd_acp70"

@@ -28,10 +28,9 @@
       "video" # Graphics, brightness, and video devices.
       "wheel" # Administrative access through sudo.
     ];
-    # Trust this administration device's public key on each host. Its private
-    # counterpart stays on the device that initiates the SSH connection.
+    # Trust the Framework laptop on each host. Its private key stays on the laptop.
     openssh.authorizedKeys.keys = [
-      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIExSf9y7yGFQySwkx42MXCgZ6EkgP2PebAJb4++5X0SB fife.alan@protonmail.com"
+      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFly+iR+rv41dcE4JhD+IX5DAk5lxNu9Srfm4UUT2H2J buddia@alan-framework-laptop"
     ];
   };
 
