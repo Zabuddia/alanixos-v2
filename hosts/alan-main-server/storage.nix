@@ -11,31 +11,25 @@
     ];
   };
 
-  # Present the bulk media directory at the common path used by media services.
-  fileSystems."/home/buddia/Syncthing/media" = {
-    device = "/srv/bulk/syncthing/media";
-    fsType = "none";
-    options = [
-      "bind"
-      "nofail"
-    ];
-    depends = [ "/srv/bulk" ]; # Resolve the source only after the underlying disk is mounted.
-  };
-
   # Give shared media and uploads group write access. Setgid carries the group
   # to new files and subdirectories created by the media services.
   systemd.tmpfiles.rules = [
     "d /srv/bulk 0755 root root - -"
-    "d /srv/bulk/syncthing/media 2775 buddia users - -"
+    "d /srv/bulk/media 2775 buddia users - -"
     "d /srv/bulk/dufs 2770 buddia users - -"
-    "d /home/buddia/Syncthing/media 2775 buddia users - -"
+    # Live TV recordings belong to Jellyfin alone, apart from the shared media.
+    "d /srv/bulk/jellyfin 0750 jellyfin jellyfin - -"
+    "d /srv/bulk/jellyfin/recordings 0750 jellyfin jellyfin - -"
   ];
 
   # Do not let media services silently use an empty root-filesystem directory.
   systemd.services = {
-    audiobookshelf.unitConfig.RequiresMountsFor = [ "/home/buddia/Syncthing/media" ];
+    audiobookshelf.unitConfig.RequiresMountsFor = [ "/srv/bulk/media" ];
     dufs.unitConfig.RequiresMountsFor = [ "/srv/bulk/dufs" ];
-    jellyfin.unitConfig.RequiresMountsFor = [ "/home/buddia/Syncthing/media" ];
-    navidrome.unitConfig.RequiresMountsFor = [ "/home/buddia/Syncthing/media" ];
+    jellyfin.unitConfig.RequiresMountsFor = [
+      "/srv/bulk/media"
+      "/srv/bulk/jellyfin/recordings"
+    ];
+    navidrome.unitConfig.RequiresMountsFor = [ "/srv/bulk/media" ];
   };
 }

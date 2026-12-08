@@ -39,9 +39,32 @@ in
     enable = true;
     package = pkgs-unstable.jellyfin;
     openFirewall = false;
+
+    # Transcode on the AMD RX 6800 through VA-API. Codecs match what its VCN 3.0
+    # engine supports; h264 encoding is always enabled.
+    hardwareAcceleration = {
+      enable = true;
+      type = "vaapi";
+      device = "/dev/dri/renderD128";
+    };
+    transcoding = {
+      enableHardwareEncoding = true;
+      hardwareDecodingCodecs = {
+        h264 = true;
+        hevc = true;
+        hevc10bit = true;
+        vp9 = true;
+        av1 = true;
+      };
+      hardwareEncodingCodecs.hevc = true;
+    };
+    # encoding.xml already exists, so rewrite it on each start to keep these
+    # settings authoritative. Change transcoding here, not in the dashboard.
+    forceEncodingConfig = true;
   };
 
-  # Libraries keep their existing paths under /home/buddia/Syncthing/media.
+  # Libraries, Live TV, and accounts live in Jellyfin's database and are set up
+  # once in the web interface (see README). Media is read from /srv/bulk/media.
   users.users.${config.services.jellyfin.user}.extraGroups = [ "users" ];
 
   # Copy rather than symlink the store file because Jellyfin expects its config

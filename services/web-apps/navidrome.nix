@@ -18,7 +18,7 @@ in
       # Caddy is the only network-facing process; the application stays private.
       Address = "127.0.0.1";
       Port = port;
-      MusicFolder = "/home/buddia/Syncthing/media/music";
+      MusicFolder = "/srv/bulk/media/music";
       # Keep the music catalog in sync with additions and removals on bulk storage.
       Scanner.Schedule = "@every 5m";
       Scanner.PurgeMissing = "always";

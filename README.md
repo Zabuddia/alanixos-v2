@@ -134,9 +134,14 @@ Application accounts remain in the applications' own databases. Public registrat
 
 To initialize a fresh instance, keep the router's public HTTP and HTTPS forwarding closed or blocked until the administrator accounts are set up. Use each application's supported bootstrap procedure. For example, Open WebUI can create its initial administrator from runtime environment variables, and Forgejo provides an admin user creation command. Changing registration settings during private setup can also work where supported. Once the correct accounts exist and public registration is disabled, restore public forwarding.
 
+Jellyfin transcodes on the AMD GPU through VA-API. The transcoding settings are declared in `services/web-apps/jellyfin.nix` and rewrite `encoding.xml` on every start, so change them there rather than in the dashboard. Libraries and Live TV are kept in Jellyfin's database. On a fresh installation, set them up once in **Dashboard**:
+
+1. Under **Libraries**, add `Movies` (type Movies, `/srv/bulk/media/movies`), `Shows` (type Shows, `/srv/bulk/media/shows`), `Videos` (type Home Videos and Photos, `/srv/bulk/media/videos`), and `Recordings` (type Home Videos and Photos, `/srv/bulk/jellyfin/recordings`).
+2. Under **Live TV**, add an HDHomeRun tuner at `192.168.10.105`, then set the recording path to `/srv/bulk/jellyfin/recordings`.
+
 Radicale and dufs are the exceptions because they have no account-management interface. Their `buddia` accounts and passwords are declared through SOPS. Radicale's rights restrict users to their own collections, and dufs gives `buddia` full access to its folder. SearXNG has no user accounts.
 
-`hosts/alan-main-server/storage.nix` mounts the bulk disk and presents its media tree at `/home/buddia/Syncthing/media`. Audiobookshelf, Jellyfin, and Navidrome use that common media path. dufs serves `/srv/bulk/dufs` and will not start without the bulk mount. The folder belongs to `buddia:users` with private modes (folders `2770`, files `0660`). dufs runs in the `users` group with `UMask=0007`, so files it creates keep the same permissions. Service databases and other mutable application state remain under their native `/var/lib` locations.
+`hosts/alan-main-server/storage.nix` mounts the bulk disk. Audiobookshelf, Jellyfin, and Navidrome read the shared media tree at `/srv/bulk/media`, and Jellyfin stores Live TV recordings in `/srv/bulk/jellyfin/recordings`. These services will not start without the bulk mount. dufs serves `/srv/bulk/dufs` and will not start without the bulk mount. The folder belongs to `buddia:users` with private modes (folders `2770`, files `0660`). dufs runs in the `users` group with `UMask=0007`, so files it creates keep the same permissions. Service databases and other mutable application state remain under their native `/var/lib` locations.
 
 `alan-backup-server` mounts its data disk at `/srv/bulk` by stable hardware ID. The mount is optional at boot, so the OS can start with the data disk disconnected. Scheduled backups are deferred.
 
