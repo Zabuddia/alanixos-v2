@@ -12,18 +12,21 @@ let
   companionUrl = "http://${companionAddress}:${toString companionPort}${companionBasePath}";
 
   # Invidious Companion is not packaged by the pinned Nixpkgs revision. These
-  # are official release binaries pinned by immutable GitHub asset ID and hash,
-  # so the result is reproducible and cannot silently change between rebuilds.
+  # are official release binaries pinned by GitHub asset ID and hash, so a build
+  # cannot silently change. Upstream only publishes a rolling release-master
+  # whose files are replaced, so an old pin stops downloading (404) once
+  # upstream publishes again. Update the IDs, hashes, and date below when that
+  # happens or when YouTube changes require a newer Companion.
   releaseAssets = {
     x86_64-linux = {
-      id = 721765701;
+      id = 800881176;
       filename = "invidious_companion-x86_64-unknown-linux-gnu.tar.gz";
-      hash = "sha256-mGUgCmmLW45Hl7BLuz8+RAHNHOyYFsJg/+eFeokD8KQ=";
+      hash = "sha256-5seb0Z1+NviH77SCB7ZdwDI92yQuL/XXUWcts8TvsVk=";
     };
     aarch64-linux = {
-      id = 721765838;
+      id = 800881498;
       filename = "invidious_companion-aarch64-unknown-linux-gnu.tar.gz";
-      hash = "sha256-elO6XYniUhxGI8URMmd/W6exk+0xFO6YfsgDV6D1MeI=";
+      hash = "sha256-WcDC5zoXREjzRzBnPix5PJl6BQ8U+Dwq6h/xlv5Mxrg=";
     };
   };
   releaseAsset =
@@ -34,7 +37,7 @@ let
     pname = "invidious-companion";
     # release-master is a rolling upstream release; this date identifies the
     # pinned assets rather than pretending that upstream publishes a version.
-    version = "release-master-2026-11-07";
+    version = "release-master-2026-11-27";
 
     src = pkgs.fetchurl {
       name = releaseAsset.filename;
