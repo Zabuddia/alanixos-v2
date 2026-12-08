@@ -272,7 +272,7 @@ Sound goes to the TV over HDMI. WirePlumber disables the motherboard's onboard a
 
 Kodi's add-ons are installed through Nix:
 
-- **HDHomeRun** (`pvr.hdhomerun`) finds the tuner on the LAN by itself and provides Live TV with SiliconDust's guide. It needs no settings.
+- **HDHomeRun** (`pvr.hdhomerun`) finds the tuner on the LAN by itself and provides Live TV with SiliconDust's guide. It needs no settings. Discovery replies from the tuner at `192.168.10.105` are allowed through the firewall, so keep that address reserved on the router.
 - **Invidious** defaults to `https://invidious.fifefin.com` instead of a random public instance. The add-on has no account sign-in, so it browses and plays without an account.
 - **Jellyfin** needs a one-time sign-in. Open the add-on, enter the server `https://jellyfin.fifefin.com`, sign in as `buddia`, and choose which libraries to sync. The add-on keeps its server and login in its own data, outside Nix.
 

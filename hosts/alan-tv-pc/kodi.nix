@@ -12,8 +12,18 @@ let
         --replace-fail 'id="instance_url" default="auto"' 'id="instance_url" default="https://invidious.fifefin.com"'
     '';
   });
+
+  # The HDHomeRun add-on finds the tuner by UDP broadcast. The tuner's unicast
+  # reply does not match the broadcast in connection tracking, so the firewall
+  # drops it unless replies from the tuner's discovery port are accepted.
+  hdhomerunRule = "-p udp -s 192.168.10.105 --sport 65001 -j nixos-fw-accept";
 in
 {
+  networking.firewall = {
+    extraCommands = "iptables -A nixos-fw ${hdhomerunRule}";
+    extraStopCommands = "iptables -D nixos-fw ${hdhomerunRule} || true";
+  };
+
   home-manager.users.buddia = {
     home.packages = [
       (pkgs.kodi-wayland.withPackages (addons: [
