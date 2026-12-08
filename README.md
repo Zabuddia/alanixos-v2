@@ -311,6 +311,12 @@ All forwarding rules use this router-local destination:
 
 That address belongs in the router's DHCP reservation and port-forward configuration, not in this repository. If the hub moves to another network, reserve its new LAN address and update that router's forwarding rule. Cloudflare DDNS updates the inventory's `endpointHost` when the public address changes.
 
+### LAN access to the WireGuard hub
+
+If the WAN port forward works from outside the network but LAN peers cannot reach the hub through its public address, add a local DNS override on the router. Map the WireGuard endpoint hostname to the hub's reserved LAN address. Keep the public DNS record pointed at the WAN address. Clients that use the router for DNS can then use the same declarative WireGuard endpoint on and off the LAN.
+
+On a LAN peer, use `getent ahostsv4` with the endpoint hostname to verify that it resolves to the LAN address. Restart the peer service from the console or over LAN SSH to apply the new answer, then use `sudo wg show wg0 endpoints` and `sudo wg show wg0 latest-handshakes` to verify the connection.
+
 ## Secrets and authentication
 
 Each host reads `secrets/hosts/<hostname>.yaml`. The encrypted files currently contain:
