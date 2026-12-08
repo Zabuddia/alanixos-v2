@@ -7,7 +7,7 @@
 
 let
   domain = "dufs.fifefin.com";
-  port = 5000;
+  port = 8088; # Prosody's file-transfer proxy already uses 5000.
   root = "/srv/bulk/dufs";
 in
 {
