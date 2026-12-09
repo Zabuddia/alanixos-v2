@@ -14,6 +14,7 @@ let
     alan-ai-server = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAILiRZJEXqaWrEMZ02b8NZ1AT/MrZNvVg8h9J6EHXHF2f buddia@alan-ai-server";
     alan-backup-server = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPXVA3WuhBkdaA2fOyM2Qy4eFSF8VweyN5wn88WQ5Sfm buddia@alan-backup-server";
     alan-bitcoin-node = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIL7KWbI8Zha8uaUvrNr0XcyvVCATXvIBADuDJpLzmaAV buddia@alan-bitcoin-node";
+    alan-fairphone = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMUSJCfKdx8Qt/uKAB6Y8DQPuU7JcdvpR8FRvJGhF+aA alan-fairphone";
     alan-framework-laptop = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFly+iR+rv41dcE4JhD+IX5DAk5lxNu9Srfm4UUT2H2J buddia@alan-framework-laptop";
     alan-home-server = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIChM9GTgfTQz6uyKTuEe35EYKuCYbdcw0/Si1jZNuLIs buddia@alan-home-server";
     alan-main-server = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIH37d9OC/kulbr34YMj/TTyCPIhn6xAg6KBL12SXJ8XY buddia@alan-main-server";
