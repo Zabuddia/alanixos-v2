@@ -55,7 +55,9 @@ For one administration laptop, one passphrase-protected client key can cover all
 
 ### SSH between hosts
 
-`users/buddia.nix` lists the hosts that share SSH access under `peerClientKeys`. The Framework's existing administration key also works over the LAN for recovery. Other enrolled keys are accepted only from their source host's WireGuard address. Since `buddia` has passwordless sudo, a process that can use a host's SSH client key can also administer the other enrolled hosts. This includes OpenClaw on the AI server once its key is available to `buddia`.
+`users/buddia.nix` lists the hosts that share SSH access under `peerClientKeys`. Each enrolled key works wherever the destination's SSH port is reachable, including over WireGuard and on a LAN. Since `buddia` has passwordless sudo, a process that can use a host's SSH client key can also administer the other enrolled hosts. This includes OpenClaw on the AI server once its key is available to `buddia`.
+
+Peer hostnames resolve to WireGuard addresses by default. For a direct LAN connection, use `ssh -o HostName=<LAN-IP> -o HostKeyAlias=<peer-hostname> buddia@<peer-hostname>` to keep the peer's SSH identity settings and verify its known host key.
 
 To enroll a host, sign in as `buddia` on that machine and run `ssh-keygen -t ed25519 -f ~/.ssh/id_ed25519_wireguard -C "buddia@$(hostname)"`. SSH uses this dedicated key for NixOS peer hostnames and also supports the existing `~/.ssh/id_ed25519` key. Copy only the `.pub` file's contents into the host's entry under `peerClientKeys`, then apply the configuration on the receiving hosts through the Framework or a local console. Test with `ssh buddia@<destination-hostname> hostname` from the enrolled source.
 
