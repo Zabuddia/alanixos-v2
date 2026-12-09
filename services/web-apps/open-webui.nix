@@ -15,15 +15,7 @@ in
   # Open WebUI is the browser interface for models served by the AI server.
   services.open-webui = {
     enable = true;
-    package = pkgs-unstable.open-webui.overrideAttrs (old: {
-      # The pinned Nixpkgs expression passes these wrapper arguments as one string.
-      # The shell-wrapper hook expects three separate arguments.
-      makeWrapperArgs = [
-        "--set"
-        "FRONTEND_BUILD_DIR"
-        "${old.passthru.frontend}/share/open-webui"
-      ];
-    });
+    package = pkgs-unstable.open-webui;
     # Caddy is the only network-facing process; the application stays private.
     host = "127.0.0.1";
     inherit port;

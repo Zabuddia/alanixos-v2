@@ -218,16 +218,19 @@ let
     };
   };
 
-  # Runtime wrappers load SOPS secrets into the process environment without
-  # copying their values into the generated JSON or the Nix store.
-  launcher = pkgs.writeShellScript "openclaw-gateway-start" ''
-    set -euo pipefail
-
+  # Share the state paths and load SOPS secrets at runtime for both entry points.
+  runtimeEnvironment = ''
     export HOME=/home/buddia
     export OPENCLAW_STATE_DIR=${lib.escapeShellArg stateDir}
     export OPENCLAW_CONFIG_PATH=${lib.escapeShellArg "${stateDir}/openclaw.json"}
     export OPENCLAW_GATEWAY_TOKEN="$(${pkgs.coreutils}/bin/tr -d '\r\n' < ${lib.escapeShellArg config.sops.secrets.openclaw-gateway-token.path})"
     export OPENCLAW_HOME_ASSISTANT_TOKEN="$(${pkgs.coreutils}/bin/tr -d '\r\n' < ${lib.escapeShellArg config.sops.secrets.home-assistant-openclaw-token.path})"
+  '';
+
+  launcher = pkgs.writeShellScript "openclaw-gateway-start" ''
+    set -euo pipefail
+
+    ${runtimeEnvironment}
     export PATH=${lib.makeBinPath [ openclawPackage ]}:/run/current-system/sw/bin
 
     ${pkgs.coreutils}/bin/mkdir -p \
@@ -247,11 +250,7 @@ let
   cli = pkgs.writeShellScriptBin "openclaw" ''
     set -euo pipefail
 
-    export HOME=/home/buddia
-    export OPENCLAW_STATE_DIR=${lib.escapeShellArg stateDir}
-    export OPENCLAW_CONFIG_PATH=${lib.escapeShellArg "${stateDir}/openclaw.json"}
-    export OPENCLAW_GATEWAY_TOKEN="$(${pkgs.coreutils}/bin/tr -d '\r\n' < ${lib.escapeShellArg config.sops.secrets.openclaw-gateway-token.path})"
-    export OPENCLAW_HOME_ASSISTANT_TOKEN="$(${pkgs.coreutils}/bin/tr -d '\r\n' < ${lib.escapeShellArg config.sops.secrets.home-assistant-openclaw-token.path})"
+    ${runtimeEnvironment}
     exec ${lib.getExe openclawPackage} "$@"
   '';
 in

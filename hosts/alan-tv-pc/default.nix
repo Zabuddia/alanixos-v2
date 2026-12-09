@@ -11,7 +11,7 @@
     # Graphical and system-wide gaming support.
     ../../profiles/base.nix
     ../../profiles/desktop
-    ../../profiles/desktop/audio.nix
+    ../../profiles/desktop/audio-controls.nix
     ../../profiles/desktop/bluetooth.nix
     ../../profiles/desktop/gaming.nix
     # Sunshine provides on-demand desktop streaming to Moonlight clients.

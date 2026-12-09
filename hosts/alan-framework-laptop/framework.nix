@@ -1,24 +1,30 @@
-{ pkgs, ... }:
+{ lib, pkgs, ... }:
 
-let
-  wpctl = "${pkgs.wireplumber}/bin/wpctl";
-  brightnessctl = "${pkgs.brightnessctl}/bin/brightnessctl";
-in
 {
-  # brightnessctl installs udev permissions for desktop backlight access.
-  services.udev.packages = [ pkgs.brightnessctl ];
-
-  home-manager.users.buddia.wayland.windowManager.sway = {
-    # The scale applies to the built-in panel independently of external displays.
-    config.output."eDP-1".scale = "1.25";
-    extraConfig = ''
-      bindsym XF86AudioRaiseVolume exec ${wpctl} set-volume -l 1.0 @DEFAULT_AUDIO_SINK@ 5%+
-      bindsym XF86AudioLowerVolume exec ${wpctl} set-volume @DEFAULT_AUDIO_SINK@ 5%-
-      bindsym XF86AudioMute exec ${wpctl} set-mute @DEFAULT_AUDIO_SINK@ toggle
-      bindsym XF86AudioMicMute exec ${wpctl} set-mute @DEFAULT_AUDIO_SOURCE@ toggle
-      bindsym XF86MonBrightnessUp exec ${brightnessctl} --class=backlight set +5%
-      bindsym XF86MonBrightnessDown exec ${brightnessctl} --class=backlight set 5%-
+  home-manager.users.buddia = {
+    xdg.mimeApps = {
+      enable = true;
+      defaultApplications."inode/directory" = [ "thunar.desktop" ];
+    };
+    # Thunar's Open Terminal Here action uses Xfce's preferred terminal.
+    xdg.configFile."xfce4/helpers.rc".text = ''
+      TerminalEmulator=${lib.getExe pkgs.foot}
     '';
+
+    wayland.windowManager.sway = {
+      config = {
+        # Use the built-in panel at native scale independently of external displays.
+        output."eDP-1".scale = "1";
+        input."type:touchpad" = {
+          tap = "enabled";
+          click_method = "clickfinger";
+        };
+      };
+      extraConfig = ''
+        bindgesture swipe:3:left workspace next
+        bindgesture swipe:3:right workspace prev
+      '';
+    };
   };
 
   # BIOS 3.05 exposes an unwired AMD ACP/PDM microphone that can hide the real mic.

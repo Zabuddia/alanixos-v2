@@ -8,6 +8,7 @@
     # Basic graphical system for local administration and disc work.
     ../../profiles/base.nix
     ../../profiles/desktop
+    ../../profiles/desktop/audio-controls.nix
 
     # User account, desktop, and disc tools.
     ../../users/buddia.nix

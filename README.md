@@ -101,7 +101,7 @@ The main server, Framework laptop, home server, and TV PC include Ungoogled Chro
 
 The Framework laptop and home server join `OpenWrt` automatically after their host age keys are installed. Each host's SOPS file contains its encrypted Wi-Fi key. The Framework laptop uses a NetworkManager profile, and the home server uses the WEXT backend for its Broadcom adapter.
 
-The Sway bar uses i3status to detect batteries at runtime. It shows battery status when a battery is present and hides that item when none is detected.
+The Sway bar uses Home Manager's default i3status configuration and hides the battery item on machines without a battery. Physical desktops use SwayOSD for volume key feedback. It also shows brightness when the backlight keys are pressed on the Framework laptop or home server.
 
 All six Alan desktop hosts use the same Home Manager VSCodium module. It installs Nix IDE and Markdown All in One into the default profile.
 
@@ -111,7 +111,7 @@ Users are immutable with `users.mutableUsers = false`. Buddia's password hash is
 
 ### Main-server applications
 
-`services/web-apps/` contains one native NixOS module per application. The directory's `default.nix` imports the complete set only on `alan-main-server`; there is no cluster controller, failover layer, container wrapper, or custom user-reconciliation service.
+`services/web-apps/` contains the application configurations built on native NixOS modules. The main server imports the shared bundle through `services/web-apps/default.nix` and selects Roundcube separately alongside the mail server.
 
 Every application listens only on loopback. Its backend port is therefore unavailable through the physical LAN, WAN, and WireGuard. Caddy is the single network-facing web entry point on TCP ports `80` and `443`; trusted WireGuard peers can reach the same HTTPS frontends as WAN clients, but cannot bypass Caddy to reach application backends. Caddy provides automatic HTTPS, HTTP-to-HTTPS redirects, forwarded request headers, and WebSocket proxying.
 
@@ -139,8 +139,6 @@ Invidious uses Invidious Companion for YouTube stream retrieval. `invidious-comp
 
 The operating system, NixOS modules, and Home Manager track the 26.11 release. Applications use stable packages where practical, with selected overrides from unstable.
 
-Open WebUI has one isolated package override that splits a malformed Nixpkgs wrapper argument into its three intended arguments. It changes no application source or runtime behavior and can be removed when the unstable package expression contains the correction.
-
 Application accounts remain in the applications' own databases. Public registration is disabled for Forgejo, Homebox, Invidious, Open WebUI, and Vaultwarden. A fresh installation must initialize its first application accounts before WAN exposure, using the application's administration command or a temporary registration setting as appropriate. This prevents an Internet visitor from claiming a fresh instance's initial administrator account. Vaultwarden receives its public domain declaratively and uses Caddy's trusted HTTPS for browser Web Crypto support.
 
 To initialize a fresh instance, keep the router's public HTTP and HTTPS forwarding closed or blocked until the administrator accounts are set up. Use each application's supported bootstrap procedure. For example, Open WebUI can create its initial administrator from runtime environment variables, and Forgejo provides an admin user creation command. Changing registration settings during private setup can also work where supported. Once the correct accounts exist and public registration is disabled, restore public forwarding.
@@ -153,6 +151,8 @@ Jellyfin transcodes on the AMD GPU through VA-API. The transcoding settings are 
 Radicale and dufs are the exceptions because they have no account-management interface. Their `buddia` accounts and passwords are declared through SOPS. Radicale's rights restrict users to their own collections, and dufs gives `buddia` full access to its folder. SearXNG has no user accounts.
 
 `hosts/alan-main-server/storage.nix` declares the optional bulk disk. Once it is mounted, `bulk-storage.service` creates the directories and applies their permissions before Audiobookshelf, Jellyfin, Navidrome, Immich, or dufs starts. Audiobookshelf, Jellyfin, and Navidrome share `/srv/bulk/media`. Jellyfin records Live TV in `/srv/bulk/jellyfin/recordings`, and Immich stores photos and videos in `/srv/bulk/immich`. dufs serves `/srv/bulk/dufs`, owned by `buddia:users` with private directory and file modes (`2770` and `0660`). dufs uses `UMask=0007` so new files respect those permissions. Service databases and other mutable application state remain under their native `/var/lib` locations.
+
+To edit the files served by dufs in Thunar, press **Ctrl+L** and open `sftp://buddia@alan-main-server/srv/bulk/dufs`. Thunar uses your existing SSH login over WireGuard. Add the folder to Thunar's **Places** sidebar as a bookmark for quick access. Thunar saves the bookmark as a local preference.
 
 `alan-backup-server` mounts its data disk at `/srv/bulk` by stable hardware ID. The mount is optional at boot, so the OS can start with the data disk disconnected. Scheduled backups are deferred.
 
@@ -309,7 +309,7 @@ If Kodi shows an add-on as disabled, enable it once under **Add-ons > My add-ons
 The main server keeps the master copy of the emulator ROMs in `/srv/bulk/games/roms`, with one folder per system. `alan-tv-pc` and `alan-ai-server` each have a local copy in `~/Games/roms`, so games load from local disk. Nothing syncs these copies automatically. After adding ROMs on the server, refresh a machine's copy from your administration computer:
 
 ```bash
-ssh -A buddia@alan-main-server 'rsync -a /srv/bulk/games/roms/ buddia@alan-tv-pc:Games/roms/'
+ssh buddia@alan-main-server 'rsync -a /srv/bulk/games/roms/ buddia@alan-tv-pc:Games/roms/'
 ```
 
 Emulators keep their game folders in their own settings files. On a new machine, add these once in each emulator:
@@ -338,7 +338,7 @@ From a configured NixOS client, use the saved onion address. `HostKeyAlias` tell
 ssh -o HostKeyAlias=alan-main-server buddia@<saved-address>.onion
 ```
 
-Anyone who learns the onion address can reach the SSH handshake. The daemon still requires an authorized SSH key. Tor connects from loopback, so SSH keys restricted to a WireGuard source address work only over WireGuard. The Framework's administration key can use both paths. A phone needs a Tor-capable SSH setup and its own authorized SSH key to use this recovery path.
+Anyone who learns the onion address can reach the SSH handshake. The daemon still requires an authorized SSH key. Enrolled fleet keys can authenticate over Tor, LAN, and WireGuard. A phone needs a Tor-capable SSH setup and its own authorized SSH key to use this recovery path.
 
 Tor keeps the onion identity under `/var/lib/tor/onion/sshd`. Preserve that private state when reinstalling if you want to keep the same address. The Bitcoin node uses the same SSH service name and keeps its separate Bitcoin Core, Fulcrum, and Mempool onion services.
 

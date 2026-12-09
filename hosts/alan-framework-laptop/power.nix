@@ -2,8 +2,35 @@
 
 let
   swapFile = "/swapfile";
+  lock = "${lib.getExe pkgs.swaylock} -f";
+  swaymsg = lib.getExe' pkgs.sway "swaymsg";
 in
 {
+  home-manager.users.buddia = {
+    programs.wlogout.enable = true;
+    wayland.windowManager.sway.config.keybindings = lib.mkOptionDefault {
+      "Mod4+Shift+e" = "exec ${lib.getExe pkgs.wlogout}";
+    };
+    services.swayidle = {
+      enable = true;
+      events = {
+        before-sleep = lock;
+        inherit lock;
+      };
+      timeouts = [
+        {
+          timeout = 300;
+          command = lock;
+        }
+        {
+          timeout = 330;
+          command = "${swaymsg} 'output * power off'";
+          resumeCommand = "${swaymsg} 'output * power on'";
+        }
+      ];
+    };
+  };
+
   # Hibernate needs swap large enough to store the laptop's active memory.
   swapDevices = [
     {

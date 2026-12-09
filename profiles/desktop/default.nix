@@ -39,6 +39,8 @@
   };
   services.gvfs.enable = true; # Trash, network shares, and removable-volume support.
 
+  environment.systemPackages = [ pkgs.adwaita-icon-theme ];
+
   fonts.packages = with pkgs; [
     dejavu_fonts # General-purpose Latin font family.
     liberation_ttf # Metric-compatible replacements for common Microsoft fonts.

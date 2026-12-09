@@ -11,7 +11,8 @@
     ../../network/wireguard
     ../../profiles/base.nix
     ../../profiles/desktop
-    ../../profiles/desktop/audio.nix
+    ../../profiles/desktop/audio-controls.nix
+    (import ../../profiles/desktop/backlight.nix "amdgpu_bl1")
     ../../profiles/desktop/bluetooth.nix
     ../../profiles/desktop/gaming.nix
     ../../profiles/desktop/printing.nix
@@ -22,6 +23,7 @@
 
     # User account and application capabilities.
     ../../users/buddia.nix
+    ../../users/buddia/apps/screenshots.nix
     ../../users/buddia/bitcoin-wallet.nix
     ../../users/buddia/browsers.nix
     ../../users/buddia/desktop.nix

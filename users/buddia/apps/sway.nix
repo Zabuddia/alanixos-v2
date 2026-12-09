@@ -15,6 +15,10 @@
   # Sway is the user's tiling Wayland desktop configuration.
   home-manager.users.buddia.wayland.windowManager.sway = {
     enable = true;
+    # Home Manager writes the workspace 10 binding before workspace 1.
+    extraConfig = ''
+      exec ${lib.getExe' pkgs.sway "swaymsg"} workspace number 1
+    '';
     config = {
       modifier = "Mod4"; # Super/Windows key used for Sway shortcuts.
       terminal = lib.getExe pkgs.foot;

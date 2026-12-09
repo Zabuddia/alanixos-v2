@@ -11,6 +11,8 @@
     ./always-on.nix
     ../../profiles/base.nix
     ../../profiles/desktop
+    ../../profiles/desktop/audio-controls.nix
+    (import ../../profiles/desktop/backlight.nix "acpi_video0")
     ../../profiles/desktop/bluetooth.nix
 
     # Home automation remains separate from the host's hardware and desktop.
