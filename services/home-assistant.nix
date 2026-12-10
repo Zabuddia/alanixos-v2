@@ -39,20 +39,18 @@
         # This WireGuard hostname is independent of the server's physical LAN.
         internal_url = "http://alan-home-server:8123";
       };
-      http = {
-        # Listen on both address families. The host firewall restricts access
-        # to the trusted WireGuard interface.
-        server_host = [
-          "0.0.0.0"
-          "::"
-        ];
-        server_port = 8123;
-      };
     };
   };
 
   # USB Zigbee coordinators and similar serial adapters normally use dialout.
   users.users.hass.extraGroups = [ "dialout" ];
+
+  # systemd must resolve the ttyACM device group when Home Assistant starts,
+  # including when the ZBT-2 is plugged in after boot.
+  systemd.services.home-assistant = {
+    wants = [ "modprobe@cdc_acm.service" ];
+    after = [ "modprobe@cdc_acm.service" ];
+  };
 
   # mDNS lets Home Assistant find local devices whose addresses are assigned by DHCP.
   services.avahi = {
