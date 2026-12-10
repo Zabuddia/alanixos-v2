@@ -19,7 +19,11 @@ in
   services.cloudflare-ddns = {
     enable = true;
     credentialsFile = config.sops.templates.cloudflare-ddns.path;
-    domains = [ inventory.endpointHost ] ++ builtins.attrNames config.services.caddy.virtualHosts;
+    # Track the same public IPv4 for both WireGuard hostnames when the WAN IP changes.
+    domains = [
+      inventory.endpointHost
+      inventory.mobileEndpointHost
+    ] ++ builtins.attrNames config.services.caddy.virtualHosts;
     provider.ipv6 = "none"; # Leave AAAA records outside DDNS management.
     # WireGuard, SMTP, XMPP, and TURN require DNS-only records.
     # The updater preserves the proxy setting on existing records when possible.

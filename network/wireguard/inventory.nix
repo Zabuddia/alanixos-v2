@@ -8,9 +8,11 @@ rec {
 
   # Services also use this zone when they publish a host name for their protocol.
   dnsZone = "fifefin.com";
-  # DDNS points this public endpoint at the hub's current network. Peers use it
-  # to make the first handshake, before the WireGuard addresses are reachable.
+  # OpenWrt resolves the standard endpoint to the hub's LAN address at home.
   endpointHost = "wireguard.${dnsZone}";
+  # This name resolves to the public IP on Wi-Fi and cellular, so it stays
+  # reachable when a running tunnel switches networks.
+  mobileEndpointHost = "wireguard-mobile.${dnsZone}";
   port = 51820;
   endpoint = "${endpointHost}:${toString port}";
 
