@@ -11,6 +11,9 @@
     ../../users/buddia.nix
   ];
 
+  # Keep the root SSD's SATA link active after intermittent I/O timeouts.
+  boot.kernelParams = [ "libata.force=1:nolpm" ];
+
   swapDevices = [
     {
       device = "/swapfile";
