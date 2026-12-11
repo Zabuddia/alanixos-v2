@@ -138,7 +138,8 @@ in
       "pipewire-pulse.service"
     ];
     serviceConfig = {
-      ExecStart = "${lib.getExe pkgs.uxplay} -n 'Alan TV' -nh -p 7000 -avdec -vs waylandsink -as pulsesink -fs";
+      # Packed 24-bit RGB can have a padded row stride that Sway rejects.
+      ExecStart = "${lib.getExe pkgs.uxplay} -n 'Alan TV' -nh -p 7000 -avdec -vc 'videoconvert ! video/x-raw,format=BGRx' -vs waylandsink -as pulsesink -fs";
       Restart = "on-failure";
       RestartSec = 2;
     };
