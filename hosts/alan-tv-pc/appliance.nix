@@ -138,8 +138,8 @@ in
       "pipewire-pulse.service"
     ];
     serviceConfig = {
-      # Packed 24-bit RGB can have a padded row stride that Sway rejects.
-      ExecStart = "${lib.getExe pkgs.uxplay} -n 'Alan TV' -nh -p 7000 -avdec -vc 'videoconvert ! video/x-raw,format=BGRx' -vs waylandsink -as pulsesink -fs";
+      # Use XWayland to avoid waylandsink's shared-memory stride errors.
+      ExecStart = "${lib.getExe pkgs.uxplay} -n 'Alan TV' -nh -p 7000 -avdec -vs ximagesink -as pulsesink -fs";
       Restart = "on-failure";
       RestartSec = 2;
     };
