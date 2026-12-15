@@ -15,6 +15,7 @@ let
     immich
     jellyfin
     navidrome
+    syncthing
     ;
 
   # Only active applications depend on this unit. Removing an application
@@ -24,7 +25,8 @@ let
     ++ lib.optional dufs.enable "dufs.service"
     ++ lib.optional immich.enable "immich-server.service"
     ++ lib.optional jellyfin.enable "jellyfin.service"
-    ++ lib.optional navidrome.enable "navidrome.service";
+    ++ lib.optional navidrome.enable "navidrome.service"
+    ++ lib.optional syncthing.enable "syncthing.service";
 
   directoryRules = pkgs.writeText "bulk-storage.conf" ''
     d ${bulk} 0755 root root - -
@@ -37,6 +39,9 @@ let
     ${lib.optionalString jellyfin.enable ''
       d ${bulk}/jellyfin 0750 ${jellyfin.user} ${jellyfin.group} - -
       d ${bulk}/jellyfin/recordings 0750 ${jellyfin.user} ${jellyfin.group} - -
+    ''}
+    ${lib.optionalString syncthing.enable ''
+      d ${syncthing.settings.folders.dufs.versioning.fsPath} 0700 ${syncthing.user} ${syncthing.group} - -
     ''}
   '';
 in
@@ -51,6 +56,12 @@ in
       "nofail"
       "x-systemd.device-timeout=10s"
     ];
+  };
+
+  # Stop syncing if the bulk disk goes away after startup.
+  systemd.services.syncthing = lib.mkIf syncthing.enable {
+    bindsTo = [ bulkMount ];
+    after = [ bulkMount ];
   };
 
   # A nofail mount may come up after the global tmpfiles pass. Run these rules

@@ -20,6 +20,7 @@
 
     # Optional network-facing services.
     ../../services/sunshine.nix
+    ../../services/syncthing.nix
 
     # User account and application capabilities.
     ../../users/buddia.nix

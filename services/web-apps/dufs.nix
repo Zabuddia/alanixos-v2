@@ -29,6 +29,12 @@ in
     inherit port; # Listens on loopback only; Caddy is the network entry point.
     environmentFile = config.sops.templates.dufs-env.path;
     settings.allow-all = true; # Upload, delete, search, zip download, and editing.
+    # Syncthing keeps its folder marker and partial transfers in the share.
+    settings.hidden = [
+      ".stfolder"
+      ".stignore"
+      ".syncthing.*.tmp"
+    ];
   };
 
   # The folder belongs to buddia:users with no access for other accounts. The

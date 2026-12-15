@@ -22,6 +22,7 @@ in
     # Application services and their public reverse-proxy routes.
     ../../services/web-apps
     ../../services/mail.nix
+    ../../services/syncthing.nix
     ../../services/xmpp.nix
     ../../services/turn.nix
     ../../services/web-apps/roundcube.nix

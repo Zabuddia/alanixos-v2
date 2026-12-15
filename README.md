@@ -154,6 +154,16 @@ Radicale and dufs are the exceptions because they have no account-management int
 
 To edit the files served by dufs in Thunar, press **Ctrl+L** and open `sftp://buddia@alan-main-server/srv/bulk/dufs`. Thunar uses your existing SSH login over WireGuard. Add the folder to Thunar's **Places** sidebar as a bookmark for quick access. Thunar saves the bookmark as a local preference.
 
+`services/syncthing.nix` shares the full dufs directory with the Framework laptop at `~/dufs`. Syncthing uses direct connections over WireGuard. The server retains up to ten versions of files replaced or deleted by a sync peer under `/srv/bulk/syncthing-versions/dufs`. The devices' private keys and sync databases live in `/var/lib/syncthing`. Preserve the keys to keep the same device ID on reinstall.
+
+To add a device or folder:
+
+1. Add the device to the WireGuard inventory if needed. For NixOS, import `services/syncthing.nix` from the host and start with a null device ID. For Android, install BasicSync or Syncthing-Fork, grant it storage access, and connect the WireGuard tunnel.
+2. Put the device's Syncthing ID in `deviceIds`. Add it to the desired entries in `folders`, or add a folder with a new stable ID. Use an absolute local path for each NixOS member and `null` for Android, where you choose the local path in the app.
+3. Rebuild the affected NixOS hosts. On Android, add the server's Syncthing ID with address `tcp://10.100.0.1:22000`, accept the dufs share, and choose a local folder such as `Documents/Dufs`. Open files there in Markor. The full share is stored locally on each device.
+
+The Syncthing UI listens on `127.0.0.1:8384` on each host. To inspect the server's UI from the laptop, run `ssh -N -L 8385:127.0.0.1:8384 alan-main-server` and open `http://127.0.0.1:8385`.
+
 `alan-backup-server` mounts its data disk at `/srv/bulk` by stable hardware ID. The mount is optional at boot, so the OS can start with the data disk disconnected. Scheduled backups are deferred.
 
 ### Mail and Roundcube
