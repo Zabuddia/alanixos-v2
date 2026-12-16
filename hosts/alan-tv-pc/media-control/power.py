@@ -92,4 +92,5 @@ class KodiPower:
                 except MediaError:
                     # Kodi may close its socket before returning the reply.
                     pass
-            wait_for(lambda: self.status() == on, 12, "Kodi did not reach the requested power state")
+            # Quitting takes over 10 seconds while the Jellyfin add-on stops.
+            wait_for(lambda: self.status() == on, 30, "Kodi did not reach the requested power state")
