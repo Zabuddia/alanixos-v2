@@ -14,14 +14,13 @@ let
   # SMTP, XMPP, TURN, and the VPN use their own protocols; HTTP uploads and webmail
   # are already in the Caddy list above.
   ddnsDomains = main.services.cloudflare-ddns.domains;
-  protocolDomains = [
-    inventory.endpointHost
-  ]
-  ++ lib.optional (main.mailserver.enable or false) main.mailserver.fqdn
-  ++ lib.optional main.services.coturn.enable main.services.coturn.realm
-  ++ lib.optionals main.services.prosody.enable (
-    [ "xmpp.${inventory.dnsZone}" ] ++ map (room: room.domain) main.services.prosody.muc
-  );
+  protocolDomains =
+    inventory.endpointHosts
+    ++ lib.optional (main.mailserver.enable or false) main.mailserver.fqdn
+    ++ lib.optional main.services.coturn.enable main.services.coturn.realm
+    ++ lib.optionals main.services.prosody.enable (
+      [ "xmpp.${inventory.dnsZone}" ] ++ map (room: room.domain) main.services.prosody.muc
+    );
 
   # Use the evaluated key and file for each secret, including nested YAML keys.
   secretChecks = lib.concatMapStringsSep "\n" (
@@ -34,8 +33,9 @@ let
       in
       ''
         yq -o=json '.' ${lib.escapeShellArg "${secret.sopsFile}"} |
-          jq -e --argjson path ${lib.escapeShellArg keyPath} 'getpath($path) != null' >/dev/null ||
-          { echo ${lib.escapeShellArg "${host}: missing SOPS key ${secret.key}"} >&2; exit 1; }
+          jq -e --argjson path ${lib.escapeShellArg keyPath} \
+            'getpath($path) | strings | startswith("ENC[AES256_GCM,") and endswith("]")' >/dev/null ||
+          { echo ${lib.escapeShellArg "${host}: missing or unencrypted SOPS key ${secret.key}"} >&2; exit 1; }
       ''
     ) (builtins.attrValues (hostConfig host).sops.secrets)
   ) hostNames;
@@ -82,7 +82,7 @@ lib.mapAttrs' (
     ) "DDNS must match the configured public web and protocol hostnames.";
     pkgs.runCommand "public-web-routes" { } "touch $out";
 
-  # The YAML shape is visible without decrypting any secret values or using an age key.
+  # Check the expected keys and ciphertext markers without using an age key.
   secret-schema =
     pkgs.runCommand "secret-schema"
       {

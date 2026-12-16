@@ -25,7 +25,8 @@ let
     alan-fairphone = null;
   };
 
-  isServer = hostname == wireguard.hub;
+  # The share lives on the storage server even if the WireGuard hub moves.
+  isServer = hostname == "alan-main-server";
   peers = lib.filterAttrs (name: id: name != hostname && id != null) deviceIds;
   localFolders = lib.filterAttrs (_: paths: (paths.${hostname} or null) != null) folders;
 in

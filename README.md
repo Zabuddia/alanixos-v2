@@ -214,8 +214,8 @@ sudo systemd-run --wait --pipe \
 
 `services/ai/` contains the complete AI stack and is imported only by `alan-ai-server`:
 
-- `models.nix` runs the local models and the LiteLLM compatibility endpoint.
-- `openclaw.nix` owns the Jarvis gateway, declarative configuration, workspace files, credentials, and command-execution policy.
+- `models.nix` runs the local models and LiteLLM. `model-endpoints.nix` holds the API names, ports, and advertised context limits shared by the model servers and clients.
+- `openclaw.nix` owns the Jarvis service, workspace files, runtime credentials, and execution approvals. `openclaw-settings.nix` owns the gateway's models, channels, and tool configuration.
 - `speech.nix` provides Wyoming speech-to-text and text-to-speech services for Home Assistant.
 
 OpenClaw comes from the shared unstable input. Its version follows that input when the lock file is updated. The flake permits the package specifically because Nixpkgs marks OpenClaw insecure.
@@ -261,17 +261,28 @@ The llama.cpp units declare the Hugging Face repositories and filenames. Their s
 
 ### Home Assistant
 
-`services/home-assistant.nix` provides the home-automation core on `alan-home-server`. Nix owns the stable YAML configuration and package dependencies, while Home Assistant keeps device registries, history, dashboards, credentials, and UI-managed integrations under `/var/lib/hass`. A fresh Home Assistant instance must issue a new long-lived token. Replace `home-assistant-openclaw-token` in `secrets/hosts/alan-ai-server.yaml` using SOPS, then rebuild the AI server.
+`services/home-assistant.nix` provides the home-automation core on `alan-home-server`. `services/home-assistant/openclaw-voice.nix` packages the OpenClaw Voice Assistant integration at a pinned release. The host's `zigbee.nix` supplies serial permissions and startup ordering for its ZBT-2 coordinator. Home Assistant keeps device registries, history, dashboards, credentials, and UI-managed integrations under `/var/lib/hass`.
 
 The module includes the dependencies for the standard dashboard, Bluetooth, ESPHome, local calendars and task lists, MCP, MQTT clients, Piper, system monitoring, Wake-on-LAN, Wyoming, and ZHA. Including an integration makes it available; integrations still requiring credentials or device selection are configured through Home Assistant's UI and retained in its runtime state.
 
-Home Assistant listens on port `8123` but does not open that port on physical network interfaces. It is available through trusted WireGuard at:
+Use `http://alan-home-server:8123` from WireGuard. Voice Preview Edition uses `http://192.168.10.212:8123` on the home Wi-Fi, including when it fetches spoken audio. Reserve `192.168.10.212` for `alan-home-server` on the router. `hosts/alan-home-server/home-assistant-lan.nix` sets the local URL and limits access on `wlp3s0` to the home IPv4 subnet and that destination address. Avahi provides local discovery for devices with DHCP addresses.
 
-```text
-http://alan-home-server:8123
-```
+#### Local Assist setup
 
-Avahi opens mDNS discovery so the server can find DHCP-assigned smart-home devices on its current LAN. Wyoming connects Home Assistant to the speech services on `alan-ai-server`.
+1. Under **Settings → Devices & services**, add **Wyoming Protocol** twice. Use host `alan-ai-server`, port `10300` for Faster Whisper and port `10200` for Piper. Home Assistant reaches both endpoints over WireGuard.
+2. Under **Settings → Voice assistants**, add an English assistant named **Home Local**. Select **Home Assistant** as the conversation agent, **Faster Whisper** for speech-to-text, and **Piper** for text-to-speech. Select it on the Voice Preview Edition device under **ESPHome**. If the device needs onboarding, use the Companion app and join it to the home 2.4 GHz Wi-Fi.
+3. In **Zigbee Home Automation**, add the lights using their pairing modes. The ZBT-2 coordinator is selected through the integration. If a light appears as a switch, make a **Change device type of a switch** helper with type **Light**. Name the exposed light entities **Living Room Light** and **Hallway Light**. Assign the lights and Voice PE to their physical areas and expose the lights to Assist. Keep the underlying switches out of Assist exposure.
+4. Test a named light and then **Turn off all lights** in the Assist text box. Repeat a named command on Voice PE to verify the microphone, transcription, and spoken response.
+
+#### Connect Home Assistant and Jarvis
+
+1. For **Assist → Jarvis**, add **OpenClaw Voice Assistant** in **Devices & services**. Use host `alan-ai-server` and port `18789` with **Use SSL** disabled for the direct WebSocket connection over WireGuard. Enter the existing `openclaw-gateway-token`. When prompted, run `openclaw devices list` on `alan-ai-server` as `buddia`, approve the matching Home Assistant request with `openclaw devices approve <request-id>`, and submit the pairing page again. Choose agent `jarvis` and use a session named `home-assistant` to keep voice history separate.
+2. Add a second English assistant named **Jarvis**. Select the OpenClaw conversation agent, enable **Prefer handling commands locally**, and select the same speech providers as **Home Local**. Keep **Home Local** available for troubleshooting. Try a named light command and a general question such as **What can you help me with?** before selecting **Jarvis** on Voice PE.
+3. For **Jarvis → Home Assistant**, add the **Model Context Protocol** server integration. In Home Assistant, create a long-lived access token under **Profile → Security**. A dedicated non-administrator account can use the device-control endpoint. Store the token as `home-assistant-openclaw-token` in `secrets/hosts/alan-ai-server.yaml` using SOPS and rebuild `alan-ai-server`. OpenClaw uses `/api/mcp/assist` over WireGuard. Run `openclaw mcp probe home-assistant` on the AI server, then ask Jarvis in Telegram whether the living room light is on. Reissue the token if you recreate the Home Assistant account or instance.
+
+#### Back up Home Assistant state
+
+Under **Settings → System → Backups**, set up encrypted backups and keep a copy off `alan-home-server`. Store the emergency kit separately. Test recovery on a spare Home Assistant instance before depending on the backup. Rebuild the NixOS configuration as part of recovery so Nix installs the pinned packages and custom component. Verify device names, the two Wyoming entries, voice pipelines, OpenClaw pairing, and MCP after restoring.
 
 No MQTT broker is enabled. The MQTT integration is present, but any future broker should use declarative users and credentials instead of accepting anonymous read/write access to every topic.
 
@@ -486,7 +497,7 @@ Run the lightweight checks locally without building any host closure:
 nix build --no-link path:.#checks.x86_64-linux.{secret-schema,wireguard-inventory,public-web-routes}
 ```
 
-The schema check reads encrypted YAML and verifies that the declared keys exist. Test decryption separately with the host's age identity. The WireGuard check verifies inventory membership and rejects duplicate addresses and keys. The web check verifies that Caddy hosts use the configured DNS zone, disable access logs, and are covered by DDNS along with the WireGuard, mail, XMPP, and TURN hostnames.
+The schema check verifies that every declared secret exists in the YAML as SOPS ciphertext. Test decryption separately with the host's age identity. The WireGuard check verifies inventory membership and rejects duplicate addresses and keys. The web check verifies that Caddy hosts use the configured DNS zone, disable access logs, and are covered by DDNS along with both WireGuard endpoint names and the mail, XMPP, and TURN hostnames.
 
 `nix flake check path:.` builds the validation checks and every host closure. To build a single closure using its check output, run `nix build --no-link 'path:.#checks.x86_64-linux.system-HOST'`, replacing `HOST` with the host name.
 

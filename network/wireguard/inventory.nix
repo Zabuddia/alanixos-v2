@@ -13,6 +13,10 @@ rec {
   # This name resolves to the public IP on Wi-Fi and cellular, so it stays
   # reachable when a running tunnel switches networks.
   mobileEndpointHost = "wireguard-mobile.${dnsZone}";
+  endpointHosts = [
+    endpointHost
+    mobileEndpointHost
+  ];
   port = 51820;
   endpoint = "${endpointHost}:${toString port}";
 

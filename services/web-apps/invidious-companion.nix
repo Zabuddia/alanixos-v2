@@ -73,7 +73,10 @@ in
 {
   # These values are decrypted only on alan-main-server. The template is
   # created at activation time, so neither key appears in the Nix store.
-  sops.secrets.invidious-companion-key.mode = "0400";
+  sops.secrets.invidious-companion-key = {
+    mode = "0400";
+    restartUnits = [ "invidious-companion.service" ];
+  };
   sops.secrets.invidious-hmac-key.mode = "0400";
   sops.templates.invidious-extra-settings = {
     content = builtins.toJSON {
@@ -86,6 +89,7 @@ in
     owner = "invidious";
     group = "invidious";
     mode = "0400";
+    restartUnits = [ "invidious.service" ];
   };
 
   services.invidious.extraSettingsFile = config.sops.templates.invidious-extra-settings.path;
@@ -101,9 +105,6 @@ in
   systemd.services.invidious = {
     after = [ "invidious-companion.service" ];
     requires = [ "invidious-companion.service" ];
-    restartTriggers = [
-      (builtins.hashString "sha256" config.sops.templates.invidious-extra-settings.content)
-    ];
     serviceConfig = {
       # The upstream module normally creates a transient user. A fixed account
       # is required because the SOPS template has a fixed owner at activation.

@@ -9,9 +9,6 @@
 let
   # Follow the shared unstable lock so OpenClaw updates with the other unstable packages.
   openclawPackage = pkgs-unstable.openclaw;
-  # The WireGuard inventory remains the source of the gateway's private address.
-  inventory = import ../../network/wireguard/inventory.nix;
-  wireguardAddress = inventory.peers.alan-ai-server.address;
   stateDir = "/home/buddia/.openclaw";
   # Mutable workspace state is separate from the managed instructions.
   workspaceDir = "${stateDir}/workspaces/jarvis";
@@ -34,189 +31,18 @@ let
     };
   };
 
-  openclawConfig = json.generate "openclaw.json" {
-    gateway = {
-      mode = "local";
-      port = 18789;
-      # Binding to the LAN address also includes WireGuard; the NixOS firewall
-      # keeps the port closed on untrusted physical network interfaces.
-      bind = "lan";
-      auth.mode = "token";
-      tailscale.mode = "off";
-      controlUi = {
-        # The Nixpkgs package builds the gateway and UI in separate steps with
-        # different timestamps. Serve the UI from the same package explicitly.
-        root = "${openclawPackage}/lib/openclaw/dist/control-ui";
-        allowedOrigins = [
-          "http://127.0.0.1:18789"
-          "http://alan-ai-server:18789"
-          "http://${wireguardAddress}:18789"
-        ];
-      };
-    };
-
-    # OpenClaw uses LiteLLM as its single local model provider. No real API key
-    # is sent because the proxy is reachable only on this machine and WireGuard.
-    models = {
-      mode = "merge";
-      providers.local = {
-        baseUrl = "http://127.0.0.1:4000/v1";
-        api = "openai-completions";
-        apiKey = "local-litellm";
-        authHeader = false;
-        timeoutSeconds = 600;
-        models = [
-          {
-            id = "ornith-1.5-35b-a3b";
-            name = "Ornith 1.5 35B A3B";
-            reasoning = true;
-            input = [ "text" ];
-            cost = {
-              input = 0;
-              output = 0;
-              cacheRead = 0;
-              cacheWrite = 0;
-            };
-            contextWindow = 65536;
-            maxTokens = 32768;
-          }
-          {
-            id = "qwen3.8-27b";
-            name = "Qwen 3.8 27B";
-            reasoning = false;
-            input = [
-              "text"
-              "image"
-            ];
-            cost = {
-              input = 0;
-              output = 0;
-              cacheRead = 0;
-              cacheWrite = 0;
-            };
-            contextWindow = 131072;
-            maxTokens = 4096;
-          }
-        ];
-      };
-    };
-
-    # Jarvis keeps mutable sessions and memory under its dedicated state path.
-    agents = {
-      defaults = {
-        workspace = workspaceDir;
-        skipBootstrap = true;
-        model = {
-          primary = "local/ornith-1.5-35b-a3b";
-          fallbacks = [ ];
-        };
-        imageModel = {
-          primary = "local/qwen3.8-27b";
-          fallbacks = [ ];
-        };
-      };
-      # OpenClaw selects the sole agent from the keyed roster.
-      entries.jarvis = {
-        name = "Jarvis";
-        workspace = workspaceDir;
-        agentDir = "${stateDir}/agents/jarvis/agent";
-        model = {
-          primary = "local/ornith-1.5-35b-a3b";
-          fallbacks = [ ];
-        };
-      };
-    };
-
-    # Search Jarvis's memory using the local embedding endpoint.
-    memory.search = {
-      provider = "openai-compatible";
-      model = "qwen3-embedding-4b";
-      fallback = "none";
-      remote = {
-        baseUrl = "http://127.0.0.1:8082/v1";
-        apiKey = "local";
-      };
-    };
-
-    # The minimal profile starts with a small tool set; alsoAllow lists every
-    # additional capability Jarvis is expected to use.
-    tools = {
-      profile = "minimal";
-      alsoAllow = [
-        "cron"
-        "bundle-mcp"
-        "browser"
-        "edit"
-        "exec"
-        "view_image"
-        "memory_get"
-        "memory_search"
-        "process"
-        "read"
-        "web_fetch"
-        "web_search"
-        "write"
-      ];
-      exec = {
-        host = "gateway";
-        mode = "full";
-        strictInlineEval = false;
-      };
-      fs.workspaceOnly = false;
-      loopDetection.enabled = true;
-    };
-
-    # A dedicated headless Chromium profile keeps automated browsing separate
-    # from Alan's interactive browser data and cookies.
-    browser = {
-      enabled = true;
-      executablePath = lib.getExe pkgs.ungoogled-chromium;
-      headless = true;
-      noSandbox = false;
-      defaultProfile = "openclaw";
-      tabCleanup.enabled = true;
-    };
-    plugins.entries.browser.enabled = true;
-
-    # Use the SearXNG extension shipped with OpenClaw instead of an external
-    # search API. The extension is copied out because OpenClaw loads plugins
-    # from standalone directories rather than its immutable package tree.
-    plugins.load.paths = [
-      "${pkgs.runCommand "openclaw-searxng-${openclawPackage.version}" { } ''
-        cp -R ${openclawPackage}/lib/openclaw/extensions/searxng "$out"
-      ''}"
-    ];
-    plugins.entries.searxng = {
-      enabled = true;
-      config.webSearch = {
-        # Caddy serves HTTPS for the loopback-only SearXNG backend on the main server.
-        baseUrl = "https://searxng.fifefin.com";
-        language = "en";
-      };
-    };
-
-    channels.telegram = {
-      enabled = true;
-      tokenFile = config.sops.secrets.openclaw-telegram-bot-token.path;
-      dmPolicy = "allowlist";
-      allowFrom = [ "7336229793" ];
-      groupPolicy = "disabled";
-    };
-    commands.ownerAllowFrom = [ "telegram:7336229793" ];
-    session.dmScope = "per-channel-peer";
-
-    # The connection becomes active after Home Assistant has issued the token
-    # stored in this host's encrypted secrets file.
-    mcp.servers.home-assistant = {
-      enabled = true;
-      url = "http://alan-home-server:8123/api/mcp/assist";
-      transport = "streamable-http";
-      connectionTimeoutMs = 5000;
-      requestTimeoutMs = 20000;
-      supportsParallelToolCalls = false;
-      headers.Authorization = "Bearer \${OPENCLAW_HOME_ASSISTANT_TOKEN}";
-    };
-  };
+  # Keep app settings separate from systemd, SOPS, and Home Manager wiring.
+  openclawConfig = json.generate "openclaw.json" (
+    import ./openclaw-settings.nix {
+      inherit
+        pkgs
+        openclawPackage
+        stateDir
+        workspaceDir
+        ;
+      telegramTokenFile = config.sops.secrets.openclaw-telegram-bot-token.path;
+    }
+  );
 
   # Share the state paths and load SOPS secrets at runtime for both entry points.
   runtimeEnvironment = ''
@@ -306,11 +132,7 @@ in
     };
 
     systemd.user.services.openclaw-gateway = {
-      Unit = {
-        Description = "OpenClaw personal assistant gateway";
-        After = [ "network-online.target" ];
-        Wants = [ "network-online.target" ];
-      };
+      Unit.Description = "OpenClaw personal assistant gateway";
       Service = {
         ExecStart = launcher;
         Restart = "always";

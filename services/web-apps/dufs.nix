@@ -20,6 +20,7 @@ in
   sops.templates.dufs-env = {
     content = "DUFS_AUTH=buddia:${config.sops.placeholder.dufs-password}@/:rw\n";
     mode = "0400";
+    restartUnits = [ "dufs.service" ];
   };
 
   services.dufs = {

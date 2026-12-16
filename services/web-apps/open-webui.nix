@@ -7,6 +7,7 @@
 
 let
   inherit (import ../../network/wireguard/inventory.nix) dnsZone;
+  inherit (import ../ai/model-endpoints.nix) proxyPort;
   domain = "openwebui.${dnsZone}";
   port = 18080;
   search = config.services.searx;
@@ -34,7 +35,7 @@ in
 
       # LiteLLM presents every local model through one OpenAI-compatible API.
       ENABLE_OPENAI_API = "True";
-      OPENAI_API_BASE_URLS = "http://alan-ai-server:4000/v1";
+      OPENAI_API_BASE_URLS = "http://alan-ai-server:${toString proxyPort}/v1";
       OPENAI_API_KEYS = "none";
       ENABLE_OLLAMA_API = "False";
 

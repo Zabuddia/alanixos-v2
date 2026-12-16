@@ -21,6 +21,11 @@ in
     owner = "searx";
     group = "searx";
     mode = "0400";
+    # The init unit substitutes the key into the runtime settings file.
+    restartUnits = [
+      "searx-init.service"
+      "searx.service"
+    ];
   };
 
   # SearXNG combines results from multiple search engines without giving
@@ -46,6 +51,11 @@ in
         "json"
       ];
     };
+  };
+
+  systemd.services.searx-init = {
+    after = [ "sops-nix.service" ];
+    wants = [ "sops-nix.service" ];
   };
 
   services.caddy.virtualHosts.${domain} = {

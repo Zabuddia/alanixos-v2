@@ -6,6 +6,14 @@
 }:
 
 let
+  inherit (import ./model-endpoints.nix)
+    proxyPort
+    vision
+    reasoning
+    embeddings
+    transcription
+    ;
+
   # Model downloads persist outside the Nix store between service restarts.
   stateDir = "/var/lib/llm";
   # The configured model options track the newer llama.cpp CLI from unstable.
@@ -58,14 +66,21 @@ let
 
     model_dir=${lib.escapeShellArg "${stateDir}/models/whisper"}
     model_path="$model_dir/ggml-small.bin"
-    if [ ! -f "$model_path" ]; then
-      cd "$model_dir"
-      ${lib.getExe' whisperPackage "whisper-cpp-download-ggml-model"} small
+    if [ ! -s "$model_path" ]; then
+      # The downloader writes directly to its output. Keep interrupted files
+      # out of the persistent model path so the next start can retry.
+      download_dir="$(mktemp -d "$model_dir/.download.XXXXXXXX")"
+      trap 'rm -rf -- "$download_dir"' EXIT
+      ${lib.getExe' whisperPackage "whisper-cpp-download-ggml-model"} small "$download_dir"
+      test -s "$download_dir/ggml-small.bin"
+      mv -fT -- "$download_dir/ggml-small.bin" "$model_path"
+      rmdir -- "$download_dir"
+      trap - EXIT
     fi
 
     exec ${lib.getExe' whisperPackage "whisper-server"} \
       --host 0.0.0.0 \
-      --port 8085 \
+      --port ${toString transcription.port} \
       --model "$model_path" \
       --language auto \
       --processors 1 \
@@ -105,11 +120,11 @@ in
       args = [
         # Public API identity and the context reserved for image conversations.
         "--port"
-        "8086"
+        (toString vision.port)
         "--alias"
-        "qwen3.8-27b"
+        vision.id
         "--ctx-size"
-        "131072"
+        (toString vision.contextWindow)
         "--batch-size"
         "2048"
         "--ubatch-size"
@@ -151,11 +166,11 @@ in
       args = [
         # One large-context slot is dedicated to Jarvis's primary conversation.
         "--port"
-        "8088"
+        (toString reasoning.port)
         "--alias"
-        "ornith-1.5-35b-a3b"
+        reasoning.id
         "--ctx-size"
-        "65536"
+        (toString reasoning.contextWindow)
         "--batch-size"
         "2048"
         "--ubatch-size"
@@ -191,9 +206,9 @@ in
       args = [
         # A smaller context and matching batch sizes are required for embedding mode.
         "--port"
-        "8082"
+        (toString embeddings.port)
         "--alias"
-        "qwen3-embedding-4b"
+        embeddings.id
         "--ctx-size"
         "8192"
         "--batch-size"
@@ -240,46 +255,30 @@ in
   services.litellm = {
     enable = true;
     host = "0.0.0.0";
-    port = 4000;
+    port = proxyPort;
     openFirewall = false;
     # LiteLLM accepts unauthenticated requests from local processes and trusted WireGuard peers.
     settings.general_settings.dangerously_permit_weak_or_unset_master_key = true;
-    settings.model_list = [
-      {
-        model_name = "qwen3.8-27b";
-        litellm_params = {
-          model = "openai/qwen3.8-27b";
-          api_base = "http://127.0.0.1:8086/v1";
-          api_key = "local";
-        };
-      }
-      {
-        model_name = "ornith-1.5-35b-a3b";
-        litellm_params = {
-          model = "openai/ornith-1.5-35b-a3b";
-          api_base = "http://127.0.0.1:8088/v1";
-          api_key = "local";
-        };
-      }
-      {
-        model_name = "qwen3-embedding-4b";
-        litellm_params = {
-          model = "openai/qwen3-embedding-4b";
-          api_base = "http://127.0.0.1:8082/v1";
-          api_key = "local";
-        };
-        model_info.mode = "embedding";
-      }
-      {
-        model_name = "whisper-small";
-        litellm_params = {
-          model = "openai/whisper-small";
-          api_base = "http://127.0.0.1:8085/v1";
-          api_key = "local";
-        };
-        model_info.mode = "audio_transcription";
-      }
-    ];
+    settings.model_list =
+      map
+        (
+          model:
+          {
+            model_name = model.id;
+            litellm_params = {
+              model = "openai/${model.id}";
+              api_base = "http://127.0.0.1:${toString model.port}/v1";
+              api_key = "local";
+            };
+          }
+          // lib.optionalAttrs (model ? mode) { model_info.mode = model.mode; }
+        )
+        [
+          vision
+          reasoning
+          (embeddings // { mode = "embedding"; })
+          (transcription // { mode = "audio_transcription"; })
+        ];
   };
 
 }
