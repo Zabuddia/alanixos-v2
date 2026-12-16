@@ -1,4 +1,5 @@
 {
+  config,
   lib,
   pkgs,
   pkgs-unstable,
@@ -252,6 +253,10 @@ in
 
   # The native module supplies the service account, writable state, tokenizer
   # cache, hardening, and config-file generation for the shared model endpoint.
+  # Prisma resolves HOME at import time, and DynamicUser has no login home.
+  systemd.services.litellm.environment.HOME =
+    config.systemd.services.litellm.serviceConfig.WorkingDirectory;
+
   services.litellm = {
     enable = true;
     host = "0.0.0.0";
