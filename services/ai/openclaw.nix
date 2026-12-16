@@ -46,6 +46,11 @@ let
       ${lib.escapeShellArg workspaceDir} \
       ${lib.escapeShellArg "${workspaceDir}/memory"} \
       ${lib.escapeShellArg "${stateDir}/agents/jarvis/agent"}
+    # OpenClaw refuses symlinked bootstrap files, so managed instructions are
+    # copied in. A changed file changes this script, which restarts the gateway.
+    for file in AGENTS.md HEARTBEAT.md IDENTITY.md SOUL.md USER.md; do
+      ${pkgs.coreutils}/bin/install -m 0644 ${./workspace}/"$file" ${lib.escapeShellArg workspaceDir}/"$file"
+    done
     if [ ! -e ${lib.escapeShellArg "${workspaceDir}/MEMORY.md"} ]; then
       ${pkgs.coreutils}/bin/install -m 0600 ${./workspace/MEMORY.md} ${lib.escapeShellArg "${workspaceDir}/MEMORY.md"}
     fi
@@ -84,33 +89,11 @@ in
 
   home-manager.users.buddia = {
     home.packages = [ cli ];
-    # Update configuration and workspace instructions through Home Manager.
-    # The launcher seeds MEMORY.md once so subsequent edits remain writable.
-    home.file = {
-      ".openclaw/openclaw.json" = {
-        source = openclawConfig;
-        force = true;
-      };
-      ".openclaw/workspaces/jarvis/AGENTS.md" = {
-        source = ./workspace/AGENTS.md;
-        force = true;
-      };
-      ".openclaw/workspaces/jarvis/HEARTBEAT.md" = {
-        source = ./workspace/HEARTBEAT.md;
-        force = true;
-      };
-      ".openclaw/workspaces/jarvis/IDENTITY.md" = {
-        source = ./workspace/IDENTITY.md;
-        force = true;
-      };
-      ".openclaw/workspaces/jarvis/SOUL.md" = {
-        source = ./workspace/SOUL.md;
-        force = true;
-      };
-      ".openclaw/workspaces/jarvis/USER.md" = {
-        source = ./workspace/USER.md;
-        force = true;
-      };
+    # Home Manager updates the configuration. The launcher installs workspace
+    # instructions and seeds MEMORY.md once so memory edits remain writable.
+    home.file.".openclaw/openclaw.json" = {
+      source = openclawConfig;
+      force = true;
     };
 
     systemd.user.services.openclaw-gateway = {
