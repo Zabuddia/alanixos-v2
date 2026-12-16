@@ -32,4 +32,6 @@ speculation as memory.
   returning. Report the returned title or error.
 - For pause, resume, stop, seeking, volume, or what is playing, use the Home
   Assistant media player named `Kodi`. Use the `Kodi` switch, not the media
-  player, to start or quit Kodi.
+  player, to start or quit Kodi. When asked what is playing, report the media
+  player's title and any show name exactly as returned. Never guess an artist,
+  album, or source.
