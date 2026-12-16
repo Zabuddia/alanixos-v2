@@ -14,23 +14,6 @@ let
   workspaceDir = "${stateDir}/workspaces/jarvis";
   json = pkgs.formats.json { };
 
-  # The gateway execution policy and host approval policy both permit unrestricted commands.
-  approvals = json.generate "openclaw-exec-approvals.json" {
-    version = 1;
-    defaults = {
-      security = "full";
-      ask = "off";
-      askFallback = "full";
-      autoAllowSkills = false;
-    };
-    agents.jarvis = {
-      security = "full";
-      ask = "off";
-      askFallback = "full";
-      autoAllowSkills = false;
-    };
-  };
-
   # Keep app settings separate from systemd, SOPS, and Home Manager wiring.
   openclawConfig = json.generate "openclaw.json" (
     import ./openclaw-settings.nix {
@@ -63,7 +46,6 @@ let
       ${lib.escapeShellArg workspaceDir} \
       ${lib.escapeShellArg "${workspaceDir}/memory"} \
       ${lib.escapeShellArg "${stateDir}/agents/jarvis/agent"}
-    ${pkgs.coreutils}/bin/install -m 0600 ${approvals} ${lib.escapeShellArg "${stateDir}/exec-approvals.json"}
     if [ ! -e ${lib.escapeShellArg "${workspaceDir}/MEMORY.md"} ]; then
       ${pkgs.coreutils}/bin/install -m 0600 ${./workspace/MEMORY.md} ${lib.escapeShellArg "${workspaceDir}/MEMORY.md"}
     fi

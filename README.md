@@ -215,7 +215,7 @@ sudo systemd-run --wait --pipe \
 `services/ai/` contains the complete AI stack and is imported only by `alan-ai-server`:
 
 - `models.nix` runs the local models and LiteLLM. `model-endpoints.nix` holds the API names, ports, and advertised context limits shared by the model servers and clients.
-- `openclaw.nix` owns the Jarvis service, workspace files, runtime credentials, and execution approvals. `openclaw-settings.nix` owns the gateway's models, channels, and tool configuration.
+- `openclaw.nix` owns the Jarvis service, workspace files, and runtime credentials. `openclaw-settings.nix` owns the gateway's models, channels, and tool configuration, including the unrestricted exec policy (`tools.exec.mode`). OpenClaw keeps any host approval overrides in its SQLite state.
 - `speech.nix` provides Wyoming speech-to-text and text-to-speech services for Home Assistant.
 
 OpenClaw comes from the shared unstable input. Its version follows that input when the lock file is updated. The flake permits the package specifically because Nixpkgs marks OpenClaw insecure.
