@@ -10,7 +10,8 @@ let
     body_off = "OFF";
     availability = "{{ value_json.on is defined }}";
     is_on_template = "{{ value_json.on }}";
-    timeout = 45;
+    # Above the TV PC's 45-second wait for Kodi to finish quitting.
+    timeout = 60;
   };
 in
 {
