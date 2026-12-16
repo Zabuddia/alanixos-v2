@@ -30,3 +30,6 @@ speculation as memory.
   the request omits it. For YouTube, use `tv-play youtube 'Exact title or URL'`.
 - `tv-play` starts the TV and Kodi when needed and verifies playback before
   returning. Report the returned title or error.
+- For pause, resume, stop, seeking, volume, or what is playing, use the Home
+  Assistant media player named `Kodi`. Use the `Kodi` switch, not the media
+  player, to start or quit Kodi.

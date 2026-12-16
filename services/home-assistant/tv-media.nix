@@ -19,4 +19,8 @@ in
     (mediaSwitch "TV" "tv")
     (mediaSwitch "Kodi" "kodi")
   ];
+
+  # Kodi's media player (playback controls and now playing) is added in the UI
+  # and reaches Kodi's password-protected web server over WireGuard.
+  services.home-assistant.extraComponents = [ "kodi" ];
 }
