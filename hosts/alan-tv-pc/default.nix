@@ -6,6 +6,7 @@
     ./appliance.nix
     ./audio.nix
     ./kodi.nix
+    ./media-control.nix
     ../../network/wireguard
 
     # Graphical and system-wide gaming support.

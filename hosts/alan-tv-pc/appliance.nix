@@ -52,7 +52,7 @@ in
     wayland.windowManager.sway.extraConfig = ''
       bindsym --no-repeat Mod4+o exec dolphin-emu
       bindsym --no-repeat Mod4+Ctrl+g exec steam -gamepadui
-      bindsym --no-repeat Mod4+Ctrl+o exec kodi
+      bindsym --no-repeat Mod4+Ctrl+o exec ${lib.getExe' pkgs.systemd "systemctl"} --user start tv-kodi.service
       bindsym --no-repeat Mod4+Ctrl+a exec retroarch
       bindsym --no-repeat Mod4+Ctrl+r exec ryubing
       bindsym --no-repeat Mod4+Ctrl+h exec heroic

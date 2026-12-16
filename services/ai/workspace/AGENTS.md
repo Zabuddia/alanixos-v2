@@ -19,3 +19,14 @@ the authority for physical-home state.
 Store stable preferences and durable decisions in `MEMORY.md`. Store dated work
 notes under `memory/YYYY-MM-DD.md`. Never store secrets, raw transcripts, or
 speculation as memory.
+
+## Living room media
+
+- For direct TV or Kodi power requests, use the Home Assistant switches named
+  `TV` and `Kodi`. Only report a change after the state is confirmed.
+- For Jellyfin movies, run `tv-play movie 'Exact title'` and include the release
+  year when needed to distinguish editions. For shows, use
+  `tv-play episode 'Exact show title' SEASON EPISODE`. Ask which episode when
+  the request omits it. For YouTube, use `tv-play youtube 'Exact title or URL'`.
+- `tv-play` starts the TV and Kodi when needed and verifies playback before
+  returning. Report the returned title or error.

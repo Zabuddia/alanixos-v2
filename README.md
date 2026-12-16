@@ -325,6 +325,15 @@ Kodi's add-ons are installed through Nix:
 
 If Kodi shows an add-on as disabled, enable it once under **Add-ons > My add-ons**.
 
+#### Jarvis TV and Kodi
+
+`alan-tv-pc` runs the media control service alongside its Sway session. The service uses the Pulse-Eight adapter for TV power and Kodi's loopback JSON-RPC socket for playback. It listens on the TV PC's WireGuard address. Only `alan-home-server` can query or change the TV and Kodi switches, and only `alan-ai-server` can send playback requests. Kodi's web interface and an MQTT broker are unnecessary for this path.
+
+1. Apply the configuration on `alan-tv-pc`, `alan-home-server`, and `alan-ai-server` in that order. If the TV PC is already logged in and the media service did not start on rebuild, run `systemctl --user start tv-media-control` on that PC. Restart `openclaw-gateway` as `buddia` on the AI server after applying the configuration so Jarvis reads the new instructions.
+2. In Home Assistant, open **Settings → Devices & services → Entities**. Find `switch.tv` and `switch.kodi`, assign both to the room with Voice PE, and expose both under **Settings → Voice assistants → Expose**. Add **Cody** as an alias if that is how Whisper transcribes Kodi. Test both switches from the dashboard before trying voice.
+3. For movies and shows, use the Jellyfin add-on in Add-on mode and sync the desired libraries into Kodi. Jarvis plays those synced entries. YouTube playback uses Kodi's Invidious add-on and the configured Invidious instance.
+4. With the TV PC already awake, try **Turn on the TV**, **Turn off Kodi**, **Play the movie The Incredibles from Jellyfin on Kodi**, **Play Psych season one episode three from Jellyfin on Kodi**, and **Play [video title] from YouTube on Kodi**. Playback commands turn on the TV and start Kodi as needed. On the AI server, `tv-play --help` lists the direct commands for troubleshooting.
+
 ### Games
 
 The main server keeps the master copy of the emulator ROMs in `/srv/bulk/games/roms`, with one folder per system. `alan-tv-pc` and `alan-ai-server` each have a local copy in `~/Games/roms`, so games load from local disk. Nothing syncs these copies automatically. After adding ROMs on the server, refresh a machine's copy from your administration computer:

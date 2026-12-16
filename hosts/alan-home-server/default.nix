@@ -18,6 +18,7 @@
     # Home automation remains separate from the host's hardware and desktop.
     ../../services/home-assistant.nix
     ../../services/home-assistant/openclaw-voice.nix
+    ../../services/home-assistant/tv-media.nix
     ./home-assistant-lan.nix
     ./zigbee.nix
 
