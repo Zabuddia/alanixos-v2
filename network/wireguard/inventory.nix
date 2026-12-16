@@ -1,3 +1,6 @@
+let
+  inherit (import ../site.nix) dnsZone;
+in
 rec {
   # All remote peers connect through this always-on machine.
   hub = "alan-main-server";
@@ -6,8 +9,6 @@ rec {
   prefixLength = 24;
   subnet = "10.100.0.0/${toString prefixLength}";
 
-  # Services also use this zone when they publish a host name for their protocol.
-  dnsZone = "fifefin.com";
   # OpenWrt resolves the standard endpoint to the hub's LAN address at home.
   endpointHost = "wireguard.${dnsZone}";
   # This name resolves to the public IP on Wi-Fi and cellular, so it stays

@@ -2,7 +2,7 @@
 
 let
   # Mail addresses use the bare domain. Mail clients and MX records use mail.<domain>.
-  inherit (import ../network/wireguard/inventory.nix) dnsZone;
+  inherit (import ../network/site.nix) dnsZone;
   fqdn = "mail.${dnsZone}";
 in
 {

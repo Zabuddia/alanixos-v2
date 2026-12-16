@@ -5,7 +5,7 @@
 }:
 
 let
-  inherit (import ../../network/wireguard/inventory.nix) dnsZone;
+  inherit (import ../../network/site.nix) dnsZone;
   domain = "radicale.${dnsZone}";
   port = 5232;
 in
@@ -60,12 +60,6 @@ in
         permissions = "rw";
       };
     };
-  };
-
-  # Radicale reads the rendered account file after SOPS has installed it.
-  systemd.services.radicale = {
-    after = [ "sops-nix.service" ];
-    wants = [ "sops-nix.service" ];
   };
 
   services.caddy.virtualHosts.${domain} = {

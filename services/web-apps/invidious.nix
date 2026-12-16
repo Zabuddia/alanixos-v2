@@ -1,7 +1,5 @@
-{ pkgs, ... }:
-
 let
-  inherit (import ../../network/wireguard/inventory.nix) dnsZone;
+  inherit (import ../../network/site.nix) dnsZone;
   domain = "invidious.${dnsZone}";
   port = 3001;
 in
@@ -12,7 +10,6 @@ in
   # Invidious is a private alternative front end for YouTube.
   services.invidious = {
     enable = true;
-    package = pkgs.invidious;
     address = "127.0.0.1";
     inherit domain port;
 

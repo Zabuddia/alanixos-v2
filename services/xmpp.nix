@@ -2,7 +2,7 @@
 
 let
   # The user's JID uses the bare domain. SRV records give clients the server hostname.
-  inherit (import ../network/wireguard/inventory.nix) dnsZone;
+  inherit (import ../network/site.nix) dnsZone;
   endpoint = "xmpp.${dnsZone}";
   rooms = "conference.${dnsZone}";
   uploads = "upload.${dnsZone}";

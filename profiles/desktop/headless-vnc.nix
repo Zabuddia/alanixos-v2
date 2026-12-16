@@ -12,10 +12,8 @@ let
 in
 {
   # Give the VNC session a desktop at boot without needing a local login.
-  services.greetd.settings.initial_session = {
-    command = toString headlessSway;
-    user = "buddia";
-  };
+  imports = [ ./autologin.nix ];
+  services.greetd.settings.initial_session.command = toString headlessSway;
 
   # The shared desktop VNC service captures this output like a physical monitor.
   home-manager.users.buddia.wayland.windowManager.sway.config.output."HEADLESS-1".mode = "1920x1080";

@@ -4,6 +4,7 @@ let
   inherit (pkgs) lib;
   hostNames = builtins.attrNames nixosConfigurations;
   inventory = import ./network/wireguard/inventory.nix;
+  inherit (import ./network/site.nix) dnsZone;
   peers = builtins.attrValues inventory.peers;
   addresses = map (peer: peer.address) peers;
   publicKeys = map (peer: peer.publicKey) peers;
@@ -19,7 +20,7 @@ let
     ++ lib.optional (main.mailserver.enable or false) main.mailserver.fqdn
     ++ lib.optional main.services.coturn.enable main.services.coturn.realm
     ++ lib.optionals main.services.prosody.enable (
-      [ "xmpp.${inventory.dnsZone}" ] ++ map (room: room.domain) main.services.prosody.muc
+      [ "xmpp.${dnsZone}" ] ++ map (room: room.domain) main.services.prosody.muc
     );
 
   # Use the evaluated key and file for each secret, including nested YAML keys.
@@ -67,7 +68,7 @@ lib.mapAttrs' (
     assert lib.assertMsg
       (lib.all (
         domain:
-        lib.hasSuffix ".${inventory.dnsZone}" domain
+        lib.hasSuffix ".${dnsZone}" domain
         && builtins.match "[a-z0-9-]+(\\.[a-z0-9-]+)+" domain != null
         && main.services.caddy.virtualHosts.${domain}.logFormat == null
       ) webDomains)

@@ -1,12 +1,11 @@
 {
-  pkgs,
   lib,
   config,
   ...
 }:
 
 let
-  inherit (import ../../network/wireguard/inventory.nix) dnsZone;
+  inherit (import ../../network/site.nix) dnsZone;
   domain = "dufs.${dnsZone}";
   port = 8088; # Prosody's file-transfer proxy already uses 5000.
   root = "/srv/bulk/dufs";
@@ -25,7 +24,6 @@ in
 
   services.dufs = {
     enable = true;
-    package = pkgs.dufs;
     servePath = root;
     inherit port; # Listens on loopback only; Caddy is the network entry point.
     environmentFile = config.sops.templates.dufs-env.path;
@@ -41,11 +39,7 @@ in
   # The folder belongs to buddia:users with no access for other accounts. The
   # setgid bit on its directories keeps new files in the users group.
   users.users.dufs.extraGroups = [ "users" ];
-  systemd.services.dufs = {
-    serviceConfig.UMask = lib.mkForce "0007"; # The module defaults to private 0077.
-    after = [ "sops-nix.service" ];
-    wants = [ "sops-nix.service" ];
-  };
+  systemd.services.dufs.serviceConfig.UMask = lib.mkForce "0007"; # The module defaults to private 0077.
 
   services.caddy.virtualHosts.${domain} = {
     logFormat = null; # File names and paths should not be retained in access logs.

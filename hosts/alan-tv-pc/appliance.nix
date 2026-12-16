@@ -10,12 +10,6 @@ let
   '';
 in
 {
-  # Start Buddia's Sway desktop at boot. Apps are launched on demand.
-  services.greetd.settings.initial_session = {
-    command = "/run/current-system/sw/bin/sway";
-    user = "buddia";
-  };
-
   # Allow the logged-in user, who belongs to the input group, to create
   # AntiMicroX's virtual keyboard and mouse for Wayland.
   boot.kernelModules = [ "uinput" ];

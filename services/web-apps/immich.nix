@@ -1,7 +1,7 @@
 { pkgs-unstable, ... }:
 
 let
-  inherit (import ../../network/wireguard/inventory.nix) dnsZone;
+  inherit (import ../../network/site.nix) dnsZone;
   domain = "immich.${dnsZone}";
   port = 2283;
 in

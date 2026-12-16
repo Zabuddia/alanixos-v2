@@ -6,7 +6,7 @@
 }:
 
 let
-  inherit (import ../../network/wireguard/inventory.nix) dnsZone;
+  inherit (import ../../network/site.nix) dnsZone;
   domain = "jellyfin.${dnsZone}";
   port = 8096;
 

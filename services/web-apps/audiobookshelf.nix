@@ -1,11 +1,10 @@
 {
-  pkgs,
   config,
   ...
 }:
 
 let
-  inherit (import ../../network/wireguard/inventory.nix) dnsZone;
+  inherit (import ../../network/site.nix) dnsZone;
   domain = "audiobookshelf.${dnsZone}";
   port = 13378;
 in
@@ -13,7 +12,6 @@ in
   # Audiobookshelf serves audiobooks and podcasts with listening progress.
   services.audiobookshelf = {
     enable = true;
-    package = pkgs.audiobookshelf;
     # Caddy is the only network-facing process; the application stays private.
     host = "127.0.0.1";
     inherit port;

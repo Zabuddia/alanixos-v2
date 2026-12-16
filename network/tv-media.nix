@@ -1,5 +1,6 @@
 let
-  inherit (import ./wireguard/inventory.nix) dnsZone peers;
+  inherit (import ./site.nix) dnsZone;
+  inherit (import ./wireguard/inventory.nix) peers;
   address = peers.alan-tv-pc.address;
   port = 8099;
 in

@@ -1,11 +1,10 @@
 {
-  pkgs,
   config,
   ...
 }:
 
 let
-  inherit (import ../../network/wireguard/inventory.nix) dnsZone;
+  inherit (import ../../network/site.nix) dnsZone;
   domain = "navidrome.${dnsZone}";
   port = 4533;
 in
@@ -13,7 +12,6 @@ in
   # Navidrome provides a web player and Subsonic-compatible API for music.
   services.navidrome = {
     enable = true;
-    package = pkgs.navidrome;
     openFirewall = false;
     settings = {
       # Caddy is the only network-facing process; the application stays private.

@@ -1,7 +1,5 @@
-{ pkgs, ... }:
-
 let
-  inherit (import ../../network/wireguard/inventory.nix) dnsZone;
+  inherit (import ../../network/site.nix) dnsZone;
   domain = "homebox.${dnsZone}";
   port = 8092;
 in
@@ -9,7 +7,6 @@ in
   # Homebox records household inventory, locations, warranties, and attachments.
   services.homebox = {
     enable = true;
-    package = pkgs.homebox;
     settings = {
       # Keep the application listener local. Browsers connect to Caddy over HTTPS.
       HBOX_WEB_HOST = "127.0.0.1";

@@ -1,7 +1,5 @@
-{ pkgs, ... }:
-
 let
-  inherit (import ../../network/wireguard/inventory.nix) dnsZone;
+  inherit (import ../../network/site.nix) dnsZone;
   domain = "vaultwarden.${dnsZone}";
   port = 8222;
 in
@@ -9,9 +7,6 @@ in
   # Vaultwarden is a lightweight Bitwarden-compatible password manager.
   services.vaultwarden = {
     enable = true;
-    package = pkgs.vaultwarden;
-    # Use the web vault shipped with this package for a matching backend and UI.
-    webVaultPackage = pkgs.vaultwarden.webvault;
     inherit domain;
     config = {
       ROCKET_ADDRESS = "127.0.0.1";

@@ -5,7 +5,7 @@
 }:
 
 let
-  inherit (import ../../network/wireguard/inventory.nix) dnsZone;
+  inherit (import ../../network/site.nix) dnsZone;
   domain = "searxng.${dnsZone}";
   port = 8888;
 in
@@ -51,11 +51,6 @@ in
         "json"
       ];
     };
-  };
-
-  systemd.services.searx-init = {
-    after = [ "sops-nix.service" ];
-    wants = [ "sops-nix.service" ];
   };
 
   services.caddy.virtualHosts.${domain} = {

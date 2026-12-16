@@ -6,7 +6,7 @@
 }:
 
 let
-  inherit (import ../../network/wireguard/inventory.nix) dnsZone;
+  inherit (import ../../network/site.nix) dnsZone;
   inherit (import ../ai/model-endpoints.nix) proxyPort;
   domain = "openwebui.${dnsZone}";
   port = 18080;

@@ -11,6 +11,7 @@
     ./always-on.nix
     ../../profiles/base.nix
     ../../profiles/desktop
+    ../../profiles/desktop/autologin.nix # The laptop display shows Sway at boot.
     ../../profiles/desktop/audio-controls.nix
     (import ../../profiles/desktop/backlight.nix "acpi_video0")
     ../../profiles/desktop/bluetooth.nix
@@ -27,12 +28,6 @@
     ../../users/buddia/apps/chromium.nix # Browser for local administration.
     ../../users/buddia/apps/vscodium.nix
   ];
-
-  # Start Buddia's Sway session on the laptop display at boot.
-  services.greetd.settings.initial_session = {
-    command = "/run/current-system/sw/bin/sway";
-    user = "buddia";
-  };
 
   swapDevices = [
     {

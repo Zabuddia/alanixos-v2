@@ -6,7 +6,7 @@
 }:
 
 let
-  inherit (import ../network/wireguard/inventory.nix) dnsZone;
+  inherit (import ../network/site.nix) dnsZone;
   domain = "turn.${dnsZone}";
   coturn = config.services.coturn;
   certificate = config.security.acme.certs.${domain};

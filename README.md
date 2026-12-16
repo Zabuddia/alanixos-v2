@@ -79,7 +79,9 @@ Host files should contain facts unique to that machine, such as its role, time z
 
 - `hosts/<hostname>/`: host composition, generated hardware configuration, and hardware-specific behavior
 - `profiles/`: reusable operating-system capabilities such as desktop, laptop, gaming, and printing support
+- `network/site.nix`: the public DNS zone used by every published hostname
 - `network/wireguard/`: WireGuard implementation and the authoritative peer inventory
+- `network/tv-media.nix`: addresses and port shared by the TV media service and its clients
 - `users/`: declarative accounts and groups
 - `users/<name>/`: application capability groups selected by hosts
 - `users/<name>/apps/`: applications that have their own configuration

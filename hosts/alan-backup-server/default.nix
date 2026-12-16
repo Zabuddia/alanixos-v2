@@ -30,9 +30,6 @@
       "x-systemd.device-timeout=10s"
     ];
   };
-  systemd.tmpfiles.rules = [
-    "d /srv/bulk 0755 root root - -"
-  ];
 
   swapDevices = [
     {

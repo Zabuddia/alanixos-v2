@@ -5,17 +5,9 @@ let
 in
 {
   home-manager.users.buddia = {
-    # The control service uses Kodi's JSON-RPC socket on 127.0.0.1:9090, which
-    # Kodi enables by default ("Allow remote control from applications on this
-    # system"). It translates requests into a small set of fixed Kodi calls.
-    systemd.user.services.tv-kodi = {
-      Unit = {
-        Description = "Kodi on the living room display";
-        PartOf = [ "sway-session.target" ];
-      };
-      Service.ExecStart = "/etc/profiles/per-user/buddia/bin/kodi";
-    };
-
+    # The control service starts Kodi through tv-kodi.service (kodi.nix) and
+    # uses its JSON-RPC socket on 127.0.0.1:9090, which Kodi enables by default
+    # ("Allow remote control from applications on this system").
     systemd.user.services.tv-media-control = {
       Unit = {
         Description = "TV power and Kodi playback over WireGuard";

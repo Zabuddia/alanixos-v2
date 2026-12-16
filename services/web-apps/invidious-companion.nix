@@ -124,10 +124,7 @@ in
     wantedBy = [ "multi-user.target" ];
     before = [ "invidious.service" ];
     wants = [ "network-online.target" ];
-    after = [
-      "network-online.target"
-      "sops-nix.service"
-    ];
+    after = [ "network-online.target" ];
 
     serviceConfig = {
       Type = "simple";

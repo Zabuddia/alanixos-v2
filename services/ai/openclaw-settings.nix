@@ -14,8 +14,8 @@ let
     embeddings
     ;
 
-  # The WireGuard inventory owns the private address and public DNS zone.
   inventory = import ../../network/wireguard/inventory.nix;
+  inherit (import ../../network/site.nix) dnsZone;
   wireguardAddress = inventory.peers.alan-ai-server.address;
 in
 {
@@ -98,14 +98,10 @@ in
       };
     };
     # OpenClaw selects the sole agent from the keyed roster.
+    # It inherits the workspace and models from the defaults above.
     entries.jarvis = {
       name = "Jarvis";
-      workspace = workspaceDir;
       agentDir = "${stateDir}/agents/jarvis/agent";
-      model = {
-        primary = "local/${reasoning.id}";
-        fallbacks = [ ];
-      };
     };
   };
 
@@ -133,6 +129,7 @@ in
       "view_image"
       "memory_get"
       "memory_search"
+      "message" # Telegram attachments, replies, and other channel actions.
       "process"
       "read"
       "web_fetch"
@@ -172,7 +169,7 @@ in
     enabled = true;
     config.webSearch = {
       # Caddy serves HTTPS for the loopback-only SearXNG backend on the main server.
-      baseUrl = "https://searxng.${inventory.dnsZone}";
+      baseUrl = "https://searxng.${dnsZone}";
       language = "en";
     };
   };

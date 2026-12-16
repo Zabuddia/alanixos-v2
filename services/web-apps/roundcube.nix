@@ -1,7 +1,7 @@
 { config, lib, ... }:
 
 let
-  inherit (import ../../network/wireguard/inventory.nix) dnsZone;
+  inherit (import ../../network/site.nix) dnsZone;
   domain = "roundcube.${dnsZone}";
   port = 8090;
   # Follow the server certificate name even though the connection stays local.

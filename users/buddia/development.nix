@@ -1,7 +1,7 @@
 { pkgs, ... }:
 
 {
-  # Node.js and VSCodium have settings kept in individual modules.
+  # Node.js and VSCodium are separate modules so other hosts can import them alone.
   imports = [
     ./apps/nodejs.nix
     ./apps/vscodium.nix

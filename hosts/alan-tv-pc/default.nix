@@ -12,6 +12,7 @@
     # Graphical and system-wide gaming support.
     ../../profiles/base.nix
     ../../profiles/desktop
+    ../../profiles/desktop/autologin.nix # Apps are launched on demand from Sway.
     ../../profiles/desktop/audio-controls.nix
     ../../profiles/desktop/bluetooth.nix
     ../../profiles/desktop/gaming.nix
