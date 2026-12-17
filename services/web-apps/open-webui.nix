@@ -7,7 +7,8 @@
 
 let
   inherit (import ../../network/site.nix) dnsZone;
-  inherit (import ../ai/model-endpoints.nix) proxyPort;
+  inherit (import ../ai/model-endpoints.nix) proxyPort embeddings;
+  modelApi = "http://alan-ai-server:${toString proxyPort}/v1";
   domain = "openwebui.${dnsZone}";
   port = 18080;
   search = config.services.searx;
@@ -35,9 +36,18 @@ in
 
       # LiteLLM presents every local model through one OpenAI-compatible API.
       ENABLE_OPENAI_API = "True";
-      OPENAI_API_BASE_URLS = "http://alan-ai-server:${toString proxyPort}/v1";
+      OPENAI_API_BASE_URLS = modelApi;
       OPENAI_API_KEYS = "none";
       ENABLE_OLLAMA_API = "False";
+
+      # Embed documents with the AI server's Qwen model instead of downloading a
+      # sentence-transformers model from Hugging Face when the service starts.
+      # Open WebUI saves these settings on first start; afterwards its admin
+      # panel (Settings > Documents) holds the effective values.
+      RAG_EMBEDDING_ENGINE = "openai";
+      RAG_EMBEDDING_MODEL = embeddings.id;
+      RAG_OPENAI_API_BASE_URL = modelApi;
+      RAG_OPENAI_API_KEY = "none";
 
       ENABLE_WEB_SEARCH = if search.enable then "True" else "False";
     }
