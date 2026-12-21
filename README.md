@@ -403,7 +403,7 @@ The current topology is hub-and-spoke:
 - Other hosts connect only to `alan-main-server`.
 - The hub forwards traffic between WireGuard peers.
 - Configured NixOS peers get the final hostnames and WireGuard addresses in `/etc/hosts`.
-- Only the WireGuard subnet is routed through the tunnel; ordinary internet traffic uses the host's current network.
+- By default, only the WireGuard subnets are routed through the tunnel. Clients can opt into routing internet traffic through the US hub.
 
 The addresses assigned in the inventory are virtual overlay addresses, not addresses from a home, office, or public LAN. A computer can move between physical networks without changing its WireGuard identity.
 
@@ -418,6 +418,24 @@ SSH still uses Buddia's authorized client key. To check which address the name r
 ### Phone and other external peers
 
 Generate the WireGuard keypair on the device and add only its public key and a unique tunnel address under `externalPeers` in `network/wireguard/inventory.nix`. Rebuild the hub to authorize the device. In the device's tunnel, set its own address with a `/32` prefix and DNS to the hub's tunnel address. Set the peer's public key, endpoint, and allowed subnet from the inventory, and use a 25-second persistent keepalive. The tunnel carries the private subnet and DNS, while regular internet traffic uses the device's current network.
+
+### US internet exit
+
+The main server enables `wireguard.exitNode.enable` and specifies its internet-facing interface. NixOS masquerades IPv4 and IPv6 traffic from WireGuard through that interface, so internet services see the home internet connection's public addresses.
+
+For a NixOS client, set `wireguard.fullTunnel.enable = true;` in its host configuration and rebuild. The client uses wg-quick's default-route handling, with AdGuard Home as its DNS server. Leave this option disabled for ordinary split-tunnel access.
+
+For the Fairphone, edit its WireGuard profile (or create a second profile using the same keys and addresses, with only one active at a time):
+
+- Interface addresses: `10.100.0.10/32, fdf4:c409:51c7::10/128`
+- DNS servers: `10.100.0.1`
+- Endpoint: `wireguard-mobile.fifefin.com:51820`
+- Allowed IPs: `0.0.0.0/0, ::/0`
+- Persistent keepalive: 25 seconds
+
+Other external devices use their own IPv4 and corresponding IPv6 address from the inventory. Keep both default routes to prevent IPv6 internet traffic from using the current local network. On Android, keep Private DNS and Chromium Secure DNS off to use AdGuard Home. To prevent traffic outside the VPN when it is disconnected, Android offers Always-on VPN and Block connections without VPN.
+
+Compare the US exit's public IPv4 and IPv6 addresses with the client's using `curl -4 https://api64.ipify.org` and `curl -6 https://api64.ipify.org`.
 
 The network hosting `alan-main-server` must forward these ports to the server:
 

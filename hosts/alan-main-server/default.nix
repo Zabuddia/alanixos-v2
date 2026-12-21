@@ -34,6 +34,12 @@ in
     ../../users/buddia/apps/vscodium.nix
   ];
 
+  # Offer a US internet exit to WireGuard clients that opt in.
+  wireguard.exitNode = {
+    enable = true;
+    externalInterface = "enp6s0";
+  };
+
   # OpenWrt sends home DNS queries to this reserved LAN address.
   services.adguardhome.settings.dns = {
     bind_hosts = [ lanAddress ];

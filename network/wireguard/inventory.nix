@@ -8,6 +8,11 @@ rec {
   # Virtual addresses are independent of every machine's physical LAN.
   prefixLength = 24;
   subnet = "10.100.0.0/${toString prefixLength}";
+  ipv6Prefix = "fdf4:c409:51c7";
+  ipv6Subnet = "${ipv6Prefix}::/64";
+  # Use the final IPv4 component as the stable IPv6 host identifier.
+  ipv6Address =
+    peer: "${ipv6Prefix}::${builtins.elemAt (builtins.match "10\\.100\\.0\\.([0-9]+)" peer.address) 0}";
 
   # OpenWrt resolves the standard endpoint to the hub's LAN address at home.
   endpointHost = "wireguard.${dnsZone}";

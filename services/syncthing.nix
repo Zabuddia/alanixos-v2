@@ -29,6 +29,8 @@ let
   isServer = hostname == "alan-main-server";
   peers = lib.filterAttrs (name: id: name != hostname && id != null) deviceIds;
   localFolders = lib.filterAttrs (_: paths: (paths.${hostname} or null) != null) folders;
+  tunnelService =
+    if config.wireguard.fullTunnel.enable then "wg-quick-wg0.service" else "wireguard-wg0.service";
 in
 {
   services.syncthing = {
@@ -80,8 +82,8 @@ in
 
   systemd.services.syncthing = {
     # Wait for the tunnel address before binding the sync listener.
-    requires = [ "wireguard-wg0.service" ];
-    after = [ "wireguard-wg0.service" ];
+    requires = [ tunnelService ];
+    after = [ tunnelService ];
     serviceConfig.UMask = "0007";
   };
 }
