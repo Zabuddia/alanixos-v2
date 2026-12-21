@@ -79,8 +79,9 @@ lib.mapAttrs' (
       # Imports append domains in arbitrary order. Compare their sorted values
       # to catch missing, extra, or duplicate DDNS entries.
       &&
-        lib.sort builtins.lessThan (webDomains ++ protocolDomains) == lib.sort builtins.lessThan ddnsDomains
-    ) "DDNS must match the configured public web and protocol hostnames.";
+        lib.sort builtins.lessThan ([ "*.${dnsZone}" ] ++ webDomains ++ protocolDomains)
+        == lib.sort builtins.lessThan ddnsDomains
+    ) "DDNS must cover the wildcard and configured public web and protocol hostnames.";
     pkgs.runCommand "public-web-routes" { } "touch $out";
 
   # Check the expected keys and ciphertext markers without using an age key.

@@ -417,7 +417,7 @@ Tor keeps the onion identity under `/var/lib/tor/onion/sshd`. Preserve that priv
 
 ### Public DNS and DDNS
 
-`services/ddns.nix` runs only on `alan-main-server`. The native Cloudflare DDNS service checks the public IPv4 address at startup and every five minutes. It creates or updates A records for WireGuard, mail, XMPP, and the public web apps. The SOPS-managed Cloudflare token needs zone read and DNS write permissions. New records are DNS-only. Verify that existing WireGuard, SMTP, and XMPP endpoints are DNS-only in Cloudflare. AAAA, MX, TXT, and SRV records are outside DDNS management. Check updates with `journalctl -u cloudflare-ddns.service`.
+`services/ddns.nix` runs only on `alan-main-server`. The native Cloudflare DDNS service checks the public IPv4 address at startup and every five minutes. It creates or updates A records for WireGuard, mail, XMPP, the public web apps, and a wildcard for the configured DNS zone. The wildcard lets future web hostnames resolve before Caddy requests their HTTPS certificates. Caddy serves only its configured hostnames. The SOPS-managed Cloudflare token needs zone read and DNS write permissions. New records are DNS-only. Verify that existing WireGuard, SMTP, and XMPP endpoints are DNS-only in Cloudflare. AAAA, MX, TXT, and SRV records are outside DDNS management. Check updates with `journalctl -u cloudflare-ddns.service`.
 
 ### AdGuard Home
 

@@ -1,6 +1,7 @@
 { config, ... }:
 
 let
+  inherit (import ../network/site.nix) dnsZone;
   # The WireGuard inventory owns the public endpoint so DDNS cannot drift from it.
   inventory = import ../network/wireguard/inventory.nix;
 in
@@ -19,8 +20,8 @@ in
   services.cloudflare-ddns = {
     enable = true;
     credentialsFile = config.sops.templates.cloudflare-ddns.path;
-    # Track the same public IPv4 for both WireGuard hostnames when the WAN IP changes.
-    domains = inventory.endpointHosts ++ builtins.attrNames config.services.caddy.virtualHosts;
+    # Resolve future web hostnames before Caddy requests their certificates.
+    domains = [ "*.${dnsZone}" ] ++ inventory.endpointHosts ++ builtins.attrNames config.services.caddy.virtualHosts;
     provider.ipv6 = "none"; # Leave AAAA records outside DDNS management.
     # WireGuard, SMTP, XMPP, and TURN require DNS-only records.
     # The updater preserves the proxy setting on existing records when possible.
