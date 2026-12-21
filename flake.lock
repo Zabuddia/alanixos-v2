@@ -7,11 +7,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797813152,
-        "narHash": "sha256-fU5w232VsMcDEixzF0dx8CZoPaH8XwmAmOrnPqGRooQ=",
+        "lastModified": 1797813254,
+        "narHash": "sha256-ZPayAGQaADbIL74qzkaluHnLnB8Ltd3PHV4NLTHWf7Y=",
         "owner": "Zabuddia",
         "repo": "alanix-sports",
-        "rev": "2ced2fdf0f17da221940dd0fa064271be7a691d1",
+        "rev": "f4f146c1e5e9e0ba03c44cd2e1bb0b3f6f8085dc",
         "type": "github"
       },
       "original": {
