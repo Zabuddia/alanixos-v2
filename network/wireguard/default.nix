@@ -124,6 +124,14 @@ in
       allowedUDPPorts = lib.optionals isHub [ inventory.port ];
       # Full-tunnel policy routing is asymmetric for the encrypted endpoint.
       checkReversePath = lib.mkIf fullTunnel "loose";
+      # A tunnel source address is trusted only on the encrypted interface.
+      # Loopback remains trusted for services running on the hub itself.
+      extraCommands = lib.mkIf isHub ''
+        iptables -w -I nixos-fw 1 ! -i wg0 -s ${inventory.subnet} -j DROP
+        iptables -w -I nixos-fw 1 -i lo -j nixos-fw-accept
+        ip6tables -w -I nixos-fw 1 ! -i wg0 -s ${inventory.ipv6Subnet} -j DROP
+        ip6tables -w -I nixos-fw 1 -i lo -j nixos-fw-accept
+      '';
     };
 
     # The hub must forward packets from one WireGuard peer to another.

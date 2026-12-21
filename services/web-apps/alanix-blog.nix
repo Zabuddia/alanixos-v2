@@ -3,8 +3,8 @@
 let
   inherit (import ../../network/site.nix) dnsZone;
   inventory = import ../../network/wireguard/inventory.nix;
+  hub = inventory.peers.${inventory.hub};
   domain = "blog.${dnsZone}";
-  adminDomain = "blog-admin.${dnsZone}";
   port = 8586;
 in
 {
@@ -15,38 +15,32 @@ in
     host = "127.0.0.1";
     inherit port;
     publicHost = domain;
-    adminHost = adminDomain;
+    proxyAdmin = true;
   };
+
+  # Only tunnel clients and the hub itself resolve the blog to the private address.
+  services.adguardhome.settings.user_rules = [
+    "||${domain}^$client=${inventory.subnet}|127.0.0.0/8,dnsrewrite=NOERROR;A;${hub.address}"
+  ];
 
   services.caddy.virtualHosts.${domain} = {
     logFormat = null;
     extraConfig = ''
-      reverse_proxy 127.0.0.1:${toString port} {
-        header_up Host ${domain}
+      @wireguard {
+        remote_ip ${inventory.subnet} ${inventory.ipv6Subnet}
+        expression {http.request.local.host} in ['${hub.address}', '${inventory.ipv6Address hub}']
       }
-    '';
-  };
-
-  # Use the private tunnel address for the editor when clients use AdGuard DNS.
-  services.adguardhome.settings.filtering.rewrites = [
-    {
-      domain = adminDomain;
-      answer = inventory.peers.${inventory.hub}.address;
-      enabled = true;
-    }
-  ];
-
-  services.caddy.virtualHosts.${adminDomain} = {
-    logFormat = null;
-    extraConfig = ''
-      @wireguard remote_ip ${inventory.subnet} ${inventory.ipv6Subnet}
       handle @wireguard {
         reverse_proxy 127.0.0.1:${toString port} {
-          header_up Host ${adminDomain}
+          header_up Host ${domain}
+          header_up X-Alanix-Admin 1
         }
       }
       handle {
-        respond "Connect through WireGuard to access the journal editor." 403
+        reverse_proxy 127.0.0.1:${toString port} {
+          header_up Host ${domain}
+          header_up -X-Alanix-Admin
+        }
       }
     '';
   };
