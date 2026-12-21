@@ -74,7 +74,7 @@ rec {
       publicKey = "j6NlK6or2OwLvFfUzZ8Om58MzxPO6JP/LJGJpL3YAn4=";
     };
     alan-pikvm = {
-      address = "10.100.0.11";
+      address = "10.100.0.15";
       publicKey = "FAt/Xq07gsRxMzHRpVhB68k9afj973gmm93tOaaWjEw=";
     };
   };
