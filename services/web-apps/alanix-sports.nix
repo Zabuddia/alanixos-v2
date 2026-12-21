@@ -1,20 +1,22 @@
 { inputs, ... }:
 
 let
-  inherit (import ../../network/wireguard/inventory.nix) nixosPeers hub;
+  inherit (import ../../network/site.nix) dnsZone;
+  domain = "sports.${dnsZone}";
+  port = 8585;
 in
 {
   imports = [ inputs.alanix-sports.nixosModules.default ];
 
-  # The WireGuard listener is private and needs no public Caddy route or firewall port.
+  # Caddy provides the public HTTPS entry point for the sports frontend.
   services.alanix-sports = {
     enable = true;
-    host = nixosPeers.${hub}.address;
-    port = 8585;
+    host = "127.0.0.1";
+    inherit port;
   };
 
-  systemd.services.alanix-sports = {
-    after = [ "wireguard-wg0.service" ];
-    requires = [ "wireguard-wg0.service" ];
+  services.caddy.virtualHosts.${domain} = {
+    logFormat = null;
+    extraConfig = "reverse_proxy 127.0.0.1:${toString port}";
   };
 }

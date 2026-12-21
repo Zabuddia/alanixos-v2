@@ -119,6 +119,7 @@ Every application listens only on loopback. Its backend port is therefore unavai
 
 | Application | Purpose | Public URL |
 | --- | --- | --- |
+| Alanix Sports | Sports scores, schedules, and game statistics | `https://sports.fifefin.com` |
 | Audiobookshelf | Audiobooks and podcasts | `https://audiobookshelf.fifefin.com` |
 | dufs | Personal files over the web and WebDAV | `https://dufs.fifefin.com` |
 | Forgejo | Git repository hosting | `https://forgejo.fifefin.com` |
