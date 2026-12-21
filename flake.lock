@@ -7,11 +7,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797895801,
-        "narHash": "sha256-kQffJFk2KCXVRDPpSOiQes0ZZPq08+G5xGe7xxRxC9g=",
+        "lastModified": 1797896547,
+        "narHash": "sha256-SHBDzMzeSOb2uhTkbLv0ZEBe34Iaje+b60B3JZYrv2o=",
         "owner": "Zabuddia",
         "repo": "alanix-blog",
-        "rev": "eff896ad97ce5b17b05d4f3cc58c3d947952ede7",
+        "rev": "e35633b564e7d917e6b43c329ed834770c47e003",
         "type": "github"
       },
       "original": {
