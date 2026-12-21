@@ -1,4 +1,4 @@
-{ pkgs-unstable, ... }:
+{ config, pkgs-unstable, ... }:
 
 let
   inherit (import ../../network/site.nix) dnsZone;
@@ -16,9 +16,14 @@ in
     host = "127.0.0.1";
     inherit port;
     openFirewall = false;
-    # Photos live on the bulk disk with the other media; storage.nix creates it.
+    # Photos live on the bulk disk with the other media.
     mediaLocation = "/srv/bulk/immich";
   };
+
+  bulkStorage.directoryRules = [
+    "d ${config.services.immich.mediaLocation} 0700 ${config.services.immich.user} ${config.services.immich.group} - -"
+  ];
+  bulkStorage.consumers = [ "immich-server.service" ];
 
   services.caddy.virtualHosts.${domain} = {
     logFormat = null; # Do not record private asset paths or authentication URLs.

@@ -41,6 +41,9 @@ in
   users.users.dufs.extraGroups = [ "users" ];
   systemd.services.dufs.serviceConfig.UMask = lib.mkForce "0007"; # The module defaults to private 0077.
 
+  bulkStorage.directoryRules = [ "d ${root} 2770 buddia users - -" ];
+  bulkStorage.consumers = [ "dufs.service" ];
+
   services.caddy.virtualHosts.${domain} = {
     logFormat = null; # File names and paths should not be retained in access logs.
     extraConfig = "reverse_proxy 127.0.0.1:${toString port}";

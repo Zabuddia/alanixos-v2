@@ -4,6 +4,7 @@
     # Machine hardware and private network membership.
     ./hardware-configuration.nix
     ./storage.nix
+    ./backups.nix
     ../../network/wireguard
 
     # Basic graphical system and user session for administration.

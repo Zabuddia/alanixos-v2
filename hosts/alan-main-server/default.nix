@@ -8,6 +8,7 @@ in
     # Machine hardware and private network membership.
     ./hardware-configuration.nix
     ./storage.nix
+    ./backups.nix
     ../../network/wireguard
 
     # Sway runs on a virtual display so remote administration needs no monitor.

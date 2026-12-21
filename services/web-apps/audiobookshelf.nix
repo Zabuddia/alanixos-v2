@@ -21,6 +21,8 @@ in
   # Media under Buddia's shared tree is group-readable by media services.
   users.users.${config.services.audiobookshelf.user}.extraGroups = [ "users" ];
 
+  bulkStorage.consumers = [ "audiobookshelf.service" ];
+
   services.caddy.virtualHosts.${domain} = {
     logFormat = null; # Do not record request URLs that may contain credentials.
     extraConfig = "reverse_proxy 127.0.0.1:${toString port}";

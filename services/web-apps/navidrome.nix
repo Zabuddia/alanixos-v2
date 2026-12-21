@@ -28,6 +28,8 @@ in
   # The service needs read access to Buddia's shared music directory.
   users.users.${config.services.navidrome.user}.extraGroups = [ "users" ];
 
+  bulkStorage.consumers = [ "navidrome.service" ];
+
   services.caddy.virtualHosts.${domain} = {
     logFormat = null; # Subsonic clients may include credentials in request URLs.
     extraConfig = "reverse_proxy 127.0.0.1:${toString port}";

@@ -83,7 +83,14 @@ in
   systemd.services.syncthing = {
     # Wait for the tunnel address before binding the sync listener.
     requires = [ tunnelService ];
-    after = [ tunnelService ];
+    after = [ tunnelService ] ++ lib.optional isServer "srv-bulk.mount";
+    bindsTo = lib.optional isServer "srv-bulk.mount";
     serviceConfig.UMask = "0007";
   };
+}
+// lib.optionalAttrs isServer {
+  bulkStorage.directoryRules = [
+    "d ${config.services.syncthing.settings.folders.dufs.versioning.fsPath} 0700 ${config.services.syncthing.user} ${config.services.syncthing.group} - -"
+  ];
+  bulkStorage.consumers = [ "syncthing.service" ];
 }

@@ -66,6 +66,12 @@ in
   # once in the web interface (see README). Media is read from /srv/bulk/media.
   users.users.${config.services.jellyfin.user}.extraGroups = [ "users" ];
 
+  bulkStorage.directoryRules = [
+    "d /srv/bulk/jellyfin 0750 ${config.services.jellyfin.user} ${config.services.jellyfin.group} - -"
+    "d /srv/bulk/jellyfin/recordings 0750 ${config.services.jellyfin.user} ${config.services.jellyfin.group} - -"
+  ];
+  bulkStorage.consumers = [ "jellyfin.service" ];
+
   # Copy rather than symlink the store file because Jellyfin expects its config
   # directory to be writable. This runs before every Jellyfin service start.
   systemd.services.jellyfin-network-config = {

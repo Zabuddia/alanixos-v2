@@ -167,7 +167,43 @@ To add a device or folder:
 
 The Syncthing UI listens on `127.0.0.1:8384` on each host. To inspect the server's UI from the laptop, run `ssh -N -L 8385:127.0.0.1:8384 alan-main-server` and open `http://127.0.0.1:8385`.
 
-`alan-backup-server` mounts its data disk at `/srv/bulk` by stable hardware ID. The mount is optional at boot, so the OS can start with the data disk disconnected. Scheduled backups are deferred.
+All three storage servers use `/srv/bulk/media` for their local media libraries. Incoming backup destinations use `/srv/bulk/backups/<source-host>`. Each host's `storage.nix` declares its physical disk and shared directories. Services contribute their own directory rules and startup dependencies through `bulkStorage.directoryRules` and `bulkStorage.consumers`. The shared `profiles/bulk-storage.nix` module runs those rules on the mounted disk before dependent services start. Each bulk mount is optional at boot.
+
+### Storage server backups
+
+`services/backups/inventory.nix` defines the backup peers and schedules. `alan-main-server` sends encrypted Restic snapshots to `alan-backup-server` and `randy-main-server` nightly over the existing SSH connection through WireGuard. The incoming repositories live at `/srv/bulk/backups/alan-main-server/restic`. The shared backup module includes `/etc`, `/home`, `/root` and `/var/lib` on the system disk. Hosts select additional data and exclusions in their backup modules. PostgreSQL is dumped through the native NixOS backup service, and active SQLite databases are copied through SQLite's online backup API. Personal files, Immich originals, mail, system identity files and persistent application state are included. The raw disc-rip archives are excluded.
+
+Restic retains every snapshot from the last 14 days, eight weekly snapshots and twelve monthly snapshots. On Sundays each receiving server checks its local repository and reads a sample of the stored data. Both repositories use the randomly generated source password in `secrets/backups/alan-main-server.yaml`, encrypted with SOPS for the storage hosts and administrator. Keep an authorized age identity and the encrypted configuration available independently of the servers. The SFTP transport uses the existing trusted SSH accounts, which can alter remote repositories.
+
+The finished media library is managed on `alan-main-server`. Weekly rsync jobs mirror `/srv/bulk/media` to Alan backup and Randy main. The same jobs copy the ROM library to Alan backup's `/srv/bulk/games/roms` and Randy's `/srv/bulk/backups/alan-main-server/roms`. Files replaced or removed by the mirror are saved under the source's `media-versions` backup directory. Review that history and available disk space periodically.
+
+Before the first deployment, make sure all wanted media is in the authoritative library. Verify and discard redundant files with old names before running the mirror for the first time, so the initial media history does not accumulate those duplicates. Inspect a dry run of the proposed media changes from Alan main against each receiver:
+
+```sh
+rsync -an --delete --itemize-changes /srv/bulk/media/ alan-backup-server:/srv/bulk/media/
+rsync -an --delete --itemize-changes /srv/bulk/media/ randy-main-server:/srv/bulk/media/
+```
+
+Apply the configuration on all three servers before starting backups. Trigger and verify the first backups in sequence to spread the initial disk and network load. For example, on Alan main:
+
+```sh
+sudo systemctl start --no-block restic-backups-to-alan-backup-server.service
+sudo journalctl -fu restic-backups-to-alan-backup-server.service
+sudo restic-to-alan-backup-server snapshots
+```
+
+From Alan backup, inspect the local repository and restore a file to a scratch directory:
+
+```sh
+sudo restic-from-alan-main-server snapshots
+sudo systemctl start restic-backups-from-alan-main-server.service
+sudo restic-from-alan-main-server restore latest --target /var/tmp/alan-main-restore \
+  --include /var/backup/postgresql/all.sql
+```
+
+To recover a service, deploy its NixOS configuration on a recovery target, stop the affected service, and restore the relevant persistent files with their original ownership. Restore the PostgreSQL SQL dump into an isolated PostgreSQL instance with the required extensions. SQLite snapshots are stored under `/run/restic-backups-to-<destination>/sqlite/` in the backup tree, followed by each database's original absolute path. Restore those files onto the stopped service's database paths and remove stale SQLite journal files before starting it. Restore Immich's storage and its database from the same snapshot. Test each recovery before relying on it.
+
+Use `systemctl list-timers --all` and `systemctl --failed` to check scheduled jobs. To add another storage server, enroll its SSH identity and host key, add its backup routes to the backup inventory, include it in the intended SOPS recipient rules, and provide its own encrypted repository password and host backup module.
 
 ### Mail and Roundcube
 

@@ -1,7 +1,16 @@
 # The first recipient is the administrator key used to edit every secret.
 # The second, when present, is the target host's runtime key. This prevents one
 # compromised machine from decrypting another machine's WireGuard private key.
+# Backup repository passwords are shared only among the three storage hosts
+# and administrator so each receiver can verify and restore its own copies.
 creation_rules:
+  - path_regex: ^secrets/backups/alan-main-server\.yaml$
+    age:
+      - age16ca65fwnny3tjk890qvpmq5hu933auwzfjhzrupz50muynh7wc6q8z9n2c
+      - age1fmjf2c6alaquxg558rgmrukswvfelxpq4jrr6tc8kvpe7xg07ulsa4tu7p
+      - age15dpyxhmqtehzkhatfg65yh7nwslhtdmnyz4yrrtkj2y9mdzrjdfqj9kuq5
+      - age1xgpfqft6xks6qh0r29lqh2pmau6mhklqd5q8ylynmlevmemss4qsfs8tnv
+
   - path_regex: ^secrets/hosts/alan-main-server\.yaml$
     age:
       - age16ca65fwnny3tjk890qvpmq5hu933auwzfjhzrupz50muynh7wc6q8z9n2c

@@ -73,6 +73,10 @@ rec {
       address = "10.100.0.10";
       publicKey = "j6NlK6or2OwLvFfUzZ8Om58MzxPO6JP/LJGJpL3YAn4=";
     };
+    alan-pikvm = {
+      address = "10.100.0.11";
+      publicKey = "FAt/Xq07gsRxMzHRpVhB68k9afj973gmm93tOaaWjEw=";
+    };
   };
 
   # The hub uses both sets. Only NixOS peers have matching flake outputs.
