@@ -32,12 +32,19 @@ in
       }
       handle @wireguard {
         reverse_proxy 127.0.0.1:${toString port} {
+          transport http {
+            # Uvicorn closes idle connections after five seconds.
+            keepalive 4s
+          }
           header_up Host ${domain}
           header_up X-Alanix-Admin 1
         }
       }
       handle {
         reverse_proxy 127.0.0.1:${toString port} {
+          transport http {
+            keepalive 4s
+          }
           header_up Host ${domain}
           header_up -X-Alanix-Admin
         }
