@@ -8,6 +8,11 @@
     # releases from unstable while the operating system remains on stable.
     nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixos-unstable";
 
+    alanix-sports = {
+      url = "github:Zabuddia/alanix-sports";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     # Declaratively manages Buddia's home-directory applications and settings.
     home-manager = {
       url = "github:nix-community/home-manager/release-26.11";
