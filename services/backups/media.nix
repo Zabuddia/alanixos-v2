@@ -25,7 +25,12 @@ in
         "network-online.target"
       ];
       wants = [ "network-online.target" ];
-      unitConfig.AssertPathIsMountPoint = "/srv/bulk";
+      unitConfig = {
+        AssertPathIsMountPoint = "/srv/bulk";
+        # Retry a temporary connection failure without retrying indefinitely.
+        StartLimitIntervalSec = "1h";
+        StartLimitBurst = 3;
+      };
       path = [
         pkgs.rsync
         pkgs.openssh
@@ -40,6 +45,8 @@ in
         Nice = 10;
         IOSchedulingClass = "best-effort";
         IOSchedulingPriority = 7;
+        Restart = "on-failure";
+        RestartSec = "5min";
       };
 
       # Reuse existing copies by their modification time and size. The default
@@ -60,11 +67,12 @@ in
           --omit-dir-times
           --backup
           --delete-delay
+          --timeout=180
           --partial-dir=.rsync-partial
           --exclude=.rsync-partial/
           --exclude=.stfolder/
           --exclude=.stversions/
-          -e 'ssh -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=20'
+          -e 'ssh -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=20 -o ServerAliveInterval=30 -o ServerAliveCountMax=3'
           --rsync-path='cd /srv/bulk && mountpoint -q . && exec rsync'
         )
 

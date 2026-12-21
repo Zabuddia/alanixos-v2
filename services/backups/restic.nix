@@ -22,7 +22,7 @@ let
   # as root to read private data, while the SSH transport runs as Buddia.
   sshCommand =
     destination:
-    "${pkgs.util-linux}/bin/runuser -u buddia -- ${config.programs.ssh.package}/bin/ssh -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=20 ${destination} bulk-sftp";
+    "${pkgs.util-linux}/bin/runuser -u buddia -- ${config.programs.ssh.package}/bin/ssh -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=20 -o ServerAliveInterval=30 -o ServerAliveCountMax=3 ${destination} bulk-sftp";
 
   # SQLite's online backup API creates consistent copies of running databases.
   # The temporary copies retain their original ownership and mode and are
@@ -202,11 +202,19 @@ in
           bindsTo = [ "srv-bulk.mount" ];
           after = [ "srv-bulk.mount" ] ++ lib.optional postgres "postgresqlBackup.service";
           requires = lib.optional postgres "postgresqlBackup.service";
-          unitConfig.AssertPathIsMountPoint = "/srv/bulk";
+          unitConfig = {
+            AssertPathIsMountPoint = "/srv/bulk";
+            # A temporary VPN outage can interrupt the first upload. Bound
+            # retries so a persistent error remains visible to the administrator.
+            StartLimitIntervalSec = "1h";
+            StartLimitBurst = 3;
+          };
           serviceConfig = {
             Nice = 10;
             IOSchedulingClass = "best-effort";
             IOSchedulingPriority = 7;
+            Restart = "on-failure";
+            RestartSec = "5min";
           };
         }
       ) outgoingJobs
