@@ -1,5 +1,25 @@
 {
   "nodes": {
+    "alanix-blog": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797893592,
+        "narHash": "sha256-e499lySHF050oB2aXwVOLmK/vdzS3j2OoZyua3BeE5Q=",
+        "owner": "Zabuddia",
+        "repo": "alanix-blog",
+        "rev": "7a8d3860331053c57f0d21828880d3b1cb3b8295",
+        "type": "github"
+      },
+      "original": {
+        "owner": "Zabuddia",
+        "repo": "alanix-blog",
+        "type": "github"
+      }
+    },
     "alanix-sports": {
       "inputs": {
         "nixpkgs": [
@@ -256,6 +276,7 @@
     },
     "root": {
       "inputs": {
+        "alanix-blog": "alanix-blog",
         "alanix-sports": "alanix-sports",
         "home-manager": "home-manager",
         "nix-bitcoin": "nix-bitcoin",

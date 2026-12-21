@@ -8,6 +8,11 @@
     # releases from unstable while the operating system remains on stable.
     nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixos-unstable";
 
+    alanix-blog = {
+      url = "github:Zabuddia/alanix-blog";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     alanix-sports = {
       url = "github:Zabuddia/alanix-sports";
       inputs.nixpkgs.follows = "nixpkgs";

@@ -1,6 +1,7 @@
 {
   # The application modules declare their own backends and public routes.
   imports = [
+    ./alanix-blog.nix
     ./alanix-sports.nix
     ./audiobookshelf.nix
     ./dufs.nix

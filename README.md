@@ -119,6 +119,7 @@ Every application listens only on loopback. Its backend port is therefore unavai
 
 | Application | Purpose | Public URL |
 | --- | --- | --- |
+| Alanix Blog | Published photo journal | `https://blog.fifefin.com` |
 | Alanix Sports | Sports scores, schedules, and game statistics | `https://sports.fifefin.com` |
 | Audiobookshelf | Audiobooks and podcasts | `https://audiobookshelf.fifefin.com` |
 | dufs | Personal files over the web and WebDAV | `https://dufs.fifefin.com` |
@@ -135,6 +136,8 @@ Every application listens only on loopback. Its backend port is therefore unavai
 | Vaultwarden | Bitwarden-compatible password manager | `https://vaultwarden.fifefin.com` |
 
 Each application module owns its hostname, local port, and Caddy route. `services/ddns.nix` takes the web hostnames directly from Caddy and merges them with the DNS entries supplied by the WireGuard, mail, and XMPP modules. `services/web-apps/reverse-proxy.nix` contains shared Caddy settings and firewall ports. Per-request access logs are disabled because applications such as Jellyfin can place authentication tokens in request URLs. Caddy's operational service messages remain in the journal.
+
+Alanix Blog serves published memories through Caddy. Drafts and editing are available locally on port 8586, including via an SSH tunnel (`ssh -L 8586:127.0.0.1:8586 alan-main-server`). The journal stores Markdown and media under `/var/lib/alanix-blog`.
 
 Open WebUI uses LiteLLM on `alan-ai-server` and SearXNG on the same main server. Immich uses its NixOS-managed local PostgreSQL, Redis, and machine-learning services. Invidious uses its NixOS-managed local PostgreSQL database.
 
