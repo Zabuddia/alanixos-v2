@@ -12,6 +12,7 @@
     "/srv/bulk/dufs"
     "/srv/bulk/syncthing-versions/dufs"
     "/srv/bulk/immich"
+    "/srv/bulk/alanix-blog"
     "/srv/bulk/jellyfin/recordings"
   ];
 
