@@ -13,6 +13,8 @@
     ../../profiles/desktop/audio-controls.nix
     ../../users/buddia.nix
     ../../users/buddia/desktop.nix
+    ../../users/buddia/apps/chromium.nix
+    ../../users/buddia/apps/vscodium.nix
   ];
 
   # The persistent host key path keeps the SSH fingerprint stable across rebuilds.
@@ -23,7 +25,7 @@
     }
   ];
 
-  time.timeZone = "America/Denver";
+  time.timeZone = "America/New_York";
   swapDevices = [
     {
       device = "/swapfile";
