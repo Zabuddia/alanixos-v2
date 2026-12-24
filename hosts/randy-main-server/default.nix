@@ -39,6 +39,6 @@
       size = 8192;
     }
   ];
-  # On-disk service data uses the NixOS 25.11 compatibility defaults.
-  system.stateVersion = "25.11";
+  # State defaults for the clean NixOS 26.11 installation.
+  system.stateVersion = "26.11";
 }
