@@ -1,3 +1,4 @@
+{ receiverName }:
 { lib, pkgs, ... }:
 
 let
@@ -37,10 +38,7 @@ in
   };
 
   home-manager.users.buddia = {
-    home.packages = [
-      pkgs.antimicrox
-      pkgs.libcec # cec-client for checking the Pulse-Eight HDMI-CEC adapter.
-    ];
+    home.packages = [ pkgs.antimicrox ];
     # AntiMicroX emits the Sway shortcuts through its virtual keyboard.
     # Physical keyboards use the same bindings. Key repeat is disabled.
     wayland.windowManager.sway.extraConfig = ''
@@ -133,7 +131,7 @@ in
     ];
     serviceConfig = {
       # Use XWayland to avoid waylandsink's shared-memory stride errors.
-      ExecStart = "${lib.getExe pkgs.uxplay} -n 'Alan TV' -nh -p 7000 -avdec -vs ximagesink -as pulsesink -fs";
+      ExecStart = "${lib.getExe pkgs.uxplay} -n ${lib.escapeShellArg receiverName} -nh -p 7000 -avdec -vs ximagesink -as pulsesink -fs";
       Restart = "on-failure";
       RestartSec = 2;
     };
