@@ -25,7 +25,7 @@ NixOS configurations for Alan's computers.
 | `alan-backup-server` | Backup and disc-ingest server | Administration desktop, bulk disk mount, and disc tools |
 | `alan-tv-pc` | Alan's living-room computer | Automatic desktop login, controller shortcuts, AirPlay, media, disc tools, gaming, and Sunshine |
 | `randy-main-server` | Randy's primary server | Administration desktop |
-| `randy-tv-pc` | Randy's living-room computer | Media, gaming and Sunshine |
+| `randy-tv-pc` | Randy's living-room computer | Automatic desktop login, controller shortcuts, AirPlay, TVHeadend, gaming, and Sunshine |
 
 ### Fresh installation
 
@@ -357,15 +357,18 @@ Connect your VNC client to the host's WireGuard address on TCP port `5900`. For 
 
 ### TV desktop
 
-`alan-tv-pc` automatically signs Buddia into an empty Sway desktop. The 8BitDo Ultimate 2 uses the TV's Xbox-style AntiMicroX profile. The left stick moves the pointer, A and B click, X opens Dolphin, Y opens Steam Big Picture, and the left and right triggers open RetroArch and Kodi. Hold the right bumper for precision pointer movement and use X or Y to open Ryubing or Heroic. Push the left stick to toggle the on-screen keyboard, or the right stick to open the launcher. A physical keyboard can also launch Kodi with Super+Ctrl+O and Steam Big Picture with Super+Ctrl+G. Desktop controller mappings pause when a fullscreen window or a recognized media or game app has focus.
+Both TV PCs sign Buddia into an empty Sway desktop. The shared TV profile includes Ungoogled Chromium and VSCodium.
 
-Kodi uses its native joystick add-on and a preconfigured button map for the 8BitDo Ultimate 2 in Xbox mode. Kodi leaves HDMI-CEC disabled. The Pulse-Eight adapter remains available to `cec-client`. UxPlay advertises the AirPlay receiver as `Alan TV` on the local network.
+The 8BitDo Ultimate 2 uses the TV's Xbox-style AntiMicroX profile. The left stick moves the pointer, A and B click, X opens Dolphin, Y opens Steam Big Picture, and the left and right triggers open RetroArch and Kodi. Hold the right bumper for precision pointer movement and use X or Y to open Ryubing or Heroic. Push the left stick to toggle the on-screen keyboard, or the right stick to open the launcher. A physical keyboard can also launch Kodi with Super+Ctrl+O and Steam Big Picture with Super+Ctrl+G. Desktop controller mappings pause when a fullscreen window or a recognized media or game app has focus.
 
-Sound goes to the TV over HDMI. WirePlumber disables the motherboard's onboard audio, which has nothing connected, so HDMI is always the default output. Keyboard and remote volume keys change the system volume in every app.
+Kodi uses its native joystick add-on and a preconfigured button map for the 8BitDo Ultimate 2 in Xbox mode. UxPlay advertises each receiver as `Alan TV` or `Randy TV` on the local network.
+
+On `alan-tv-pc`, Kodi leaves HDMI-CEC disabled so `cec-client` can use the Pulse-Eight adapter. Sound goes to the TV over HDMI. WirePlumber disables the motherboard's onboard audio, which has nothing connected, so HDMI is always the default output. Keyboard and remote volume keys change the system volume in every app.
 
 Kodi's add-ons are installed through Nix:
 
-- **HDHomeRun** (`pvr.hdhomerun`) finds the tuner on the LAN by itself and provides Live TV with SiliconDust's guide. It needs no settings. Discovery replies from the tuner at `192.168.10.105` are allowed through the firewall, so keep that address reserved on the router.
+- On `randy-tv-pc`, **TVHeadend** (`pvr.hts`) connects to the local TVHeadend container on `127.0.0.1`. The container starts when the Hauppauge tuner appears and keeps its channel configuration in `/var/lib/tvheadend`.
+- On `alan-tv-pc`, **HDHomeRun** (`pvr.hdhomerun`) finds the tuner on the LAN by itself and provides Live TV with SiliconDust's guide. It needs no settings. Discovery replies from the tuner at `192.168.10.105` are allowed through the firewall, so keep that address reserved on the router.
 - **Invidious** defaults to `https://invidious.fifefin.com` instead of a random public instance. The add-on has no account sign-in, so it browses and plays without an account.
 - **Jellyfin** needs a one-time sign-in. Open the add-on, enter the server `https://jellyfin.fifefin.com`, sign in as `buddia`, and choose which libraries to sync. The add-on keeps its server and login in its own data, outside Nix.
 

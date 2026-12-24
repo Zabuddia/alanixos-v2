@@ -1,7 +1,8 @@
 { receiverName, liveTvAddon }:
 {
   imports = [
-    (import ./appliance.nix { inherit receiverName; })
+    (import ./airplay.nix { inherit receiverName; })
+    ./controller.nix
     (import ./kodi.nix { inherit liveTvAddon; })
     ../../network/wireguard
     ../../profiles/base.nix
@@ -12,6 +13,8 @@
     ../../profiles/desktop/gaming.nix
     ../../services/sunshine.nix
     ../../users/buddia.nix
+    ../../users/buddia/apps/chromium.nix
+    ../../users/buddia/apps/vscodium.nix
     ../../users/buddia/desktop.nix
     ../../users/buddia/gaming.nix
     ../../users/buddia/media.nix

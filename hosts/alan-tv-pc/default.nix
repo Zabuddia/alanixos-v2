@@ -10,8 +10,6 @@
     ./kodi.nix
     ./media-control.nix
 
-    ../../users/buddia/apps/chromium.nix
-    ../../users/buddia/apps/vscodium.nix
     ../../users/buddia/disc.nix
   ];
 

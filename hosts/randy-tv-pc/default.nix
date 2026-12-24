@@ -1,4 +1,5 @@
 {
+  # Living-room PC with a local Hauppauge tuner for live television.
   imports = [
     ./hardware-configuration.nix
     (import ../../profiles/tv {

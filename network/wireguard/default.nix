@@ -83,6 +83,9 @@ in
     networking.wireguard.interfaces.wg0 = lib.mkIf (!fullTunnel) (
       {
         ips = addresses;
+        # NetworkManager can report online before Wi-Fi and DNS are ready.
+        # Retry failed lookups and follow changes to the hub's public IP.
+        dynamicEndpointRefreshSeconds = lib.mkIf (!isHub) 30;
         privateKeyFile = config.sops.secrets.private-key.path;
         peers =
           if isHub then
