@@ -20,7 +20,7 @@ let
     alan-main-server = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIH37d9OC/kulbr34YMj/TTyCPIhn6xAg6KBL12SXJ8XY buddia@alan-main-server";
     alan-tv-pc = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFzJTq6W8/IC0PByoQ/xGY6opYVvxGzmgdHJYUzuQnQr buddia@alan-tv-pc";
     randy-main-server = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHgUa/J8wjxIkjozFnTWzF+EZtDgUcmHd17dfdCNQNdn buddia@randy-main-server";
-    randy-tv-pc = null;
+    randy-tv-pc = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFKUd/fukvg9g6ddgY+vivJnbc8Mi/71sIWBhqK5KBN3 buddia@randy-tv-pc";
   };
 in
 
