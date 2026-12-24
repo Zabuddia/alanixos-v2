@@ -254,20 +254,22 @@ sudo systemd-run --wait --pipe \
 
 ### AI stack
 
-`services/ai/` contains the complete AI stack and is imported only by `alan-ai-server`:
+`alan-ai-server` imports the complete AI stack from `services/ai/`:
 
-- `models.nix` runs the local models and LiteLLM. `model-endpoints.nix` holds the API names, ports, and advertised context limits shared by the model servers and clients.
+- `models.nix` runs the local models and LiteLLM. `model-endpoints.nix` holds the API names, ports, and advertised context limits shared by the model servers and clients. `reasoning-models.nix` selects Jarvis's reasoning model and holds the Inkling and Ornith model configurations.
 - `openclaw.nix` owns the Jarvis service, workspace files, and runtime credentials. `openclaw-settings.nix` owns the gateway's models, channels, and tool configuration, including the unrestricted exec policy (`tools.exec.mode`). OpenClaw keeps any host approval overrides in its SQLite state.
 - `speech.nix` provides Wyoming speech-to-text and text-to-speech services for Home Assistant.
 
+`randy-main-server` imports `services/ai/randy-main-server.nix` for Inkling 2 Mini Q8_0 with vision support and a 32,768-token context. Both inference hosts share `model-runtime.nix` for GPU access, persistent model state, and LiteLLM, and `llama-service.nix` for the llama.cpp units. Randy's llama.cpp API stays on loopback. LiteLLM listens on `http://randy-main-server:4000/v1`, and `services/web-apps/private-open-webui.nix` provides the browser interface at `http://randy-main-server:18080`. Both client interfaces bind to the host's WireGuard address.
+
 OpenClaw comes from the shared unstable input. Its version follows that input when the lock file is updated. The flake permits the package specifically because Nixpkgs marks OpenClaw insecure.
 
-The enabled model services are:
+The enabled model services on `alan-ai-server` are:
 
 | Service | Purpose | Port |
 | --- | --- | --- |
 | Qwen 3.8 27B | Vision and image understanding | `8086` |
-| Ornith 1.5 35B A3B | Jarvis reasoning and tool use | `8088` |
+| Inkling 2 Mini Q5_K_M | Jarvis reasoning and tool use | `8088` |
 | Qwen3 Embedding 4B | OpenClaw semantic memory | `8082` |
 | Whisper Small | OpenAI-compatible audio transcription | `8085` |
 | LiteLLM | One OpenAI-compatible endpoint for the local models | `4000` |
@@ -287,9 +289,9 @@ Jarvis intentionally has unrestricted gateway-host command execution. Its reques
 There is no custom model dashboard. Standard service inspection keeps the implementation smaller:
 
 ```bash
-systemctl status ai-ornith ai-qwen-vision ai-embeddings ai-whisper litellm
+systemctl status ai-reasoning ai-qwen-vision ai-embeddings ai-whisper litellm
 systemctl status wyoming-piper-english wyoming-faster-whisper-english
-journalctl -fu ai-ornith
+journalctl -fu ai-reasoning
 systemctl --user status openclaw-gateway
 journalctl --user -fu openclaw-gateway
 openclaw models list
@@ -298,6 +300,8 @@ openclaw browser --browser-profile openclaw status
 ```
 
 The first service start downloads the configured models and can take substantial time and storage. Rebuilds reuse the persistent downloads.
+
+To switch Alan's reasoning model back to Ornith, change the selection at the end of `services/ai/reasoning-models.nix` to `models.ornith` and rebuild `alan-ai-server`. The same reasoning service, LiteLLM endpoint, and Jarvis configuration follow the selection. Previously downloaded GGUF files remain in the persistent cache.
 
 The llama.cpp units declare the Hugging Face repositories and filenames. Their service processes download missing files into the persistent cache when started. A system build can run on a separate build machine without downloading the models. Activation can start or restart the services and thereby trigger a runtime download.
 

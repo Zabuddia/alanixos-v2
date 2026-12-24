@@ -6,10 +6,8 @@
     port = 8086;
     contextWindow = 131072;
   };
-  reasoning = {
-    id = "ornith-1.5-35b-a3b";
+  reasoning = (import ./reasoning-models.nix).endpoint // {
     port = 8088;
-    contextWindow = 65536;
   };
   embeddings = {
     id = "qwen3-embedding-4b";
@@ -18,5 +16,10 @@
   transcription = {
     id = "whisper-small";
     port = 8085;
+  };
+  inkling = {
+    id = "inkling-2-mini";
+    port = 8086;
+    contextWindow = 32768;
   };
 }

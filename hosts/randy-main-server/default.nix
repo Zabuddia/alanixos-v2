@@ -3,6 +3,7 @@
   imports = [
     # Machine hardware and private network membership.
     ./hardware-configuration.nix
+    ./gpu.nix
     ./storage.nix
     ./backups.nix
     ../../network/wireguard
@@ -11,6 +12,12 @@
     ../../profiles/base.nix
     ../../profiles/desktop
     ../../profiles/desktop/audio-controls.nix
+
+    # Local inference and its WireGuard-only client interfaces.
+    ../../services/ai/randy-main-server.nix
+    ../../services/web-apps/private-open-webui.nix
+
+    # User account and application capabilities.
     ../../users/buddia.nix
     ../../users/buddia/desktop.nix
     ../../users/buddia/apps/chromium.nix

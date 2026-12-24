@@ -51,10 +51,13 @@ in
       timeoutSeconds = 600;
       models = [
         {
-          inherit (reasoning) id contextWindow;
-          name = "Ornith 1.5 35B A3B";
+          inherit (reasoning)
+            id
+            name
+            contextWindow
+            input
+            ;
           reasoning = true;
-          input = [ "text" ];
           cost = {
             input = 0;
             output = 0;

@@ -8,7 +8,6 @@
 
 let
   inherit (import ./model-endpoints.nix)
-    proxyPort
     vision
     reasoning
     embeddings
@@ -16,49 +15,11 @@ let
     ;
 
   # Model downloads persist outside the Nix store between service restarts.
-  stateDir = "/var/lib/llm";
-  # The configured model options track the newer llama.cpp CLI from unstable.
-  llamaPackage = pkgs-unstable.llama-cpp-vulkan;
+  stateDir = config.users.users.llm.home;
   whisperPackage = pkgs.whisper-cpp-vulkan;
+  reasoningModel = import ./reasoning-models.nix;
 
-  # Every llama.cpp server accepts WireGuard connections and offloads all
-  # supported model layers to the GPU with fused attention enabled.
-  commonLlamaArgs = [
-    "--host"
-    "0.0.0.0"
-    "--gpu-layers"
-    "all"
-    "--flash-attn"
-    "on"
-  ];
-
-  mkLlamaService =
-    {
-      description,
-      args,
-    }:
-    {
-      inherit description;
-      after = [ "network-online.target" ];
-      wants = [ "network-online.target" ];
-      wantedBy = [ "multi-user.target" ];
-      # Keep Hugging Face downloads and caches available across service restarts.
-      environment = {
-        HOME = stateDir;
-        HF_HOME = "${stateDir}/huggingface";
-        XDG_CACHE_HOME = "${stateDir}/cache";
-      };
-      serviceConfig = {
-        User = "llm";
-        Group = "llm";
-        WorkingDirectory = stateDir;
-        ExecStart = "${lib.getExe' llamaPackage "llama-server"} ${
-          lib.escapeShellArgs (commonLlamaArgs ++ args)
-        }";
-        Restart = "on-failure";
-        RestartSec = 5;
-      };
-    };
+  mkLlamaService = import ./llama-service.nix { inherit config lib pkgs-unstable; };
 
   # whisper.cpp's small model is downloaded once into persistent state. The
   # service then exposes the same transcription route used by the OpenAI API.
@@ -91,24 +52,9 @@ let
   '';
 in
 {
-  # Model files and caches are persistent runtime data owned by an unprivileged account.
-  users.users.llm = {
-    isSystemUser = true;
-    group = "llm";
-    home = stateDir;
-    extraGroups = [
-      "render"
-      "video"
-    ];
-  };
-  users.groups.llm = { };
-
-  hardware.graphics.enable = true;
+  imports = [ ./model-runtime.nix ];
 
   systemd.tmpfiles.rules = [
-    "d ${stateDir} 0750 llm llm - -"
-    "d ${stateDir}/cache 0750 llm llm - -"
-    "d ${stateDir}/huggingface 0750 llm llm - -"
     "d ${stateDir}/models 0750 llm llm - -"
     "d ${stateDir}/models/whisper 0750 llm llm - -"
   ];
@@ -162,8 +108,8 @@ in
       ];
     };
 
-    ai-ornith = mkLlamaService {
-      description = "Ornith reasoning and tool-use model";
+    ai-reasoning = mkLlamaService {
+      description = "${reasoning.name} reasoning and tool-use model";
       args = [
         # One large-context slot is dedicated to Jarvis's primary conversation.
         "--port"
@@ -172,34 +118,22 @@ in
         reasoning.id
         "--ctx-size"
         (toString reasoning.contextWindow)
-        "--batch-size"
-        "2048"
-        "--ubatch-size"
-        "512"
         "--parallel"
         "1"
-        # This quantization fits the mixture-of-experts model in local GPU memory.
-        "--hf-repo"
-        "ornith-ai/Ornith-1.5-35B-A3B-GGUF"
-        "--hf-file"
-        "Ornith-1.5-35B-Q4_K_M.gguf"
         "--fit"
         "off"
-        # Retain reusable prompt prefixes in RAM and keep an exact KV cache for tools.
+        # Retain reusable prompt prefixes in RAM.
         "--cache-ram"
         "16384"
-        "--cache-type-k"
-        "f16"
-        "--cache-type-v"
-        "f16"
-        # The embedded Jinja template formats tool calls for this model family.
+        # The model's embedded Jinja template formats tool calls.
         "--jinja"
-        # Ornith is the reasoning model; low temperature keeps tool use predictable.
+        # A low temperature favours predictable tool use.
         "--reasoning"
         "on"
         "--temp"
         "0.25"
-      ];
+      ]
+      ++ reasoningModel.args;
     };
 
     ai-embeddings = mkLlamaService {
@@ -251,19 +185,8 @@ in
 
   };
 
-  # The native module supplies the service account, writable state, tokenizer
-  # cache, hardening, and config-file generation for the shared model endpoint.
-  # Prisma resolves HOME at import time, and DynamicUser has no login home.
-  systemd.services.litellm.environment.HOME =
-    config.systemd.services.litellm.serviceConfig.WorkingDirectory;
-
   services.litellm = {
-    enable = true;
     host = "0.0.0.0";
-    port = proxyPort;
-    openFirewall = false;
-    # LiteLLM accepts unauthenticated requests from local processes and trusted WireGuard peers.
-    settings.general_settings.dangerously_permit_weak_or_unset_master_key = true;
     settings.model_list =
       map
         (
@@ -277,6 +200,14 @@ in
             };
           }
           // lib.optionalAttrs (model ? mode) { model_info.mode = model.mode; }
+          // lib.optionalAttrs (model ? input) {
+            model_info = {
+              mode = "chat";
+              max_input_tokens = model.contextWindow;
+              supports_vision = lib.elem "image" model.input;
+              supports_function_calling = true;
+            };
+          }
         )
         [
           vision
