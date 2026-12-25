@@ -14,7 +14,7 @@
     ../../profiles/desktop/audio-controls.nix
 
     # Stable Diffusion web interface over WireGuard.
-    ../../services/ai/randy-main-server.nix
+    ./stable-diffusion.nix
 
     # User account and application capabilities.
     ../../users/buddia.nix

@@ -24,7 +24,7 @@ NixOS configurations for Alan's computers.
 | `alan-bitcoin-node` | Headless Bitcoin infrastructure | Bitcoin Core, Fulcrum, Mempool, Tor and onion services, console and SSH |
 | `alan-backup-server` | Backup and disc-ingest server | Administration desktop, bulk disk mount, and disc tools |
 | `alan-tv-pc` | Alan's living-room computer | Automatic desktop login, controller shortcuts, AirPlay, media, disc tools, gaming, and Sunshine |
-| `randy-main-server` | Randy's primary server | Administration desktop |
+| `randy-main-server` | Randy's primary server | Administration desktop, video generation |
 | `randy-tv-pc` | Randy's living-room computer | Automatic desktop login, controller shortcuts, AirPlay, TVHeadend, gaming, and Sunshine |
 
 ### Fresh installation
@@ -260,9 +260,9 @@ sudo systemd-run --wait --pipe \
 - `openclaw.nix` owns the Jarvis service, workspace files, and runtime credentials. `openclaw-settings.nix` owns the gateway's models, channels, and tool configuration, including the unrestricted exec policy (`tools.exec.mode`). OpenClaw keeps any host approval overrides in its SQLite state.
 - `speech.nix` provides Wyoming speech-to-text and text-to-speech services for Home Assistant.
 
-`randy-main-server` serves the native stable-diffusion.cpp UI over WireGuard. After booting with the GPU safeguards, run `sudo systemctl start stable-diffusion` and open `http://10.100.0.9:18080`. Unload the current model before switching. Select **FastWan 2.2 TI2V 5B** or **HunyuanVideo 1.5 T2V 480p Q4_K_M** with **Apply recipe defaults** enabled, click **Load models**, then enter a prompt and generate. All peers with access can change the loaded model. Download results you want to keep.
+`randy-main-server` serves the native stable-diffusion.cpp UI over WireGuard. After booting with the GPU safeguards, run `sudo systemctl start stable-diffusion` and open `http://randy-main-server:18080`. Unload the current model before switching. Select **FastWan 2.2 TI2V 5B** or **HunyuanVideo 1.5 T2V 480p Q4_K_M** with **Apply recipe defaults** enabled, click **Load models**, then enter a prompt and generate. All peers with access can change the loaded model. Download results you want to keep.
 
-To change models, edit the presets list in `services/ai/randy-main-server.nix`. Each preset supplies model files and an sd-server recipe. To reuse the service, import `services/ai/stable-diffusion.nix` and set `services.stable-diffusion` as in Randy’s configuration. Choose the dedicated GPU by PCI address. Startup defaults to automatic. The server rejects external model symlinks, so the first build copies weights into a catalog that may require about 23 GiB of additional disk space.
+To change models, edit the presets list in `hosts/randy-main-server/stable-diffusion.nix`. Each preset supplies model files and an sd-server recipe. To reuse the service, import `services/ai/stable-diffusion.nix` and set `services.stable-diffusion` as in Randy’s configuration. Choose the dedicated GPU by PCI address. Startup defaults to automatic. Systemd mounts the weights and recipes read-only inside the service, so the catalog needs no second copy. Recipe IDs and model paths must be unique. The UI builds from the same source as sd-server. When updating stable-diffusion.cpp, refresh the pnpm dependency hash in `services/ai/sd-webui.nix` if the lockfile changes.
 
 OpenClaw comes from the shared unstable input. Its version follows that input when the lock file is updated. The flake permits the package specifically because Nixpkgs marks OpenClaw insecure.
 
