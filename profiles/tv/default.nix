@@ -3,6 +3,7 @@
   imports = [
     (import ./airplay.nix { inherit receiverName; })
     ./controller.nix
+    ./dolphin.nix
     (import ./kodi.nix { inherit liveTvAddon; })
     ../../network/wireguard
     ../../profiles/base.nix

@@ -32,7 +32,19 @@ in
   boot.kernelModules = [ "uinput" ];
   services.udev.extraRules = ''
     SUBSYSTEM=="misc", KERNEL=="uinput", GROUP="input", MODE="0660"
+    # Match only the 8BitDo gamepad, excluding its keyboard and mouse interfaces.
+    ACTION=="add", SUBSYSTEM=="input", KERNEL=="event*", ENV{ID_INPUT_JOYSTICK}=="1", ENV{ID_VENDOR_ID}=="2dc8", ENV{ID_MODEL_ID}=="310b|6013", TAG+="systemd", ENV{SYSTEMD_USER_WANTS}+="tv-controller-reconnect.service"
   '';
+
+  # AntiMicroX restores the last saved profile for pads connected after startup.
+  # Reapply the active service's --profile without enabling controls during games.
+  systemd.user.services.tv-controller-reconnect = {
+    description = "Reload the active AntiMicroX profile when the 8BitDo connects";
+    serviceConfig = {
+      Type = "oneshot";
+      ExecStart = "${lib.getExe' pkgs.systemd "systemctl"} --user try-restart tv-controller.service tv-controller-guide.service";
+    };
+  };
 
   home-manager.users.buddia = {
     home.packages = [ pkgs.antimicrox ];

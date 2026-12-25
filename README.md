@@ -359,7 +359,11 @@ Connect your VNC client to the host's WireGuard address on TCP port `5900`. For 
 
 Both TV PCs sign Buddia into an empty Sway desktop. The shared TV profile includes Ungoogled Chromium and VSCodium.
 
-The 8BitDo Ultimate 2 uses the TV's Xbox-style AntiMicroX profile. The left stick moves the pointer, A and B click, X opens Dolphin, Y opens Steam Big Picture, and the left and right triggers open RetroArch and Kodi. Hold the right bumper for precision pointer movement and use X or Y to open Ryubing or Heroic. Push the left stick to toggle the on-screen keyboard, or the right stick to open the launcher. A physical keyboard can also launch Kodi with Super+Ctrl+O and Steam Big Picture with Super+Ctrl+G. Desktop controller mappings pause when a fullscreen window or a recognized media or game app has focus.
+The 8BitDo Ultimate 2 uses the TV's Xbox-style AntiMicroX profile. The left stick moves the pointer, A and B click, X opens Dolphin, Y opens Steam Big Picture, and the left and right triggers open RetroArch and Kodi. Hold the right bumper for precision pointer movement and use X or Y to open Ryubing or Heroic. Push the left stick to toggle the on-screen keyboard, or the right stick to open the launcher. A physical keyboard can also launch Kodi with Super+Ctrl+O and Steam Big Picture with Super+Ctrl+G. In Dolphin, desktop controls stay active in the library and settings. Starting a game hands control to Dolphin. Press the center Guide button to stop the game and return to the library without a confirmation prompt.
+
+Sway hides the pointer after one idle second except in Steam games, which manage their own cursor. Steam, Heroic, and Steam games open fullscreen. The controller shortcut launches RetroArch fullscreen. Eden and Ryubing keep desktop controls in the library. During a Ryubing game the Guide button sends Escape.
+
+For real Wii Remotes, set the Mayflash DolphinBar to mode 4. Press **SYNC** on the bar and then the red **SYNC** button on the remote. Repeat for each remote. Skip the desktop Bluetooth pairing dialog. Select **Real Wii Remote** for each player in Dolphin. The TV profile enables continuous scanning and grants Dolphin access to the bar. If the bar was plugged in during the first rebuild, reconnect it once to apply the device permissions.
 
 Kodi uses its native joystick add-on and a preconfigured button map for the 8BitDo Ultimate 2 in Xbox mode. UxPlay advertises each receiver as `Alan TV` or `Randy TV` on the local network.
 
