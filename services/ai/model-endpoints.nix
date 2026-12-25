@@ -17,9 +17,4 @@
     id = "whisper-small";
     port = 8085;
   };
-  inkling = {
-    id = "inkling-2-mini";
-    port = 8086;
-    contextWindow = 32768;
-  };
 }

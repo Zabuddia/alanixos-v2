@@ -13,9 +13,8 @@
     ../../profiles/desktop
     ../../profiles/desktop/audio-controls.nix
 
-    # Local inference and its WireGuard-only client interfaces.
+    # Stable Diffusion web interface over WireGuard.
     ../../services/ai/randy-main-server.nix
-    ../../services/web-apps/private-open-webui.nix
 
     # User account and application capabilities.
     ../../users/buddia.nix

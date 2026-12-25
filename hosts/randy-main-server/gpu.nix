@@ -12,9 +12,7 @@ in
 {
   boot.kernelParams = gpuParams;
 
-  systemd.services.ai-inkling = {
-    # Keep startup manual until the corrected GPU memory settings are tested.
-    wantedBy = lib.mkForce [ ];
+  systemd.services.stable-diffusion = {
     serviceConfig.Restart = lib.mkForce "no";
 
     # The safeguards take effect at boot. A switch on an older kernel command

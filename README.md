@@ -260,7 +260,9 @@ sudo systemd-run --wait --pipe \
 - `openclaw.nix` owns the Jarvis service, workspace files, and runtime credentials. `openclaw-settings.nix` owns the gateway's models, channels, and tool configuration, including the unrestricted exec policy (`tools.exec.mode`). OpenClaw keeps any host approval overrides in its SQLite state.
 - `speech.nix` provides Wyoming speech-to-text and text-to-speech services for Home Assistant.
 
-`randy-main-server` imports `services/ai/randy-main-server.nix` for Inkling 2 Mini Q8_0 with vision support and a 32,768-token context. Both inference hosts share `model-runtime.nix` for GPU access, persistent model state, and LiteLLM, and `llama-service.nix` for the llama.cpp units. Randy's llama.cpp API stays on loopback. LiteLLM listens on `http://randy-main-server:4000/v1`, and `services/web-apps/private-open-webui.nix` provides the browser interface at `http://randy-main-server:18080`. Both client interfaces bind to the host's WireGuard address.
+`randy-main-server` serves the native stable-diffusion.cpp UI over WireGuard. After booting with the GPU safeguards, run `sudo systemctl start stable-diffusion` and open `http://10.100.0.9:18080`. Unload the current model before switching. Select **FastWan 2.2 TI2V 5B** or **HunyuanVideo 1.5 T2V 480p Q4_K_M** with **Apply recipe defaults** enabled, click **Load models**, then enter a prompt and generate. All peers with access can change the loaded model. Download results you want to keep.
+
+To change models, edit the presets list in `services/ai/randy-main-server.nix`. Each preset supplies model files and an sd-server recipe. To reuse the service, import `services/ai/stable-diffusion.nix` and set `services.stable-diffusion` as in Randy’s configuration. Choose the dedicated GPU by PCI address. Startup defaults to automatic. The server rejects external model symlinks, so the first build copies weights into a catalog that may require about 23 GiB of additional disk space.
 
 OpenClaw comes from the shared unstable input. Its version follows that input when the lock file is updated. The flake permits the package specifically because Nixpkgs marks OpenClaw insecure.
 
