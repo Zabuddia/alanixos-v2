@@ -10,7 +10,8 @@ let
   ui = pkgs.callPackage ./sd-webui.nix { inherit sd; };
   videoPreset = pkgs.callPackage ./video-preset.nix { };
   presets = map (path: videoPreset (import path)) cfg.presets;
-  files = lib.concatMap (preset: preset.files) presets;
+  # Shared weights need only one mount. Conflicting files still fail the path assertion.
+  files = lib.unique (lib.concatMap (preset: preset.files) presets);
   catalog = "/run/stable-diffusion/models";
   bindRecipe =
     { recipe, ... }:
