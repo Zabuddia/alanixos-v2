@@ -54,3 +54,8 @@ creation_rules:
     age:
       - age16ca65fwnny3tjk890qvpmq5hu933auwzfjhzrupz50muynh7wc6q8z9n2c
       - age1xgpfqft6xks6qh0r29lqh2pmau6mhklqd5q8ylynmlevmemss4qsfs8tnv
+
+  - path_regex: ^secrets/hosts/randy-lenovo-laptop\.yaml$
+    age:
+      - age16ca65fwnny3tjk890qvpmq5hu933auwzfjhzrupz50muynh7wc6q8z9n2c
+      - age1h2dhhv3ssv8wqvkhxshkf7n59ptpqn2z3fc57e82nflavvamfagqqfvac0

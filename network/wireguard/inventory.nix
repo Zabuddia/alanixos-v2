@@ -65,6 +65,10 @@ rec {
       address = "10.100.0.9";
       publicKey = "ii5JigjlHp7rL0v3hXSEsqPl3Zc06CbE76PexpPYbDg=";
     };
+    randy-lenovo-laptop = {
+      address = "10.100.0.11";
+      publicKey = "UWWWuetzjWrW1JQGNKjnr04ARvLYqleysf87y4LiwFQ=";
+    };
   };
 
   # Phones and other clients that run outside this flake.

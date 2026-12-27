@@ -36,6 +36,12 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    # Packages Claude Desktop for Linux, which Nixpkgs does not provide.
+    claude-desktop = {
+      url = "github:aaddrick/claude-desktop-debian";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     # Follow the matching NixOS Mailserver release for Postfix, Dovecot, and Rspamd.
     nixos-mailserver = {
       url = "gitlab:simple-nixos-mailserver/nixos-mailserver/nixos-26.11";
@@ -93,6 +99,7 @@
         alan-tv-pc = "x86_64-linux";
         randy-main-server = "x86_64-linux";
         randy-tv-pc = "x86_64-linux";
+        randy-lenovo-laptop = "x86_64-linux";
       };
 
       # Checks use the same evaluated hosts that nixos-install and nixos-rebuild use.
