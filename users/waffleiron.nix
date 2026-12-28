@@ -1,6 +1,25 @@
-{ config, ... }:
+{
+  config,
+  hostname,
+  lib,
+  ...
+}:
+
+let
+  inherit (import ../network/wireguard/inventory.nix) nixosPeers;
+
+  peerClientKeys = import ./peer-client-keys.nix;
+  otherHosts = builtins.attrNames (removeAttrs nixosPeers [ hostname ]);
+in
 
 {
+  # The other computers use the buddia account and accept this laptop's dedicated key.
+  programs.ssh.extraConfig = ''
+    Host ${lib.concatStringsSep " " otherHosts}
+      User buddia
+      IdentityFile ~/.ssh/id_ed25519_wireguard
+  '';
+
   # The hash is decrypted before NixOS creates immutable user accounts.
   sops.secrets."password-hashes/waffleiron" = {
     neededForUsers = true;
@@ -32,8 +51,8 @@
       "wheel" # Administrative access through sudo.
     ];
     # Alan administers this computer with his peer SSH keys.
-    openssh.authorizedKeys.keys = builtins.filter (key: key != null) (
-      builtins.attrValues (import ./peer-client-keys.nix)
+    openssh.authorizedKeys.keys = builtins.attrValues (
+      lib.filterAttrs (name: key: name != hostname && key != null) peerClientKeys
     );
   };
 

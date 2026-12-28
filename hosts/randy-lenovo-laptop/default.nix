@@ -14,6 +14,7 @@
     # User account and application capabilities.
     ../../users/waffleiron.nix
     ../../users/waffleiron/ai.nix
+    ../../users/waffleiron/apps/bash.nix
     ../../users/waffleiron/browsers.nix
     ../../users/waffleiron/communication.nix
     ../../users/waffleiron/development.nix

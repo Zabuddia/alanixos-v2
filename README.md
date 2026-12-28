@@ -49,18 +49,18 @@ NixOS configurations for Alan's computers.
 
 SSH checks two identities during a connection:
 
-- Your **client key** proves that you can log in as `buddia`. The private half stays on the computer you connect from. Each receiving computer authorizes the public half through `users/peer-client-keys.nix`.
+- Your **client key** proves that you can log in to an enrolled account. The private half stays on the computer you connect from. Each receiving computer authorizes the public half through `users/peer-client-keys.nix`.
 - The remote machine's **host key** proves which computer you reached. Each machine generates its own host key. Your SSH client remembers the public half in `~/.ssh/known_hosts`. After a clean install, check a changed host fingerprint on the target's local console before accepting it.
 
 For one administration laptop, one passphrase-protected client key can cover all your servers. If you administer from two devices, generate a key on each and authorize both public halves so you can revoke either device independently. To rotate a key, add the new public key alongside the old one, apply the config, and test a fresh connection with the new private key before removing the old public entry. The private key stays on the originating device. WireGuard and SOPS use separate keys.
 
 ### SSH between hosts
 
-`users/peer-client-keys.nix` lists the hosts that share SSH access. `users/buddia.nix` authorizes them for `buddia`, and `users/waffleiron.nix` authorizes them for `waffleiron` on Randy's laptop, where sudo still asks for Randy's password. Each enrolled key works wherever the destination's SSH port is reachable, including over WireGuard and on a LAN. Since `buddia` has passwordless sudo, a process that can use a host's SSH client key can also administer the other enrolled hosts. This includes OpenClaw on the AI server once its key is available to `buddia`.
+`users/peer-client-keys.nix` lists the hosts that share SSH access. `users/buddia.nix` authorizes them for `buddia`, and `users/waffleiron.nix` authorizes them for `waffleiron` on Randy's laptop. Each enrolled key works wherever the destination's SSH port is reachable, including over WireGuard and on a LAN. Since `buddia` and `waffleiron` have passwordless sudo, a process that can use a host's SSH client key can also administer the other enrolled hosts. This includes OpenClaw on the AI server once its key is available to `buddia`.
 
-SSH from `buddia` defaults to `waffleiron` on `randy-lenovo-laptop`. Peer hostnames resolve to WireGuard addresses by default. For a direct LAN connection, use `ssh -o HostName=<LAN-IP> -o HostKeyAlias=<peer-hostname> <peer-hostname>` to keep the peer's SSH identity settings and verify its known host key.
+SSH from `buddia` defaults to `waffleiron` on `randy-lenovo-laptop`, and SSH from `waffleiron` defaults to `buddia` on the other hosts. Peer hostnames resolve to WireGuard addresses by default. For a direct LAN connection, use `ssh -o HostName=<LAN-IP> -o HostKeyAlias=<peer-hostname> <peer-hostname>` to keep the peer's SSH identity settings and verify its known host key.
 
-To enroll a host with a `buddia` account, sign in as `buddia` on that machine and run `ssh-keygen -t ed25519 -f ~/.ssh/id_ed25519_wireguard -C "buddia@$(hostname)"`. SSH uses this dedicated key for NixOS peer hostnames and also supports the existing `~/.ssh/id_ed25519` key. Copy only the `.pub` file's contents into the host's entry in `users/peer-client-keys.nix`, then apply the configuration on the receiving hosts through the Framework or a local console. Test with `ssh <destination-hostname> hostname` from the enrolled source.
+To enroll a host, sign in as its regular user (`waffleiron` on Randy's laptop, `buddia` elsewhere) and run `ssh-keygen -t ed25519 -f ~/.ssh/id_ed25519_wireguard -C "$USER@$(hostname)"`. SSH uses this dedicated key for NixOS peer hostnames and also supports `buddia`'s existing `~/.ssh/id_ed25519` key. Copy only the `.pub` file's contents into the host's entry in `users/peer-client-keys.nix`, then apply the configuration on the receiving hosts through the Framework or a local console. Test with `ssh <destination-hostname> hostname` from the enrolled source.
 
 The configured hostname identifies the machine in SSH, WireGuard, and flake commands.
 
