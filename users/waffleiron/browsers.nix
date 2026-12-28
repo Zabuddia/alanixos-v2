@@ -2,7 +2,10 @@
 
 {
   home-manager.users.waffleiron = {
-    programs.firefox.enable = true;
+    programs.firefox = {
+      enable = true;
+      configPath = ".mozilla/firefox"; # Keep the existing profile location.
+    };
 
     # Ungoogled Chromium provides Chromium without Google service integration.
     programs.chromium = {
