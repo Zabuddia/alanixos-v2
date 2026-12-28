@@ -73,6 +73,10 @@ rec {
 
   # Phones and other clients that run outside this flake.
   externalPeers = {
+    randy-flint2-router = {
+      address = "10.100.0.12";
+      publicKey = "aLLim79xHd5HT7Y8BcpeZjbxyNX2+kCFCS0A5Q0VZTM=";
+    };
     alan-fairphone = {
       address = "10.100.0.10";
       publicKey = "j6NlK6or2OwLvFfUzZ8Om58MzxPO6JP/LJGJpL3YAn4=";
