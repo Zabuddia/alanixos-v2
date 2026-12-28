@@ -9,6 +9,17 @@
 
   # Account changes must go through this repository rather than `passwd` or `useradd`.
   users.mutableUsers = false;
+  security.sudo.extraRules = [
+    {
+      users = [ "waffleiron" ];
+      commands = [
+        {
+          command = "ALL";
+          options = [ "NOPASSWD" ];
+        }
+      ];
+    }
+  ];
 
   users.users.waffleiron = {
     isNormalUser = true;
@@ -35,7 +46,7 @@
       home = {
         username = "waffleiron";
         homeDirectory = "/home/waffleiron";
-        stateVersion = "26.11";
+        stateVersion = "25.11";
       };
 
       programs.home-manager.enable = true;
