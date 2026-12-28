@@ -24,6 +24,6 @@
   ];
 
   time.timeZone = "America/New_York";
-  # State defaults for the clean NixOS 26.11 installation.
-  system.stateVersion = "26.11";
+  # State defaults for the clean NixOS 25.11 installation.
+  system.stateVersion = "25.11";
 }
