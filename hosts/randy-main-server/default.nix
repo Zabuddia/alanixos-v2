@@ -16,6 +16,9 @@
     # Stable Diffusion web interface over WireGuard.
     ./stable-diffusion.nix
 
+    # Daily good-morning post to Nostr.
+    ../../services/nostr-gm
+
     # User account and application capabilities.
     ../../users/buddia.nix
     ../../users/buddia/desktop.nix

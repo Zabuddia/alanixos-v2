@@ -255,6 +255,18 @@ sudo systemd-run --wait --pipe \
   /run/current-system/sw/bin/prosodyctl check turn -v --ping=stun.conversations.im
 ```
 
+### Daily Nostr GM
+
+`services/nostr-gm` posts a greeting, a quote and a public-domain painting to Nostr at 09:00 from `randy-main-server`. Edit `quotes.json` and `images.json` to change the content, and `default.nix` to change the time or relays. `nostr-gm preview` prints today's post, and `nostr-gm preview 2027-01-15` prints another day's.
+
+Nothing is posted until the account key is installed. Install it on the server; the command asks for the `nsec` and stores it encrypted for that machine:
+
+```sh
+sudo sh -c 'umask 077; mkdir -p /var/lib/nostr-gm-key && systemd-ask-password -n "nsec:" | systemd-creds encrypt --name=nsec - /var/lib/nostr-gm-key/nsec.cred'
+```
+
+Run `sudo touch /var/lib/nostr-gm/paused` to pause and delete that file to resume. Check results with `journalctl -u nostr-gm`.
+
 ### AI stack
 
 `alan-ai-server` imports the complete AI stack from `services/ai/`:
