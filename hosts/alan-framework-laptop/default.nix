@@ -24,6 +24,7 @@
 
     # User account and application capabilities.
     ../../users/buddia.nix
+    ../../users/buddia/apps/qflipper.nix
     ../../users/buddia/apps/screenshots.nix
     ../../users/buddia/bitcoin-wallet.nix
     ../../users/buddia/browsers.nix
