@@ -18,6 +18,7 @@
 
     # Daily good-morning post to Nostr.
     ../../services/nostr-gm
+    ../../services/nostr-notes
 
     # User account and application capabilities.
     ../../users/buddia.nix
