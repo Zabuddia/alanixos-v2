@@ -12,6 +12,7 @@
     ../../profiles/desktop/audio-controls.nix
     ../../profiles/desktop/bluetooth.nix
     ../../profiles/desktop/gaming.nix
+    ../../profiles/desktop/image-viewer.nix
     ../../services/sunshine.nix
     ../../users/buddia.nix
     ../../users/buddia/apps/chromium.nix

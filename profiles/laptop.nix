@@ -1,4 +1,6 @@
 {
+  imports = [ ./desktop/image-viewer.nix ];
+
   # Firmware updates delivered through the Linux Vendor Firmware Service.
   services.fwupd.enable = true;
   # Exposes balanced, performance, and power-saver profiles.
