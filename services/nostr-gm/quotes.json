@@ -1,188 +1,18 @@
 [
   {
-    "text": "Adopt the pace of nature: her secret is patience.",
-    "author": "Ralph Waldo Emerson",
-    "source": "Education"
-  },
-  {
-    "text": "How we spend our days is, of course, how we spend our lives.",
-    "author": "Annie Dillard",
-    "source": "The Writing Life"
-  },
-  {
-    "text": "Only that day dawns to which we are awake.",
-    "author": "Henry David Thoreau",
-    "source": "Walden"
-  },
-  {
-    "text": "Things do not change; we change.",
-    "author": "Henry David Thoreau",
-    "source": "Walden"
-  },
-  {
-    "text": "To affect the quality of the day, that is the highest of arts.",
-    "author": "Henry David Thoreau",
-    "source": "Walden"
-  },
-  {
-    "text": "Morning is when I am awake and there is a dawn in me.",
-    "author": "Henry David Thoreau",
-    "source": "Walden"
-  },
-  {
-    "text": "Heaven is under our feet as well as over our heads.",
-    "author": "Henry David Thoreau",
-    "source": "Walden"
-  },
-  {
-    "text": "I know of no more encouraging fact than the unquestionable ability of man to elevate his life by a conscious endeavor.",
-    "author": "Henry David Thoreau",
-    "source": "Walden"
-  },
-  {
-    "text": "Nothing great was ever achieved without enthusiasm.",
-    "author": "Ralph Waldo Emerson",
-    "source": "Circles"
-  },
-  {
-    "text": "Trust thyself: every heart vibrates to that iron string.",
-    "author": "Ralph Waldo Emerson",
-    "source": "Self-Reliance"
-  },
-  {
-    "text": "The only way to have a friend is to be one.",
-    "author": "Ralph Waldo Emerson",
-    "source": "Friendship"
-  },
-  {
-    "text": "Nature always wears the colors of the spirit.",
-    "author": "Ralph Waldo Emerson",
-    "source": "Nature"
-  },
-  {
-    "text": "We suffer more often in imagination than in reality.",
-    "author": "Seneca",
-    "source": "Letters, 13"
-  },
-  {
-    "text": "While we are postponing, life speeds by.",
-    "author": "Seneca",
-    "source": "Letters, 1"
-  },
-  {
-    "text": "No great thing is created suddenly, any more than a bunch of grapes or a fig.",
-    "author": "Epictetus",
-    "source": "Discourses 1.15"
-  },
-  {
-    "text": "First say to yourself what you would be; and then do what you have to do.",
-    "author": "Epictetus",
-    "source": "Discourses 3.23"
-  },
-  {
-    "text": "A journey of a thousand miles begins with a single step.",
-    "author": "Lao Tzu",
-    "source": "Tao Te Ching, 64"
-  },
-  {
-    "text": "I exist as I am, that is enough.",
-    "author": "Walt Whitman",
-    "source": "Song of Myself"
-  },
-  {
-    "text": "I am large, I contain multitudes.",
-    "author": "Walt Whitman",
-    "source": "Song of Myself"
-  },
-  {
-    "text": "Hope is the thing with feathers that perches in the soul.",
-    "author": "Emily Dickinson",
-    "source": "Hope is the thing with feathers"
-  },
-  {
-    "text": "Energy is eternal delight.",
+    "text": "One thought fills immensity.",
     "author": "William Blake",
     "source": "The Marriage of Heaven and Hell"
   },
   {
-    "text": "What is now proved was once only imagined.",
-    "author": "William Blake",
-    "source": "The Marriage of Heaven and Hell"
+    "text": "To travel hopefully is a better thing than to arrive, and the true success is to labour.",
+    "author": "Robert Louis Stevenson",
+    "source": "Virginibus Puerisque"
   },
   {
-    "text": "To see a World in a Grain of Sand, and a Heaven in a Wild Flower.",
-    "author": "William Blake",
-    "source": "Auguries of Innocence"
-  },
-  {
-    "text": "A thing of beauty is a joy for ever.",
-    "author": "John Keats",
-    "source": "Endymion"
-  },
-  {
-    "text": "The poetry of earth is never dead.",
-    "author": "John Keats",
-    "source": "On the Grasshopper and Cricket"
-  },
-  {
-    "text": "Come forth into the light of things, let Nature be your teacher.",
-    "author": "William Wordsworth",
-    "source": "The Tables Turned"
-  },
-  {
-    "text": "Nature never did betray the heart that loved her.",
-    "author": "William Wordsworth",
-    "source": "Tintern Abbey"
-  },
-  {
-    "text": "If Winter comes, can Spring be far behind?",
-    "author": "Percy Bysshe Shelley",
-    "source": "Ode to the West Wind"
-  },
-  {
-    "text": "This above all: to thine own self be true.",
-    "author": "William Shakespeare",
-    "source": "Hamlet"
-  },
-  {
-    "text": "How far that little candle throws his beams! So shines a good deed in a naughty world.",
-    "author": "William Shakespeare",
-    "source": "The Merchant of Venice"
-  },
-  {
-    "text": "Our doubts are traitors, and make us lose the good we oft might win, by fearing to attempt.",
-    "author": "William Shakespeare",
-    "source": "Measure for Measure"
-  },
-  {
-    "text": "To strive, to seek, to find, and not to yield.",
-    "author": "Alfred, Lord Tennyson",
-    "source": "Ulysses"
-  },
-  {
-    "text": "Ah, but a man's reach should exceed his grasp, or what's a heaven for?",
-    "author": "Robert Browning",
-    "source": "Andrea del Sarto"
-  },
-  {
-    "text": "When we try to pick out anything by itself, we find it hitched to everything else in the universe.",
-    "author": "John Muir",
-    "source": "My First Summer in the Sierra"
-  },
-  {
-    "text": "The mountains are calling and I must go.",
-    "author": "John Muir",
-    "source": "Letter, 1873"
-  },
-  {
-    "text": "Far and away the best prize that life has to offer is the chance to work hard at work worth doing.",
-    "author": "Theodore Roosevelt",
-    "source": "Labor Day speech, 1903"
-  },
-  {
-    "text": "If there is no struggle, there is no progress.",
-    "author": "Frederick Douglass",
-    "source": "West India Emancipation, 1857"
+    "text": "Angels can fly because they can take themselves lightly.",
+    "author": "G. K. Chesterton",
+    "source": "Orthodoxy"
   },
   {
     "text": "Lost time is never found again.",
@@ -190,34 +20,69 @@
     "source": "Poor Richard's Almanack"
   },
   {
-    "text": "What do we live for, if it is not to make life less difficult to each other?",
-    "author": "George Eliot",
-    "source": "Middlemarch"
+    "text": "Ah, but a man's reach should exceed his grasp, or what's a heaven for?",
+    "author": "Robert Browning",
+    "source": "Andrea del Sarto"
   },
   {
-    "text": "I am no bird; and no net ensnares me: I am a free human being with an independent will.",
-    "author": "Charlotte Brontë",
-    "source": "Jane Eyre"
+    "text": "Only that day dawns to which we are awake.",
+    "author": "Henry David Thoreau",
+    "source": "Walden"
   },
   {
-    "text": "No one is useless in this world who lightens the burden of it for any one else.",
-    "author": "Charles Dickens",
-    "source": "Our Mutual Friend"
+    "text": "The great earth makes herself hospitable with the help of the grass.",
+    "author": "Rabindranath Tagore",
+    "source": "Stray Birds"
   },
   {
-    "text": "I'm not afraid of storms, for I'm learning how to sail my ship.",
-    "author": "Louisa May Alcott",
-    "source": "Little Women"
+    "text": "In the dew of little things the heart finds its morning and is refreshed.",
+    "author": "Kahlil Gibran",
+    "source": "The Prophet"
   },
   {
-    "text": "Isn't it nice to think that tomorrow is a new day with no mistakes in it yet?",
-    "author": "L. M. Montgomery",
-    "source": "Anne of Green Gables"
+    "text": "Sweet are the uses of adversity.",
+    "author": "William Shakespeare",
+    "source": "Plays and poems"
   },
   {
-    "text": "Patience and time are my warriors, my champions.",
-    "author": "Leo Tolstoy",
-    "source": "War and Peace"
+    "text": "Not I, not any one else can travel that road for you, you must travel it for yourself.",
+    "author": "Walt Whitman",
+    "source": "Leaves of Grass"
+  },
+  {
+    "text": "If Winter comes, can Spring be far behind?",
+    "author": "Percy Bysshe Shelley",
+    "source": "Ode to the West Wind"
+  },
+  {
+    "text": "Give me health and a day, and I will make the pomp of emperors ridiculous.",
+    "author": "Ralph Waldo Emerson",
+    "source": "Nature"
+  },
+  {
+    "text": "Come forth into the light of things, let Nature be your teacher.",
+    "author": "William Wordsworth",
+    "source": "The Tables Turned"
+  },
+  {
+    "text": "I have dipped the vessel of my heart into this silent hour; it has filled with love.",
+    "author": "Rabindranath Tagore",
+    "source": "Stray Birds"
+  },
+  {
+    "text": "Self-control is strength; Right Thought is mastery; calmness is power.",
+    "author": "James Allen",
+    "source": "As a Man Thinketh"
+  },
+  {
+    "text": "A wise man will make more opportunities than he finds.",
+    "author": "Francis Bacon",
+    "source": "Essays"
+  },
+  {
+    "text": "The supreme happiness of life consists in the conviction that one is loved.",
+    "author": "Victor Hugo",
+    "source": "Les Misérables"
   },
   {
     "text": "Great works are performed not by strength, but perseverance.",
@@ -225,14 +90,169 @@
     "source": "Rasselas"
   },
   {
-    "text": "Let us, then, be up and doing, with a heart for any fate.",
-    "author": "Henry Wadsworth Longfellow",
-    "source": "A Psalm of Life"
+    "text": "Time is but the stream I go a-fishing in.",
+    "author": "Henry David Thoreau",
+    "source": "Walden"
   },
   {
-    "text": "We are all in the gutter, but some of us are looking at the stars.",
-    "author": "Oscar Wilde",
-    "source": "Lady Windermere's Fan"
+    "text": "Rest belongs to the work as the eyelids to the eyes.",
+    "author": "Rabindranath Tagore",
+    "source": "Stray Birds"
+  },
+  {
+    "text": "I can no other answer make but thanks, and thanks, and ever thanks.",
+    "author": "William Shakespeare",
+    "source": "Plays and poems"
+  },
+  {
+    "text": "Fortune favors the bold.",
+    "author": "Virgil",
+    "source": "Aeneid, Book 10"
+  },
+  {
+    "text": "To make a prairie it takes a clover and one bee.",
+    "author": "Emily Dickinson",
+    "source": "Poems"
+  },
+  {
+    "text": "I'm not afraid of storms, for I'm learning how to sail my ship.",
+    "author": "Louisa May Alcott",
+    "source": "Little Women"
+  },
+  {
+    "text": "Tho' much is taken, much abides.",
+    "author": "Alfred, Lord Tennyson",
+    "source": "Ulysses"
+  },
+  {
+    "text": "If you shed tears when you miss the sun, you also miss the stars.",
+    "author": "Rabindranath Tagore",
+    "source": "Stray Birds"
+  },
+  {
+    "text": "I am larger, better than I thought, I did not know I held so much goodness.",
+    "author": "Walt Whitman",
+    "source": "Leaves of Grass"
+  },
+  {
+    "text": "Life is a series of surprises.",
+    "author": "Ralph Waldo Emerson",
+    "source": "Essays"
+  },
+  {
+    "text": "It's no use going back to yesterday, because I was a different person then.",
+    "author": "Lewis Carroll",
+    "source": "Alice's Adventures in Wonderland"
+  },
+  {
+    "text": "Think in the morning, act in the noon, eat in the evening, sleep in the night.",
+    "author": "William Blake",
+    "source": "The Marriage of Heaven and Hell"
+  },
+  {
+    "text": "We must cultivate our garden.",
+    "author": "Voltaire",
+    "source": "Candide"
+  },
+  {
+    "text": "Our remedies oft in ourselves do lie, which we ascribe to heaven.",
+    "author": "William Shakespeare",
+    "source": "Plays and poems"
+  },
+  {
+    "text": "The bird-song is the echo of the morning light back from the earth.",
+    "author": "Rabindranath Tagore",
+    "source": "Stray Birds"
+  },
+  {
+    "text": "Renew thyself completely each day; do it again, and again, and forever again.",
+    "author": "Henry David Thoreau",
+    "source": "Walden"
+  },
+  {
+    "text": "Let there be spaces in your togetherness.",
+    "author": "Kahlil Gibran",
+    "source": "The Prophet"
+  },
+  {
+    "text": "I like work: it fascinates me. I can sit and look at it for hours.",
+    "author": "Jerome K. Jerome",
+    "source": "Three Men in a Boat"
+  },
+  {
+    "text": "I am no bird; and no net ensnares me: I am a free human being with an independent will.",
+    "author": "Charlotte Brontë",
+    "source": "Jane Eyre"
+  },
+  {
+    "text": "The sun is shining—the sun is shining. That is the Magic.",
+    "author": "Frances Hodgson Burnett",
+    "source": "The Secret Garden"
+  },
+  {
+    "text": "His own mornings are new surprises to God.",
+    "author": "Rabindranath Tagore",
+    "source": "Stray Birds"
+  },
+  {
+    "text": "Experience is the only thing that brings knowledge.",
+    "author": "L. Frank Baum",
+    "source": "The Wonderful Wizard of Oz"
+  },
+  {
+    "text": "A foolish consistency is the hobgoblin of little minds.",
+    "author": "Ralph Waldo Emerson",
+    "source": "Essays"
+  },
+  {
+    "text": "Knowledge is love and light and vision.",
+    "author": "Helen Keller",
+    "source": "The Story of My Life"
+  },
+  {
+    "text": "This above all: to thine own self be true.",
+    "author": "William Shakespeare",
+    "source": "Hamlet"
+  },
+  {
+    "text": "To me every hour of the light and dark is a miracle.",
+    "author": "Walt Whitman",
+    "source": "Leaves of Grass"
+  },
+  {
+    "text": "Night's darkness is a bag that bursts with the gold of the dawn.",
+    "author": "Rabindranath Tagore",
+    "source": "Stray Birds"
+  },
+  {
+    "text": "Love your life, poor as it is.",
+    "author": "Henry David Thoreau",
+    "source": "Walden"
+  },
+  {
+    "text": "While we are postponing, life speeds by.",
+    "author": "Seneca",
+    "source": "Letters, 1"
+  },
+  {
+    "text": "There is nothing—absolute nothing—half so much worth doing as simply messing about in boats.",
+    "author": "Kenneth Grahame",
+    "source": "The Wind in the Willows"
+  },
+  {
+    "text": "No one is useless in this world who lightens the burden of it for any one else.",
+    "author": "Charles Dickens",
+    "source": "Our Mutual Friend"
+  },
+  {
+    "text": "I'm nobody! Who are you?",
+    "author": "Emily Dickinson",
+    "source": "Poems"
+  },
+  {
+    "text": "The world has opened its heart of light in the morning. Come out, my heart, with thy love to meet it.",
+    "author": "Rabindranath Tagore",
+    "source": "Stray Birds"
   },
   {
     "text": "I am the master of my fate: I am the captain of my soul.",
@@ -240,13 +260,1033 @@
     "source": "Invictus"
   },
   {
+    "text": "There is no charm equal to tenderness of heart.",
+    "author": "Jane Austen",
+    "source": "Emma"
+  },
+  {
+    "text": "We know what we are, but know not what we may be.",
+    "author": "William Shakespeare",
+    "source": "Plays and poems"
+  },
+  {
+    "text": "Nothing great was ever achieved without enthusiasm.",
+    "author": "Ralph Waldo Emerson",
+    "source": "Circles"
+  },
+  {
+    "text": "There is a blessing in the air.",
+    "author": "William Wordsworth",
+    "source": "Lyrical Ballads"
+  },
+  {
+    "text": "Tiny grass, your steps are small, but you possess the earth under your tread.",
+    "author": "Rabindranath Tagore",
+    "source": "Stray Birds"
+  },
+  {
+    "text": "To affect the quality of the day, that is the highest of arts.",
+    "author": "Henry David Thoreau",
+    "source": "Walden"
+  },
+  {
+    "text": "Another glorious day, the air as delicious to the lungs as nectar to the tongue.",
+    "author": "John Muir",
+    "source": "My First Summer in the Sierra"
+  },
+  {
+    "text": "Yesterday is but today's memory and tomorrow is today's dream.",
+    "author": "Kahlil Gibran",
+    "source": "The Prophet"
+  },
+  {
+    "text": "Afoot and light-hearted I take to the open road.",
+    "author": "Walt Whitman",
+    "source": "Leaves of Grass"
+  },
+  {
+    "text": "How we spend our days is, of course, how we spend our lives.",
+    "author": "Annie Dillard",
+    "source": "The Writing Life"
+  },
+  {
+    "text": "The stream of truth flows through its channels of mistakes.",
+    "author": "Rabindranath Tagore",
+    "source": "Stray Birds"
+  },
+  {
+    "text": "Dream lofty dreams, and as you dream, so shall you become.",
+    "author": "James Allen",
+    "source": "As a Man Thinketh"
+  },
+  {
+    "text": "Some are born great, some achieve greatness, and some have greatness thrust upon 'em.",
+    "author": "William Shakespeare",
+    "source": "Plays"
+  },
+  {
+    "text": "Exuberance is beauty.",
+    "author": "William Blake",
+    "source": "The Marriage of Heaven and Hell"
+  },
+  {
+    "text": "Let us, then, be up and doing, with a heart for any fate.",
+    "author": "Henry Wadsworth Longfellow",
+    "source": "A Psalm of Life"
+  },
+  {
+    "text": "In skating over thin ice our safety is in our speed.",
+    "author": "Ralph Waldo Emerson",
+    "source": "Essays"
+  },
+  {
+    "text": "If you shut your door to all errors truth will be shut out.",
+    "author": "Rabindranath Tagore",
+    "source": "Stray Birds"
+  },
+  {
+    "text": "Things do not change; we change.",
+    "author": "Henry David Thoreau",
+    "source": "Walden"
+  },
+  {
+    "text": "I believe the nicest and sweetest days are not those on which anything very splendid or wonderful or exciting happens.",
+    "author": "L. M. Montgomery",
+    "source": "Anne of Avonlea"
+  },
+  {
+    "text": "Come, my friends, 'Tis not too late to seek a newer world.",
+    "author": "Alfred, Lord Tennyson",
+    "source": "Ulysses"
+  },
+  {
+    "text": "Far and away the best prize that life has to offer is the chance to work hard at work worth doing.",
+    "author": "Theodore Roosevelt",
+    "source": "Labor Day speech, 1903"
+  },
+  {
+    "text": "Patience and time are my warriors, my champions.",
+    "author": "Leo Tolstoy",
+    "source": "War and Peace"
+  },
+  {
+    "text": "He who wants to do good knocks at the gate; he who loves finds the gate open.",
+    "author": "Rabindranath Tagore",
+    "source": "Stray Birds"
+  },
+  {
+    "text": "How poor are they that have not patience.",
+    "author": "William Shakespeare",
+    "source": "Plays and poems"
+  },
+  {
+    "text": "The brain is wider than the sky.",
+    "author": "Emily Dickinson",
+    "source": "Poems"
+  },
+  {
+    "text": "I believe a leaf of grass is no less than the journey-work of the stars.",
+    "author": "Walt Whitman",
+    "source": "Leaves of Grass"
+  },
+  {
+    "text": "He who overcomes others is strong; he who overcomes himself is mighty.",
+    "author": "Lao Tzu",
+    "source": "Tao Te Ching"
+  },
+  {
+    "text": "All good things which exist are the fruits of originality.",
+    "author": "John Stuart Mill",
+    "source": "On Liberty"
+  },
+  {
+    "text": "That I exist is a perpetual surprise which is life.",
+    "author": "Rabindranath Tagore",
+    "source": "Stray Birds"
+  },
+  {
+    "text": "I know of no more encouraging fact than the unquestionable ability of man to elevate his life by a conscious endeavor.",
+    "author": "Henry David Thoreau",
+    "source": "Walden"
+  },
+  {
+    "text": "Nothing can bring you peace but yourself.",
+    "author": "Ralph Waldo Emerson",
+    "source": "Essays"
+  },
+  {
+    "text": "My courage always rises with every attempt to intimidate me.",
+    "author": "Jane Austen",
+    "source": "Pride and Prejudice"
+  },
+  {
+    "text": "There are dark shadows on the earth, but its lights are stronger in the contrast.",
+    "author": "Charles Dickens",
+    "source": "The Pickwick Papers"
+  },
+  {
+    "text": "Your daily life is your temple and your religion.",
+    "author": "Kahlil Gibran",
+    "source": "The Prophet"
+  },
+  {
+    "text": "The same stream of life that runs through my veins night and day runs through the world.",
+    "author": "Rabindranath Tagore",
+    "source": "Gitanjali"
+  },
+  {
+    "text": "Why, sometimes I've believed as many as six impossible things before breakfast.",
+    "author": "Lewis Carroll",
+    "source": "Through the Looking-Glass"
+  },
+  {
+    "text": "There is no such thing on earth as an uninteresting subject; the only thing that can exist is an uninterested person.",
+    "author": "G. K. Chesterton",
+    "source": "Heretics"
+  },
+  {
+    "text": "The better part of valour is discretion.",
+    "author": "William Shakespeare",
+    "source": "Plays and poems"
+  },
+  {
+    "text": "The beginning is the most important part of any work.",
+    "author": "Plato",
+    "source": "The Republic"
+  },
+  {
+    "text": "What do we live for, if it is not to make life less difficult to each other?",
+    "author": "George Eliot",
+    "source": "Middlemarch"
+  },
+  {
+    "text": "By plucking her petals you do not gather the beauty of the flower.",
+    "author": "Rabindranath Tagore",
+    "source": "Stray Birds"
+  },
+  {
+    "text": "There is more day to dawn.",
+    "author": "Henry David Thoreau",
+    "source": "Walden"
+  },
+  {
+    "text": "Failing to fetch me at first keep encouraged.",
+    "author": "Walt Whitman",
+    "source": "Leaves of Grass"
+  },
+  {
+    "text": "The reward of a thing well done, is to have done it.",
+    "author": "Ralph Waldo Emerson",
+    "source": "Essays"
+  },
+  {
+    "text": "We see into the life of things.",
+    "author": "William Wordsworth",
+    "source": "Lyrical Ballads"
+  },
+  {
+    "text": "No bird soars too high, if he soars with his own wings.",
+    "author": "William Blake",
+    "source": "The Marriage of Heaven and Hell"
+  },
+  {
+    "text": "The cloud stood humbly in a corner of the sky. The morning crowned it with splendour.",
+    "author": "Rabindranath Tagore",
+    "source": "Stray Birds"
+  },
+  {
+    "text": "I remembered that the real world was wide.",
+    "author": "Charlotte Brontë",
+    "source": "Jane Eyre"
+  },
+  {
+    "text": "The course of true love never did run smooth.",
+    "author": "William Shakespeare",
+    "source": "Plays and poems"
+  },
+  {
+    "text": "Is it not delightful to have friends coming from distant quarters?",
+    "author": "Confucius",
+    "source": "Analects"
+  },
+  {
+    "text": "That which is not good for the bee-hive, cannot be good for the bee.",
+    "author": "Marcus Aurelius",
+    "source": "Meditations"
+  },
+  {
+    "text": "I'll tell you how the sun rose,— a ribbon at a time.",
+    "author": "Emily Dickinson",
+    "source": "Poems"
+  },
+  {
+    "text": "Sit still my heart, do not raise your dust. Let the world find its way to you.",
+    "author": "Rabindranath Tagore",
+    "source": "Stray Birds"
+  },
+  {
+    "text": "Heaven is under our feet as well as over our heads.",
+    "author": "Henry David Thoreau",
+    "source": "Walden"
+  },
+  {
+    "text": "The greatest thing in the world is for a man to know that he is his own.",
+    "author": "Michel de Montaigne",
+    "source": "Essays"
+  },
+  {
+    "text": "We are all in the gutter, but some of us are looking at the stars.",
+    "author": "Oscar Wilde",
+    "source": "Lady Windermere's Fan"
+  },
+  {
+    "text": "Adopt the pace of nature: her secret is patience.",
+    "author": "Ralph Waldo Emerson",
+    "source": "Education"
+  },
+  {
+    "text": "Kindred spirits are not so scarce as I used to think.",
+    "author": "L. M. Montgomery",
+    "source": "Anne of Green Gables"
+  },
+  {
+    "text": "Never be afraid of the moments—thus sings the voice of the everlasting.",
+    "author": "Rabindranath Tagore",
+    "source": "Stray Birds"
+  },
+  {
+    "text": "Henceforth I ask not good-fortune, I myself am good-fortune.",
+    "author": "Walt Whitman",
+    "source": "Leaves of Grass"
+  },
+  {
+    "text": "Of course there must be lots of Magic in the world.",
+    "author": "Frances Hodgson Burnett",
+    "source": "The Secret Garden"
+  },
+  {
+    "text": "Calmness of mind is one of the beautiful jewels of wisdom.",
+    "author": "James Allen",
+    "source": "As a Man Thinketh"
+  },
+  {
+    "text": "Know your own happiness. You want nothing but patience.",
+    "author": "Jane Austen",
+    "source": "Sense and Sensibility"
+  },
+  {
+    "text": "We are such stuff as dreams are made on.",
+    "author": "William Shakespeare",
+    "source": "Plays and poems"
+  },
+  {
+    "text": "The best does not come alone. It comes with the company of the all.",
+    "author": "Rabindranath Tagore",
+    "source": "Stray Birds"
+  },
+  {
+    "text": "Rise free from care before the dawn, and seek adventures.",
+    "author": "Henry David Thoreau",
+    "source": "Walden"
+  },
+  {
+    "text": "I am a part of all that I have met.",
+    "author": "Alfred, Lord Tennyson",
+    "source": "Ulysses"
+  },
+  {
+    "text": "There is nothing in the world so irresistibly contagious as laughter and good-humour.",
+    "author": "Charles Dickens",
+    "source": "A Christmas Carol"
+  },
+  {
+    "text": "Learn to labor and to wait.",
+    "author": "Henry Wadsworth Longfellow",
+    "source": "Poems"
+  },
+  {
+    "text": "In the woods, we return to reason and faith.",
+    "author": "Ralph Waldo Emerson",
+    "source": "Nature"
+  },
+  {
+    "text": "We come nearest to the great when we are great in humility.",
+    "author": "Rabindranath Tagore",
+    "source": "Stray Birds"
+  },
+  {
+    "text": "To wake at dawn with a winged heart and give thanks for another day of loving.",
+    "author": "Kahlil Gibran",
+    "source": "The Prophet"
+  },
+  {
+    "text": "In seed-time learn, in harvest teach, in winter enjoy.",
+    "author": "William Blake",
+    "source": "The Marriage of Heaven and Hell"
+  },
+  {
+    "text": "When we try to pick out anything by itself, we find it hitched to everything else in the universe.",
+    "author": "John Muir",
+    "source": "My First Summer in the Sierra"
+  },
+  {
+    "text": "Joy's soul lies in the doing.",
+    "author": "William Shakespeare",
+    "source": "Plays and poems"
+  },
+  {
+    "text": "Men are disturbed not by things, but by the views which they take of things.",
+    "author": "Epictetus",
+    "source": "Discourses"
+  },
+  {
+    "text": "Not hammerstrokes, but dance of the water sings the pebbles into perfection.",
+    "author": "Rabindranath Tagore",
+    "source": "Stray Birds"
+  },
+  {
+    "text": "We never know how high we are till we are called to rise.",
+    "author": "Emily Dickinson",
+    "source": "Poems"
+  },
+  {
+    "text": "I went to the woods because I wished to live deliberately.",
+    "author": "Henry David Thoreau",
+    "source": "Walden"
+  },
+  {
+    "text": "Lose no time; be always employ'd in something useful.",
+    "author": "Benjamin Franklin",
+    "source": "Autobiography"
+  },
+  {
+    "text": "There is no duty we so much underrate as the duty of being happy.",
+    "author": "Robert Louis Stevenson",
+    "source": "Virginibus Puerisque"
+  },
+  {
+    "text": "Peace is always beautiful.",
+    "author": "Walt Whitman",
+    "source": "Leaves of Grass"
+  },
+  {
+    "text": "Nothing is at last sacred but the integrity of your own mind.",
+    "author": "Ralph Waldo Emerson",
+    "source": "Essays"
+  },
+  {
+    "text": "Thank the flame for its light, but do not forget the lampholder standing in the shade with constancy of patience.",
+    "author": "Rabindranath Tagore",
+    "source": "Stray Birds"
+  },
+  {
+    "text": "The growing good of the world is partly dependent on unhistoric acts.",
+    "author": "George Eliot",
+    "source": "Middlemarch"
+  },
+  {
+    "text": "How far that little candle throws his beams! So shines a good deed in a naughty world.",
+    "author": "William Shakespeare",
+    "source": "The Merchant of Venice"
+  },
+  {
+    "text": "That best portion of a good man's life, his little, nameless, unremembered, acts of kindness and of love.",
+    "author": "William Wordsworth",
+    "source": "Lyrical Ballads"
+  },
+  {
+    "text": "God Almighty first planted a garden. And indeed it is the purest of human pleasures.",
+    "author": "Francis Bacon",
+    "source": "Essays"
+  },
+  {
+    "text": "The beautiful is as useful as the useful.",
+    "author": "Victor Hugo",
+    "source": "Les Misérables"
+  },
+  {
+    "text": "Roots are the branches down in the earth. Branches are roots in the air.",
+    "author": "Rabindranath Tagore",
+    "source": "Stray Birds"
+  },
+  {
+    "text": "The cost of a thing is the amount of what I will call life which is required to be exchanged for it.",
+    "author": "Henry David Thoreau",
+    "source": "Walden"
+  },
+  {
+    "text": "There is a stubbornness about me that never can bear to be frightened at the will of others.",
+    "author": "Jane Austen",
+    "source": "Pride and Prejudice"
+  },
+  {
+    "text": "If there is no struggle, there is no progress.",
+    "author": "Frederick Douglass",
+    "source": "West India Emancipation, 1857"
+  },
+  {
+    "text": "It takes all the running you can do, to keep in the same place.",
+    "author": "Lewis Carroll",
+    "source": "Through the Looking-Glass"
+  },
+  {
+    "text": "Beauty is eternity gazing at itself in a mirror.",
+    "author": "Kahlil Gibran",
+    "source": "The Prophet"
+  },
+  {
+    "text": "Let your boat of life be light, packed with only what you need.",
+    "author": "Jerome K. Jerome",
+    "source": "Three Men in a Boat"
+  },
+  {
+    "text": "Insist on yourself; never imitate.",
+    "author": "Ralph Waldo Emerson",
+    "source": "Essays"
+  },
+  {
+    "text": "Though she be but little, she is fierce.",
+    "author": "William Shakespeare",
+    "source": "Plays and poems"
+  },
+  {
+    "text": "Why, who makes much of a miracle? As to me I know of nothing else but miracles.",
+    "author": "Walt Whitman",
+    "source": "Leaves of Grass"
+  },
+  {
+    "text": "What is now proved was once only imagined.",
+    "author": "William Blake",
+    "source": "The Marriage of Heaven and Hell"
+  },
+  {
+    "text": "Be still, my heart, these great trees are prayers.",
+    "author": "Rabindranath Tagore",
+    "source": "Stray Birds"
+  },
+  {
+    "text": "Isn't it nice to think that tomorrow is a new day with no mistakes in it yet?",
+    "author": "L. M. Montgomery",
+    "source": "Anne of Green Gables"
+  },
+  {
+    "text": "In the long run men hit only what they aim at.",
+    "author": "Henry David Thoreau",
+    "source": "Walden"
+  },
+  {
+    "text": "Not knowing when the dawn will come I open every door.",
+    "author": "Emily Dickinson",
+    "source": "Poems"
+  },
+  {
+    "text": "Beyond the Wild Wood comes the Wide World.",
+    "author": "Kenneth Grahame",
+    "source": "The Wind in the Willows"
+  },
+  {
+    "text": "Everything has its wonders, even darkness and silence.",
+    "author": "Helen Keller",
+    "source": "The Story of My Life"
+  },
+  {
+    "text": "The dust receives insult and in return offers her flowers.",
+    "author": "Rabindranath Tagore",
+    "source": "Stray Birds"
+  },
+  {
+    "text": "One touch of nature makes the whole world kin.",
+    "author": "William Shakespeare",
+    "source": "Plays and poems"
+  },
+  {
+    "text": "Take nothing on its looks; take everything on evidence.",
+    "author": "Charles Dickens",
+    "source": "Great Expectations"
+  },
+  {
+    "text": "The years teach much which the days never know.",
+    "author": "Ralph Waldo Emerson",
+    "source": "Essays"
+  },
+  {
+    "text": "Cherish your visions; cherish your ideals.",
+    "author": "James Allen",
+    "source": "As a Man Thinketh"
+  },
+  {
+    "text": "Life appears to me too short to be spent in nursing animosity or registering wrongs.",
+    "author": "Charlotte Brontë",
+    "source": "Jane Eyre"
+  },
+  {
+    "text": "Dark clouds become heaven's flowers when kissed by light.",
+    "author": "Rabindranath Tagore",
+    "source": "Stray Birds"
+  },
+  {
+    "text": "How dull it is to pause, to make an end, to rust unburnish'd, not to shine in use.",
+    "author": "Alfred, Lord Tennyson",
+    "source": "Ulysses"
+  },
+  {
+    "text": "Morning is when I am awake and there is a dawn in me.",
+    "author": "Henry David Thoreau",
+    "source": "Walden"
+  },
+  {
+    "text": "The powerful play goes on, and you may contribute a verse.",
+    "author": "Walt Whitman",
+    "source": "Leaves of Grass"
+  },
+  {
+    "text": "Into each life some rain must fall.",
+    "author": "Henry Wadsworth Longfellow",
+    "source": "Poems"
+  },
+  {
+    "text": "Mirth and merriment, which bars a thousand harms and lengthens life.",
+    "author": "William Shakespeare",
+    "source": "Plays and poems"
+  },
+  {
+    "text": "It is the tears of the earth that keep her smiles in bloom.",
+    "author": "Rabindranath Tagore",
+    "source": "Stray Birds"
+  },
+  {
+    "text": "Forget not that the earth delights to feel your bare feet and the winds long to play with your hair.",
+    "author": "Kahlil Gibran",
+    "source": "The Prophet"
+  },
+  {
+    "text": "Think only of the past as its remembrance gives you pleasure.",
+    "author": "Jane Austen",
+    "source": "Pride and Prejudice"
+  },
+  {
+    "text": "A journey of a thousand miles begins with a single step.",
+    "author": "Lao Tzu",
+    "source": "Tao Te Ching, 64"
+  },
+  {
+    "text": "To be great is to be misunderstood.",
+    "author": "Ralph Waldo Emerson",
+    "source": "Essays"
+  },
+  {
+    "text": "The world will never starve for want of wonders; but only for want of wonder.",
+    "author": "G. K. Chesterton",
+    "source": "Tremendous Trifles"
+  },
+  {
+    "text": "Set bird's wings with gold and it will never again soar in the sky.",
+    "author": "Rabindranath Tagore",
+    "source": "Stray Birds"
+  },
+  {
+    "text": "Character is not cut in marble.",
+    "author": "George Eliot",
+    "source": "Middlemarch"
+  },
+  {
+    "text": "Energy is eternal delight.",
+    "author": "William Blake",
+    "source": "The Marriage of Heaven and Hell"
+  },
+  {
+    "text": "My bounty is as boundless as the sea, my love as deep.",
+    "author": "William Shakespeare",
+    "source": "Plays and poems"
+  },
+  {
+    "text": "And 'tis my faith that every flower enjoys the air it breathes.",
+    "author": "William Wordsworth",
+    "source": "Lyrical Ballads"
+  },
+  {
+    "text": "Hope is the thing with feathers that perches in the soul.",
+    "author": "Emily Dickinson",
+    "source": "Hope is the thing with feathers"
+  },
+  {
+    "text": "Life has become richer by the love that has been lost.",
+    "author": "Rabindranath Tagore",
+    "source": "Stray Birds"
+  },
+  {
+    "text": "I inhale great draughts of space.",
+    "author": "Walt Whitman",
+    "source": "Leaves of Grass"
+  },
+  {
+    "text": "A man is rich in proportion to the number of things which he can afford to let alone.",
+    "author": "Henry David Thoreau",
+    "source": "Walden"
+  },
+  {
+    "text": "Every saint has a past, and every sinner has a future.",
+    "author": "Oscar Wilde",
+    "source": "A Woman of No Importance"
+  },
+  {
+    "text": "Where you tend a rose, my lad, a thistle cannot grow.",
+    "author": "Frances Hodgson Burnett",
+    "source": "The Secret Garden"
+  },
+  {
+    "text": "The only way to have a friend is to be one.",
+    "author": "Ralph Waldo Emerson",
+    "source": "Friendship"
+  },
+  {
+    "text": "The waterfall sings, \"I find my song, when I find my freedom.\".",
+    "author": "Rabindranath Tagore",
+    "source": "Stray Birds"
+  },
+  {
+    "text": "Come what come may, time and the hour runs through the roughest day.",
+    "author": "William Shakespeare",
+    "source": "Plays and poems"
+  },
+  {
+    "text": "It's delightful to have ambitions.",
+    "author": "L. M. Montgomery",
+    "source": "Anne of Green Gables"
+  },
+  {
+    "text": "Work is a blessed solace.",
+    "author": "Louisa May Alcott",
+    "source": "Little Women"
+  },
+  {
+    "text": "The mountains are calling and I must go.",
+    "author": "John Muir",
+    "source": "Letter, 1873"
+  },
+  {
     "text": "Work is love made visible.",
     "author": "Kahlil Gibran",
     "source": "The Prophet"
   },
   {
-    "text": "Fortune favors the bold.",
-    "author": "Virgil",
-    "source": "Aeneid, Book 10"
+    "text": "On the seashore of endless worlds children meet.",
+    "author": "Rabindranath Tagore",
+    "source": "Gitanjali"
+  },
+  {
+    "text": "As if you could kill time without injuring eternity.",
+    "author": "Henry David Thoreau",
+    "source": "Walden"
+  },
+  {
+    "text": "A loving heart was better and stronger than wisdom.",
+    "author": "Charles Dickens",
+    "source": "David Copperfield"
+  },
+  {
+    "text": "There is no place like home.",
+    "author": "L. Frank Baum",
+    "source": "The Wonderful Wizard of Oz"
+  },
+  {
+    "text": "Learning without thought is labour lost; thought without learning is perilous.",
+    "author": "Confucius",
+    "source": "Analects"
+  },
+  {
+    "text": "The health of the eye seems to demand a horizon. We are never tired, so long as we can see far enough.",
+    "author": "Ralph Waldo Emerson",
+    "source": "Nature"
+  },
+  {
+    "text": "Resist much, obey little.",
+    "author": "Walt Whitman",
+    "source": "Leaves of Grass"
+  },
+  {
+    "text": "We have all a better guide in ourselves, if we would attend to it, than any other person can be.",
+    "author": "Jane Austen",
+    "source": "Mansfield Park"
+  },
+  {
+    "text": "Brevity is the soul of wit.",
+    "author": "William Shakespeare",
+    "source": "Plays and poems"
+  },
+  {
+    "text": "Life finds its wealth by the claims of the world, and its worth by the claims of love.",
+    "author": "Rabindranath Tagore",
+    "source": "Stray Birds"
+  },
+  {
+    "text": "Everything's got a moral, if only you can find it.",
+    "author": "Lewis Carroll",
+    "source": "Alice's Adventures in Wonderland"
+  },
+  {
+    "text": "The busy bee has no time for sorrow.",
+    "author": "William Blake",
+    "source": "The Marriage of Heaven and Hell"
+  },
+  {
+    "text": "I love a broad margin to my life.",
+    "author": "Henry David Thoreau",
+    "source": "Walden"
+  },
+  {
+    "text": "There is no frigate like a book to take us lands away.",
+    "author": "Emily Dickinson",
+    "source": "Poems"
+  },
+  {
+    "text": "First say to yourself what you would be; and then do what you have to do.",
+    "author": "Epictetus",
+    "source": "Discourses 3.23"
+  },
+  {
+    "text": "The stars are not afraid to appear like fireflies.",
+    "author": "Rabindranath Tagore",
+    "source": "Stray Birds"
+  },
+  {
+    "text": "Heard melodies are sweet, but those unheard are sweeter.",
+    "author": "John Keats",
+    "source": "Poems"
+  },
+  {
+    "text": "To fill the hour,—that is happiness.",
+    "author": "Ralph Waldo Emerson",
+    "source": "Essays"
+  },
+  {
+    "text": "A light heart lives long.",
+    "author": "William Shakespeare",
+    "source": "Plays and poems"
+  },
+  {
+    "text": "The oak sleeps in the acorn; the bird waits in the egg.",
+    "author": "James Allen",
+    "source": "As a Man Thinketh"
+  },
+  {
+    "text": "God grows weary of great kingdoms, but never of little flowers.",
+    "author": "Rabindranath Tagore",
+    "source": "Stray Birds"
+  },
+  {
+    "text": "I celebrate myself, and sing myself.",
+    "author": "Walt Whitman",
+    "source": "Leaves of Grass"
+  },
+  {
+    "text": "Your friend is your needs answered.",
+    "author": "Kahlil Gibran",
+    "source": "The Prophet"
+  },
+  {
+    "text": "All good things are wild and free.",
+    "author": "Henry David Thoreau",
+    "source": "Walking"
+  },
+  {
+    "text": "To strive, to seek, to find, and not to yield.",
+    "author": "Alfred, Lord Tennyson",
+    "source": "Ulysses"
+  },
+  {
+    "text": "A mind all logic is like a knife all blade.",
+    "author": "Rabindranath Tagore",
+    "source": "Stray Birds"
+  },
+  {
+    "text": "Nature never did betray the heart that loved her.",
+    "author": "William Wordsworth",
+    "source": "Tintern Abbey"
+  },
+  {
+    "text": "I would always rather be happy than dignified.",
+    "author": "Charlotte Brontë",
+    "source": "Jane Eyre"
+  },
+  {
+    "text": "Love all, trust a few, do wrong to none.",
+    "author": "William Shakespeare",
+    "source": "Plays and poems"
+  },
+  {
+    "text": "What I must do is all that concerns me, not what the people think.",
+    "author": "Ralph Waldo Emerson",
+    "source": "Essays"
+  },
+  {
+    "text": "When we rejoice in our fulness, then we can part with our fruits with joy.",
+    "author": "Rabindranath Tagore",
+    "source": "Stray Birds"
+  },
+  {
+    "text": "If we had a keen vision and feeling of all ordinary human life, it would be like hearing the grass grow.",
+    "author": "George Eliot",
+    "source": "Middlemarch"
+  },
+  {
+    "text": "A thing of beauty is a joy for ever.",
+    "author": "John Keats",
+    "source": "Endymion"
+  },
+  {
+    "text": "Looking forward to things is half the pleasure of them.",
+    "author": "L. M. Montgomery",
+    "source": "Anne of Green Gables"
+  },
+  {
+    "text": "True courage is in facing danger when you are afraid.",
+    "author": "L. Frank Baum",
+    "source": "The Wonderful Wizard of Oz"
+  },
+  {
+    "text": "Do not linger to gather flowers to keep them, but walk on, for flowers will keep themselves blooming all your way.",
+    "author": "Rabindranath Tagore",
+    "source": "Stray Birds"
+  },
+  {
+    "text": "The sun is but a morning star.",
+    "author": "Henry David Thoreau",
+    "source": "Walden"
+  },
+  {
+    "text": "I exist as I am, that is enough.",
+    "author": "Walt Whitman",
+    "source": "Song of Myself"
+  },
+  {
+    "text": "O brave new world that has such people in't.",
+    "author": "William Shakespeare",
+    "source": "Plays and poems"
+  },
+  {
+    "text": "To see a World in a Grain of Sand, and a Heaven in a Wild Flower.",
+    "author": "William Blake",
+    "source": "Auguries of Innocence"
+  },
+  {
+    "text": "Do not say, \"It is morning,\" and dismiss it with a name of yesterday. See it for the first time as a new-born child that has no name.",
+    "author": "Rabindranath Tagore",
+    "source": "Stray Birds"
+  },
+  {
+    "text": "Nature always wears the colors of the spirit.",
+    "author": "Ralph Waldo Emerson",
+    "source": "Nature"
+  },
+  {
+    "text": "To sit in the shade on a fine day, and look upon verdure, is the most perfect refreshment.",
+    "author": "Jane Austen",
+    "source": "Mansfield Park"
+  },
+  {
+    "text": "Beauty is truth, truth beauty.",
+    "author": "John Keats",
+    "source": "Poems"
+  },
+  {
+    "text": "No great thing is created suddenly, any more than a bunch of grapes or a fig.",
+    "author": "Epictetus",
+    "source": "Discourses 1.15"
+  },
+  {
+    "text": "Life is given to us, we earn it by giving it.",
+    "author": "Rabindranath Tagore",
+    "source": "Stray Birds"
+  },
+  {
+    "text": "If you have built castles in the air, your work need not be lost; that is where they should be.",
+    "author": "Henry David Thoreau",
+    "source": "Walden"
+  },
+  {
+    "text": "Our doubts are traitors, and make us lose the good we oft might win, by fearing to attempt.",
+    "author": "William Shakespeare",
+    "source": "Measure for Measure"
+  },
+  {
+    "text": "If I can stop one heart from breaking, I shall not live in vain.",
+    "author": "Emily Dickinson",
+    "source": "Poems"
+  },
+  {
+    "text": "Never do tomorrow what you can do today. Procrastination is the thief of time.",
+    "author": "Charles Dickens",
+    "source": "David Copperfield"
+  },
+  {
+    "text": "Let life be beautiful like summer flowers.",
+    "author": "Rabindranath Tagore",
+    "source": "Stray Birds"
+  },
+  {
+    "text": "The heights by great men reached and kept were not attained by sudden flight.",
+    "author": "Henry Wadsworth Longfellow",
+    "source": "Poems"
+  },
+  {
+    "text": "I am large, I contain multitudes.",
+    "author": "Walt Whitman",
+    "source": "Song of Myself"
+  },
+  {
+    "text": "Trust thyself: every heart vibrates to that iron string.",
+    "author": "Ralph Waldo Emerson",
+    "source": "Self-Reliance"
+  },
+  {
+    "text": "The poetry of earth is never dead.",
+    "author": "John Keats",
+    "source": "On the Grasshopper and Cricket"
+  },
+  {
+    "text": "It is the little things that I leave behind for my loved ones,—great things are for everyone.",
+    "author": "Rabindranath Tagore",
+    "source": "Stray Birds"
+  },
+  {
+    "text": "There is nothing either good or bad but thinking makes it so.",
+    "author": "William Shakespeare",
+    "source": "Plays and poems"
+  },
+  {
+    "text": "Our life is frittered away by detail.",
+    "author": "Henry David Thoreau",
+    "source": "Walden"
+  },
+  {
+    "text": "We suffer more often in imagination than in reality.",
+    "author": "Seneca",
+    "source": "Letters, 13"
+  },
+  {
+    "text": "You give but little when you give of your possessions. It is when you give of yourself that you truly give.",
+    "author": "Kahlil Gibran",
+    "source": "The Prophet"
+  },
+  {
+    "text": "We read the world wrong and say that it deceives us.",
+    "author": "Rabindranath Tagore",
+    "source": "Stray Birds"
+  },
+  {
+    "text": "One must still have chaos in one, to give birth to a dancing star.",
+    "author": "Friedrich Nietzsche",
+    "source": "Thus Spake Zarathustra"
+  },
+  {
+    "text": "The best kind of revenge is, not to become like unto them.",
+    "author": "Marcus Aurelius",
+    "source": "Meditations"
+  },
+  {
+    "text": "Love all God's creation, the whole and every grain of sand in it.",
+    "author": "Fyodor Dostoevsky",
+    "source": "The Brothers Karamazov"
   }
 ]

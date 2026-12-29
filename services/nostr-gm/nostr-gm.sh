@@ -8,14 +8,13 @@ day="$today"
 if [[ $mode == preview ]]; then day="${2:-$today}"; fi
 n=$(($(date -u -d "$day" +%s) / 86400))
 
-# Step through each list so neighbouring days differ. The list lengths should
-# not be multiples of the step (17 or 23), or some entries would never appear.
-quote="$(jq -c --argjson n "$n" '.[($n * 17) % length]' "$QUOTES")"
+# The lists are already mixed, so take the next entry each day.
+quote="$(jq -c --argjson n "$n" '.[$n % length]' "$QUOTES")"
 
 # Use the first reachable picture, starting from the day's own.
 image=""
 for try in 0 1 2 3 4; do
-  candidate="$(jq -c --argjson n "$((n + try))" '.[($n * 23) % length]' "$IMAGES")"
+  candidate="$(jq -c --argjson n "$((n + try))" '.[$n % length]' "$IMAGES")"
   if curl -fsSL -m 20 -o /dev/null "$(jq -r .url <<<"$candidate")"; then
     image="$candidate"
     break
