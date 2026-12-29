@@ -267,6 +267,8 @@ sudo sh -c 'umask 077; mkdir -p /var/lib/nostr-gm-key && systemd-ask-password -n
 
 Run `sudo touch /var/lib/nostr-gm/paused` to pause and delete that file to resume. Check results with `journalctl -u nostr-gm`.
 
+`services/nostr-notes` posts to the same account at 15:00, but only when a note has been approved for that date. Notes are written, checked and approved outside this repository, and arrive in `/var/lib/nostr-notes-queue` as `YYYY-MM-DD.txt`. Without a file for the day, nothing is posted. Pause with `sudo touch /var/lib/nostr-notes/paused`, and check results with `journalctl -u nostr-notes`.
+
 ### AI stack
 
 `alan-ai-server` imports the complete AI stack from `services/ai/`:
