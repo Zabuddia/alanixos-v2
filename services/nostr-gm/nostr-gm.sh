@@ -36,6 +36,8 @@ $(jq -r '"\"\(.text)\" — \(.author)"' <<<"$quote")${closing:+
 
 $closing}
 
+#GM
+
 $url"
 
 if [[ $mode == preview ]]; then
@@ -72,7 +74,8 @@ if [[ ! -s $event ]]; then
     exit 1
   fi
   export NOSTR_SECRET_KEY
-  nak event -k 1 -c "$content" \
+  # The "t" tag is what makes the post findable under the hashtag.
+  nak event -k 1 -c "$content" -t t=gm \
     -t "imeta=url $url;m image/jpeg;alt ${alt//;/,}" </dev/null >"$event.tmp"
   unset NOSTR_SECRET_KEY
   mv "$event.tmp" "$event"
